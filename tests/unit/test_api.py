@@ -1,0 +1,141 @@
+"""API contract tests: upload limits, EXIF stripping, async run, HITL resume, SSE, mastery."""
+
+from __future__ import annotations
+
+import io
+import json
+
+import numpy as np
+import pytest
+from app.api.service import Service
+from app.main import create_app
+from app.schemas import Ambiguity
+from app.storage import ArtifactStore
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from tests.unit.test_graph import StubPerceiver, _photo, led_circuit
+
+
+@pytest.fixture(autouse=True)
+def _mna(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("NGSPICE_BIN", "no-ngspice-here")
+
+
+def make_client(tmp_path, perceiver) -> TestClient:
+    from app.db import session as dbs
+
+    dbs.get_engine.cache_clear()
+    service = Service(
+        store=ArtifactStore(tmp_path / "art"),
+        perceiver=perceiver,
+        llm=None,
+        checkpoint_path=str(tmp_path / "cp.sqlite"),
+        db_url=f"sqlite:///{(tmp_path / 'db.sqlite').as_posix()}",
+    )
+    service.graph  # noqa: B018
+    return TestClient(create_app(service=service))
+
+
+def _session(client: TestClient) -> str:
+    r = client.post("/v1/sessions", json={"student_id": "stu_abc123"})
+    assert r.status_code == 200
+    return r.json()["session_id"]
+
+
+def _upload(client, ses, data: bytes, ctype="image/png", claims=None):
+    return client.post(
+        f"/v1/sessions/{ses}/submissions",
+        files={"image": ("x.png", data, ctype)},
+        data={"claims": json.dumps(claims or [])},
+    )
+
+
+def test_health_and_session_validation(tmp_path) -> None:
+    with make_client(tmp_path, StubPerceiver(led_circuit(False))) as c:
+        assert c.get("/v1/healthz").json()["ok"] is True
+        assert c.post("/v1/sessions", json={"student_id": "Ali Khan"}).status_code == 422
+
+
+def test_full_flow_and_mastery(tmp_path) -> None:
+    with make_client(tmp_path, StubPerceiver(led_circuit(True))) as c:
+        ses = _session(c)
+        r = _upload(c, ses, _photo(), claims=["LED is on"])
+        assert r.status_code == 202
+        sid = r.json()["submission_id"]
+        res = c.get(f"/v1/submissions/{sid}").json()  # background task ran
+        assert res["status"] == "complete"
+        assert "C04_LED_REVERSED" in {v["check_id"] for v in res["violations"]}
+
+        cf = c.post(
+            f"/v1/submissions/{sid}/counterfactual", json={"op": "flip", "component": "D1"}
+        ).json()
+        assert cf["after"]["branch_i"]["D1"] > 0.01
+
+        with c.stream("GET", f"/v1/submissions/{sid}/events") as stream:
+            body = "".join(stream.iter_text())
+        assert "node_finished" in body and "analysis_complete" in body
+
+        m = c.get("/v1/students/stu_abc123/mastery").json()["skills"]
+        assert m["diode_polarity"]["n_attempts"] == 1
+
+
+def test_upload_limits(tmp_path) -> None:
+    with make_client(tmp_path, StubPerceiver(led_circuit(False))) as c:
+        ses = _session(c)
+        assert _upload(c, ses, b"hello", ctype="text/plain").status_code == 415
+        assert _upload(c, ses, b"\x00" * (10 * 1024 * 1024 + 5)).status_code == 413
+        assert _upload(c, ses, b"not really a png").status_code == 422
+        assert (
+            c.post(
+                "/v1/sessions/ses_nope/submissions",
+                files={"image": ("x.png", _photo(), "image/png")},
+            ).status_code
+            == 404
+        )
+
+
+def test_exif_stripped_on_disk(tmp_path) -> None:
+    img = Image.fromarray(np.full((900, 1200, 3), 230, np.uint8))
+    exif = Image.Exif()
+    exif[0x010F] = "SecretPhoneMaker"
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", exif=exif)
+    with make_client(tmp_path, StubPerceiver(led_circuit(False))) as c:
+        ses = _session(c)
+        sid = _upload(c, ses, buf.getvalue(), ctype="image/jpeg").json()["submission_id"]
+    stored = (tmp_path / "art" / sid / "original.jpg").read_bytes()
+    assert b"SecretPhoneMaker" not in stored
+
+
+def test_hitl_over_api(tmp_path) -> None:
+    po = led_circuit(True)
+    po.ambiguities = [
+        Ambiguity(
+            id="A1",
+            kind="polarity",
+            region=(0, 0, 1, 1),
+            question="Which way does D1 point?",
+            options=["as_detected", "reversed"],
+            impact=1.0,
+            component="D1",
+        )
+    ]
+    with make_client(tmp_path, StubPerceiver(po)) as c:
+        ses = _session(c)
+        sid = _upload(c, ses, _photo()).json()["submission_id"]
+        res = c.get(f"/v1/submissions/{sid}").json()
+        assert res["status"] == "needs_confirmation"
+        with c.stream("GET", f"/v1/submissions/{sid}/events") as stream:
+            assert "confirmation_required" in "".join(stream.iter_text())
+        assert c.post(
+            f"/v1/submissions/{sid}/confirmations", json={"answers": {"A1": "reversed"}}
+        ).json() == {"resumed": True}
+        res = c.get(f"/v1/submissions/{sid}").json()
+        assert res["status"] == "complete"
+        assert (
+            c.post(
+                f"/v1/submissions/{sid}/confirmations", json={"answers": {"A1": "reversed"}}
+            ).status_code
+            == 409
+        )
