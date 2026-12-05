@@ -167,3 +167,20 @@ def test_led_arrows_do_not_flip_vote() -> None:
     big = (bbox[0], 140, bbox[2], bbox[3])
     v = diode_vote(normalized_crop(img.astype(bool), big, "horizontal"))
     assert v.cathode_side == "left"
+
+
+def test_no_mirror_vote_calls_voter_once() -> None:
+    img = blank()
+    bbox = draw_diode(img, 300, 200, "right")
+    rgb = np.repeat((255 - img * 255)[..., None], 3, axis=2).astype(np.uint8)
+    calls: list[np.ndarray] = []
+
+    def voter(crop: np.ndarray, kind: str):
+        calls.append(crop)
+        return "right", 0.95
+
+    comps = [Component(id="D1", kind="diode", bbox=bbox)]
+    res = assign_terminals(comps, img.astype(bool), rgb=rgb, voter=voter, mirror=False)
+    assert len(calls) == 1
+    assert res.components[0].polarity == "a_to_b"  # geometry + vote A agree
+    assert [v.source for v in res.votes["D1"]] == ["geometry", "vlm_a"]

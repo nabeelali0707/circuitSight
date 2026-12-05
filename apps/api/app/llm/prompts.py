@@ -52,6 +52,7 @@ def prompt_versions(
         "value_crop",
         "switch_crop",
         "baseline_single_vlm",
+        "baseline_netlist_vlm",
     ),
 ) -> dict[str, str]:
     out = {}

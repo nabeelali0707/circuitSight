@@ -187,11 +187,13 @@ class PipelinePerceiver:
         voter: CropVoter | None = None,
         switch_reader: SwitchReader | None = None,
         value_reader: ValueReader | None = None,
+        mirror_vote: bool = True,
     ) -> None:
         self._detector = detector
         self.voter = voter
         self.switch_reader = switch_reader
         self.value_reader = value_reader
+        self.mirror_vote = mirror_vote
 
     @classmethod
     def from_env(cls) -> PipelinePerceiver:
@@ -223,7 +225,7 @@ class PipelinePerceiver:
             raise PerceptionError("I found fewer than two components")
 
         ink = _mask_boxes(pp.ink, [t.bbox for t in texts])  # value labels are not wires
-        pol = assign_terminals(comps, ink, pp.rgb, self.voter)
+        pol = assign_terminals(comps, ink, pp.rgb, self.voter, mirror=self.mirror_vote)
         comps, sw_ambs = _switch_ambiguities(pol.components, pp, self.switch_reader)
         comps, val_ambs, val_issues = _read_values(comps, texts, pp, self.value_reader)
         wires = trace_wires(ink, comps)

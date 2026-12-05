@@ -329,6 +329,7 @@ def assign_terminals(
     ink: BoolImg,
     rgb: U8 | None = None,
     voter: CropVoter | None = None,
+    mirror: bool = True,
 ) -> PolarityResult:
     """Fill axis, terminals and polarity for every component; collect polarity ambiguities."""
     th = thresholds()
@@ -371,9 +372,11 @@ def assign_terminals(
         if voter is not None and rgb is not None:
             crop = normalized_rgb_crop(rgb, c.bbox, axis)
             side_a, conf_a = voter(crop, c.kind)
-            side_b, conf_b = voter(np.ascontiguousarray(crop[:, ::-1]), c.kind)
-            mapped_b: Side = {"left": "right", "right": "left"}.get(side_b, "unsure")  # type: ignore[assignment]
-            votes += [Vote("vlm_a", side_a, conf_a), Vote("vlm_b", mapped_b, conf_b)]
+            votes.append(Vote("vlm_a", side_a, conf_a))
+            if mirror:  # vote B: the mirrored crop, answer mapped back (position-bias check)
+                side_b, conf_b = voter(np.ascontiguousarray(crop[:, ::-1]), c.kind)
+                mapped_b: Side = {"left": "right", "right": "left"}.get(side_b, "unsure")  # type: ignore[assignment]
+                votes.append(Vote("vlm_b", mapped_b, conf_b))
         all_votes[c.id] = votes
         side, conf = decide(votes, accept, geo_accept)
 

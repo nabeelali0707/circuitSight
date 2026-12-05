@@ -16,6 +16,7 @@ Each prompt is a versioned file with front-matter (`id`, `version`, `model_hint`
 | [verbalizer.md](verbalizer.md) | `llm.verbalizer` | strong LLM |
 | [tutor_hint.md](tutor_hint.md) | `llm.tutor` | strong LLM |
 | [baseline_single_vlm.md](baseline_single_vlm.md) | `eval/baselines/b0.py` | frontier VLM |
+| [baseline_netlist_vlm.md](baseline_netlist_vlm.md) | `eval/run.py` B1 (VLM netlist → our checks) | frontier VLM |
 | [switch_crop.md](switch_crop.md) | `perception.readers` switch state | fast VLM |
 | [reply_classify.md](reply_classify.md) | `llm.tutor` reply labels | fast LLM |
 

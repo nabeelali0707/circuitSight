@@ -14,6 +14,7 @@ Systems:
   nohitl          photo pipeline; every question answered with its first option (S-noHITL)
   abstain         photo pipeline; any question -> abstain (S-abstain)
   b0              single VLM call on the photo (B0), needs a "frontier" LLM tier
+  b1              VLM transcribes the netlist, then our simulation + checks run (B1)
 """
 
 from __future__ import annotations
@@ -253,14 +254,76 @@ def sys_b0(item: str) -> ItemResult:
     return ItemResult(item, gold, map_pairs(raw, mapping), latency_ms=_ms(t0))
 
 
+def b1_netlist(raw: list[dict[str, Any]], claims_values: bool = True) -> Netlist | None:
+    """VLM transcription -> Netlist via the builder; None if it is not a valid netlist."""
+    from app.schemas import KIND_ROLES
+    from app.sim.builder import build
+    from app.sim.values import try_parse_si, unit_for_kind
+
+    specs = []
+    extra: dict[str, dict[str, Any]] = {}
+    seen: set[str] = set()
+    for c in raw:
+        kind, cid, nets = c.get("kind"), str(c.get("id", "")), list(c.get("nets") or [])
+        if kind not in KIND_ROLES or kind == "junction" or not cid or cid in seen:
+            return None
+        if len(nets) != len(KIND_ROLES[kind]):
+            return None
+        seen.add(cid)
+        value = try_parse_si(c.get("value") or None, unit_for_kind(kind)) if claims_values else None
+        specs.append((cid, kind, value, *[str(n) for n in nets]))
+    if not specs:
+        return None
+    grounds = [s[3] for s in specs if s[1] == "ground"]
+    try:
+        return build(specs, ground=grounds[0] if grounds else None, **extra)
+    except (ValueError, KeyError):
+        return None
+
+
+def sys_b1(item: str) -> ItemResult:
+    from app.llm.client import get_client
+    from app.sim import simulate
+    from app.sim.checks import run_checks
+    from app.sim.claims import parse_claim
+    from pydantic import BaseModel
+
+    from eval.align import align_netlists, map_pairs
+
+    class B1Comp(BaseModel):
+        id: str
+        kind: str
+        value: str
+        nets: list[str]
+
+    class B1Out(BaseModel):
+        components: list[B1Comp]
+
+    client = get_client("frontier")
+    if client is None:
+        raise SystemExit("b1 needs LLM_PROVIDER_FRONTIER / LLM_MODEL_FRONTIER")
+    gold_nl, gold, claims = gold_of(item)
+    t0 = time.perf_counter()
+    out = client.complete(
+        "baseline_netlist_vlm", {}, B1Out, images=[(DATASETS / item).read_bytes()]
+    )
+    nl = b1_netlist([c.model_dump() for c in out.components])
+    if nl is None:
+        return ItemResult(item, gold, None, latency_ms=_ms(t0), meta={"reason": "invalid netlist"})
+    vs = run_checks(nl, simulate(nl), [parse_claim(c) for c in claims])
+    pred = map_pairs(_violation_pairs(vs), align_netlists(nl, gold_nl))
+    return ItemResult(item, gold, pred, latency_ms=_ms(t0))
+
+
 SYSTEMS: dict[str, System] = {
     "oracle-netlist": sys_oracle_netlist,
     "full": _photo_system("oracle"),
     "nohitl": _photo_system("first"),
     "abstain": _photo_system("abstain"),
     "b0": sys_b0,
+    "b1": sys_b1,
 }
-PHOTO_SYSTEMS = {"full", "nohitl", "abstain", "b0"}
+PHOTO_SYSTEMS = {"full", "nohitl", "abstain", "b0", "b1"}
 
 
 # ------------------------------------------------------------------ reports
@@ -275,14 +338,18 @@ def versions() -> dict[str, str]:
     return v
 
 
-def write_report(split: str, system: str, items: list[ItemResult]) -> Path:
+def write_report(
+    split: str, system: str, items: list[ItemResult], ablation: str | None = None
+) -> Path:
     REPORTS.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    base = REPORTS / f"{split}-{system}-{stamp}"
+    name = f"{system}+abl-{ablation}" if ablation else system
+    base = REPORTS / f"{split}-{name}-{stamp}"
     summary = summarize(items)
     payload = {
         "split": split,
         "system": system,
+        "ablation": ablation,
         "created": stamp,
         "versions": versions(),
         "summary": summary,
@@ -298,7 +365,7 @@ def write_report(split: str, system: str, items: list[ItemResult]) -> Path:
     base.with_suffix(".json").write_text(
         json.dumps(payload, indent=1, default=str), encoding="utf-8"
     )
-    md = [f"# {system} on {split} ({stamp})", "", "| metric | value |", "|---|---|"]
+    md = [f"# {name} on {split} ({stamp})", "", "| metric | value |", "|---|---|"]
     md += [f"| {k} | {v} |" for k, v in summary.items() if k != "per_type_recall"]
     md += ["", "| error type | recall |", "|---|---|"]
     md += [f"| {k} | {v} |" for k, v in summary["per_type_recall"].items()]
@@ -314,12 +381,17 @@ def write_report(split: str, system: str, items: list[ItemResult]) -> Path:
     return base
 
 
-def run(split: str, system: str) -> tuple[Path, dict[str, Any]]:
+def run(split: str, system: str, ablation: str | None = None) -> tuple[Path, dict[str, Any]]:
+    from eval.ablations import ablation as apply_ablation
+
     require_frozen_preregistration(split)
     if split == "variants" and system in PHOTO_SYSTEMS:
         raise SystemExit(f"{system} needs photos; use a photo split")
-    items = [SYSTEMS[system](item) for item in load_items(split)]
-    path = write_report(split, system, items)
+    if ablation and system not in {"full", "nohitl", "abstain"}:
+        raise SystemExit("ablations apply to the CircuitSight systems (full/nohitl/abstain)")
+    with apply_ablation(ablation):
+        items = [SYSTEMS[system](item) for item in load_items(split)]
+    path = write_report(split, system, items, ablation)
     return path, summarize(items)
 
 
@@ -328,10 +400,11 @@ def main() -> None:
     ap.add_argument("--split", required=True)
     ap.add_argument("--system", choices=sorted(SYSTEMS))
     ap.add_argument("--all", action="store_true", help="every system")
+    ap.add_argument("--ablation", choices=["a", "b", "c", "e"], help="ablation of S (docs/11)")
     args = ap.parse_args()
     systems = sorted(SYSTEMS) if args.all else [args.system or "full"]
     for s in systems:
-        path, summary = run(args.split, s)
+        path, summary = run(args.split, s, args.ablation)
         print(
             f"{s}: micro_f1={summary['micro_f1']} coverage={summary['coverage']} "
             f"halluc={summary['hallucination_rate']} -> {path.with_suffix('.md')}"

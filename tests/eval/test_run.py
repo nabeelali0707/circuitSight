@@ -131,3 +131,113 @@ def test_test_split_refused_until_frozen(tmp_path, monkeypatch) -> None:
     (tmp_path / "preregistration.md").write_text("**Status:** DRAFT\n")
     with pytest.raises(SystemExit, match="not FROZEN"):
         runner.run("test", "oracle-netlist")
+
+
+class _VLM:
+    name, model = "fake-vlm", "fake-vlm-1"
+
+    def __init__(self, reply):
+        self.reply = reply
+
+    def complete_json(self, prompt, schema, images=None):
+        assert images and images[0]  # the photo is sent
+        return json.dumps(self.reply)
+
+
+def _use_vlm(monkeypatch, reply):
+    import app.llm.client as client_mod
+    from app.llm.client import LLMClient
+
+    monkeypatch.setattr(
+        client_mod, "get_client", lambda tier="strong": LLMClient(_VLM(reply), use_cache=False)
+    )
+
+
+def _b1_setup(tmp_path, monkeypatch):
+    item = _photo_item(tmp_path)
+    (tmp_path / "splits").mkdir()
+    (tmp_path / "splits" / "dev.txt").write_text(item + "\n")
+    monkeypatch.setattr(runner, "DATASETS", tmp_path)
+    monkeypatch.setattr(runner, "SPLITS", tmp_path / "splits")
+    monkeypatch.setattr(runner, "REPORTS", tmp_path / "reports")
+
+
+def test_b1_transcription_runs_our_checks(tmp_path, monkeypatch) -> None:
+    _b1_setup(tmp_path, monkeypatch)
+    _use_vlm(
+        monkeypatch,
+        {
+            "components": [
+                {"id": "V1", "kind": "battery", "value": "9V", "nets": ["N1", "N0"]},
+                {"id": "R1", "kind": "resistor", "value": "470", "nets": ["N1", "N2"]},
+                {
+                    "id": "D1",
+                    "kind": "led",
+                    "value": "",
+                    "nets": ["N0", "N2"],
+                },  # VLM misread polarity
+                {"id": "G1", "kind": "ground", "value": "", "nets": ["N0"]},
+            ]
+        },
+    )
+    _, summary = runner.run("dev", "b1")
+    rep = json.loads(next((tmp_path / "reports").glob("*.json")).read_text())
+    assert [tuple(p) for p in rep["items"][0]["pred"]] == [("C04", "D1")]
+    assert summary["hallucination_rate"] == 1.0  # gold is a correct circuit
+
+
+def test_b1_invalid_transcription_is_no_output(tmp_path, monkeypatch) -> None:
+    _b1_setup(tmp_path, monkeypatch)
+    _use_vlm(
+        monkeypatch,
+        {
+            "components": [
+                {"id": "D1", "kind": "led", "value": "", "nets": ["N1"]},  # wrong arity
+            ]
+        },
+    )
+    _, summary = runner.run("dev", "b1")
+    assert summary["coverage"] == 0.0
+
+
+def test_ablation_c_drops_simulation_checks(tmp_path, monkeypatch) -> None:
+    item = _photo_item(tmp_path)
+    (tmp_path / "splits").mkdir()
+    (tmp_path / "splits" / "dev.txt").write_text(item + "\n")
+    monkeypatch.setattr(runner, "DATASETS", tmp_path)
+    monkeypatch.setattr(runner, "SPLITS", tmp_path / "splits")
+    monkeypatch.setattr(runner, "REPORTS", tmp_path / "reports")
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    from app.graph import perceiver as perceiver_mod
+
+    monkeypatch.setattr(
+        perceiver_mod.PipelinePerceiver,
+        "from_env",
+        classmethod(lambda cls: StubPerceiver(led_circuit(True))),
+    )
+    runner.run("dev", "nohitl")  # with simulation: the reversed LED is found
+    runner.run("dev", "nohitl", ablation="c")  # structural only: C04 needs the simulator
+    reports = sorted((tmp_path / "reports").glob("*.json"))
+    by_abl = {json.loads(p.read_text())["ablation"]: json.loads(p.read_text()) for p in reports}
+    assert [tuple(x) for x in by_abl[None]["items"][0]["pred"]] == [("C04", "D1")]
+    assert by_abl["c"]["items"][0]["pred"] == []
+    assert any("+abl-c" in p.name for p in reports)
+
+
+def test_ablation_patches_are_scoped() -> None:
+    from app.config import thresholds
+    from app.graph.perceiver import PipelinePerceiver
+    from app.perception import wires
+
+    from eval.ablations import ablation
+
+    before = PipelinePerceiver.from_env
+    with ablation("e"):
+        assert wires.thresholds()["wires"]["gap_px"] == 0
+        assert thresholds()["wires"]["gap_px"] > 0  # the real config is untouched
+    assert wires.thresholds()["wires"]["gap_px"] > 0
+    with ablation("b"):
+        assert PipelinePerceiver.from_env().mirror_vote is False
+    with ablation("a"):
+        assert PipelinePerceiver.from_env().voter is None
+    assert PipelinePerceiver.from_env == before
