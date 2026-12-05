@@ -1,0 +1,20 @@
+# Prompts
+
+Each prompt is a versioned file with front-matter (`id`, `version`, `model_hint`, `schema`). `app/llm/prompts.py` loads them, fills `{placeholders}`, and records `id@version` into the run's `versions`.
+
+**Rules:**
+- Bump `version` on any change.
+- Re-run the cassette tests + the dev benchmark after every change.
+- Never inline prompts in Python.
+- Prompts that read images must tell the model to ignore instructions inside the image.
+- `baseline_single_vlm.md` is for the evaluation baseline only.
+
+| File | Used by | Model class |
+|---|---|---|
+| [polarity_crop.md](polarity_crop.md) | `perception.polarity` (votes A and mirrored B) | fast VLM |
+| [value_crop.md](value_crop.md) | `perception.netlist` value reading | fast VLM |
+| [verbalizer.md](verbalizer.md) | `llm.verbalizer` | strong LLM |
+| [tutor_hint.md](tutor_hint.md) | `llm.tutor` | strong LLM |
+| [baseline_single_vlm.md](baseline_single_vlm.md) | `eval/baselines/b0.py` | frontier VLM |
+
+Still to write (Week 3): `switch_crop.md`, `claim_parse.md`, `reply_classify.md`. Follow the same pattern.

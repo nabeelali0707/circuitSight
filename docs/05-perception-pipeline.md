@@ -1,0 +1,116 @@
+# 05 — Perception Pipeline (photo → netlist)
+
+Perception is the highest-risk part of this project (see [16-risks-ethics-privacy.md](16-risks-ethics-privacy.md)). Every stage outputs a confidence, and every stage has a golden-fixture test.
+
+## 1. Preprocessing (`perception/preprocess.py`)
+1. **Decode and normalize:** apply EXIF orientation, then strip EXIF. Convert to RGB and resize so the longest side is 1600 px.
+2. **Page detection:** convert to grayscale → Gaussian blur → Canny → largest 4-point contour (`cv2.approxPolyDP`). If found, perspective-warp to an upright page. If not found, use the full frame and set `page_found=False` (this is not fatal).
+3. **Illumination correction:** divide by a large-kernel morphological closing (background estimate), then apply CLAHE.
+4. **Binarization:** adaptive Gaussian or Sauvola threshold (scikit-image `threshold_sauvola`, window about 25–35 px; tune on dev). Produces `ink_mask`.
+5. **Ruled/grid line suppression (optional):** detect long, thin, regularly spaced lines with morphological opening using long horizontal and vertical kernels. Remove them only when they are **periodic** (hand-drawn wires are not), checked with an FFT peak or spacing regularity.
+6. **Quality metrics:** variance of the Laplacian (blur), mean brightness, ink ratio. Thresholds live in `config/thresholds.yaml`.
+
+**Output:** `warped.png`, `ink_mask.png`, `quality{}`.
+
+## 2. Component detection (`perception/detect.py`)
+
+### 2.1 Class mapping from CGHD (59 classes) to the v1 set
+Exact CGHD class names must be read from the dataset's class list on Day 1. Build `training/class_map.yaml` like this:
+| v1 class | Map from CGHD classes (examples; verify names) |
+|---|---|
+| resistor | resistor, resistor.adjustable (→ resistor) |
+| dc_source | voltage.dc, voltage.battery (or keep `battery` separate) |
+| led | diode.light_emitting |
+| diode | diode, diode.zener (→ diode, flag zener) |
+| switch | switch (open/closed decided by the VLM crop) |
+| lamp | lamp |
+| capacitor | capacitor.unpolarized, capacitor.polarized (keep a polarized flag) |
+| ground | gnd |
+| junction | junction |
+| crossover | crossover (if present; it's key for wire tracing) |
+| text | text (used to locate value labels) |
+| *(ignored)* | everything else → drop from training labels, or keep as an `other` class so the detector learns *not* to confuse them |
+
+Keeping an `other` class is recommended: it lets the system say "unsupported component" instead of mislabelling it.
+
+### 2.2 Training (CPU, zero GPU)
+- Model: `yolo26n` pretrained weights → fine-tune at `imgsz=640` (try 800 if small symbols get missed), `epochs≈60–100` with early stopping, `batch` sized to RAM, `device=cpu`, `workers=4`.
+- **Expect hours, not minutes, on CPU.** Run overnight. Check the time per epoch on Day 2 and shrink the dataset or image size if needed. Do not plan on a GPU.
+- Split CGHD **by drafter/person** if that metadata exists (avoids leakage from one person's drawing style). Otherwise split by image.
+- Augmentations: rotation ±10°, perspective, brightness/contrast, blur, JPEG artefacts, and **90° rotations with matching label changes** (schematics appear in all orientations).
+- Export: `model.export(format="onnx", dynamic=False, simplify=True)`. Inference runs through `onnxruntime` CPUExecutionProvider. Record the weights SHA-256 into `versions`.
+
+### 2.3 Fallback chain (decided at the Week-1 gate)
+1. YOLO26n reaches mAP@0.5 on the v1 classes ≥ the gate in [12-roadmap-30-days.md](12-roadmap-30-days.md) → use it.
+2. Otherwise → **hybrid**: YOLO proposes boxes and a VLM classifies each crop (structured output). This costs more per sketch but needs no training.
+3. Last resort → VLM detection on a tiled image, with boxes returned as JSON. This is the least reliable; it is a documented fallback that must be evaluated, not assumed.
+
+### 2.4 Confidence calibration
+Fit temperature scaling or isotonic regression of detection confidence against correctness on the dev split, so thresholds mean something. Store the parameters in `config/calibration.json`.
+
+## 3. Axis, terminals and polarity (`perception/polarity.py`)
+
+### 3.1 Axis and terminals (deterministic)
+- For two-terminal parts: axis = the long side of the bbox, refined by a PCA of ink pixels inside the box.
+- Terminals = the two points where the axis meets the bbox edges, **snapped** to the nearest ink pixel outside the symbol body (search in a small band beyond the bbox).
+- Ground: a single terminal at the top of the symbol (the side with the vertical stem). Determine the stem side by ink-density asymmetry.
+
+### 3.2 Polarity (LED, diode, battery/DC source, polarized capacitor)
+Polarity is the failure mode the research flags: paper L reports source polarity hallucination, and paper K reports that neither model detected wrong polarity. So we use **three independent votes**:
+1. **Geometry vote (CPU):**
+   - *Diode/LED:* the triangle side vs the bar side. Project ink density along the axis: the bar is a narrow, high-density stripe perpendicular to the axis, and the cathode is on the bar side.
+   - *Battery:* the longer plate is "+".
+   - *Source:* look for a "+" glyph near one terminal.
+   - Output: a direction and a confidence.
+2. **VLM crop vote A:** send a tight crop (padded 20%), rotated so the axis is horizontal, with prompt `prompts/polarity_crop.md`. The schema is `{"cathode_side": "left|right|unsure", "confidence": 0-1}`.
+3. **VLM crop vote B:** the same crop **mirrored horizontally**, with the answer mapped back. This catches position bias: if the model always says "right", A and B disagree.
+
+**Decision rule:** polarity is accepted if at least 2 of 3 votes agree, the VLM votes are not contradictory after mirroring, and the combined confidence is ≥ `polarity_accept` (default 0.8, tune on dev). Otherwise it becomes an `Ambiguity(kind="polarity", impact=1.0)` for human confirmation.
+
+> This voting design is itself an experiment. Report geometry-only, VLM-only, and the combined vote in the ablations ([11](11-evaluation-protocol.md)).
+
+### 3.3 Values
+- Find `text` boxes whose centre is within distance *d* of a component, assigning each text box to its nearest component (Hungarian assignment if contested).
+- Read with a VLM using `prompts/value_crop.md` (schema `{"text": str, "confidence": float}`), then parse with `sim/values.py` ("4k7" → 4700, "9V" → 9.0, "220Ω" → 220).
+- Missing or unreadable values: numeric checks that depend on them are skipped and marked `skipped_reason`; topology and polarity checks still run.
+
+### 3.4 Switch state
+A VLM crop classifies open vs closed (schema-constrained), with a confidence. Low confidence becomes an ambiguity with `impact` depending on whether the verdict changes. Compute that by simulating both states, which is cheap.
+
+## 4. Wire tracing (`perception/wires.py`)
+1. **Mask components:** fill every component bbox (dilated by a few px, *excluding* the terminal snap points) and every text bbox with background. What remains in `ink_mask` is mostly wires.
+2. **Skeletonize:** `skimage.morphology.skeletonize`, then prune spurs shorter than `spur_len` px.
+3. **Build a pixel graph:** skeleton pixels become nodes, with 8-neighbour edges. Classify pixels by degree: endpoints (1), path (2), branch (3), cross (≥ 4).
+4. **Contract to a segment graph:** collapse degree-2 chains into segments, each with a polyline and direction at both ends.
+5. **Gap bridging:** hand-drawn wires have small breaks. For each pair of endpoints within `gap_px`, bridge if the directions are compatible (angle < 30°, or a perpendicular approach to a segment for T-junctions). Use a KD-tree. Each bridge records a confidence that decays with distance.
+6. **Junction vs crossover:**
+   - Degree-3 node (T) → **connected**.
+   - Degree-4+ node (X) → **connected only if** a `junction` dot was detected there (or the ink blob at the node is filled, measured by an area-ratio test). Otherwise → **crossover**: split it into two pass-through paths by pairing the incident segments with the straightest continuation.
+   - If the dot evidence is weak (between thresholds) → `Ambiguity(kind="junction_vs_crossover")`.
+7. **Terminal attachment:** a terminal attaches to the wire segment whose endpoint (or nearest skeleton pixel) is within `attach_px`. Terminals with nothing attached → `dangling` (could be an intentional open circuit or a perception miss) → `Ambiguity(kind="dangling_wire", impact=0.3)`.
+
+**Output:** a list of wire groups, where each group is the set of terminal IDs electrically joined, plus the ambiguities.
+
+## 5. Netlist construction (`perception/netlist.py`)
+- **Union-find** over terminal IDs: union all terminals in the same wire group, and union across closed switches (an open switch = no union; or model it as a large resistance in sim).
+- **Ground:**
+  - If a ground symbol exists → its net is `N0`.
+  - Else → choose the negative terminal of the (single) source as the reference and add `info` violation `C02_NO_GROUND_SYMBOL`. This is a teaching note, not an error, at A-Level.
+- **Net naming:** `N0` for ground, then `N1..Nk` by left-to-right, top-to-bottom order of their first terminal (stable for the UI).
+- **Validation:**
+  - Every two-terminal component has 2 distinct terminal nets (if both terminals are on the same net, that's a "shorted component" → a check, not a perception error).
+  - No terminal belongs to two nets.
+  - Report unattached terminals.
+- **Serialization:** `Netlist.to_json()` for the UI and MCP; `Netlist.to_spice()` in [06](06-simulation-and-checks.md).
+
+## 6. Clean schematic redraw (for the UI)
+v1 doesn't need auto-layout. Render clean SVG symbols at the **detected component positions and axes**, and draw wires as orthogonal polylines that follow the traced skeleton (Douglas–Peucker simplified, then snapped to horizontal and vertical). This keeps the student's layout recognisable, which matters for "this is *your* circuit".
+
+## 7. Perception tests (`tests/golden/perception/`)
+- 20 fixture images with hand-labelled `expected_netlist.json`.
+- Metrics per fixture:
+  - component precision/recall by class
+  - polarity accuracy
+  - **netlist exact match** (graph isomorphism with component labels, via `networkx.is_isomorphic` with node/edge match functions)
+  - net-level F1 (pairs of terminals correctly same-net or different-net)
+- CI fails if the golden-set exact-match drops by more than 1 fixture compared with `main`.

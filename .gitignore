@@ -1,0 +1,30 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+
+# runtime data / caches
+data/
+.cache/
+models/*.onnx
+!models/.gitkeep
+
+# node
+node_modules/
+.next/
+out/
+
+# misc
+*.zip
+.DS_Store
+Thumbs.db

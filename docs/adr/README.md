@@ -1,0 +1,12 @@
+# Architecture Decision Records
+
+Format: Context → Decision → Consequences → Status. Create new ones with `/new-adr`. Number them sequentially, and never edit an accepted ADR. Supersede it with a new one instead.
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-dc-circuits-only-v1.md) | v1 scope: DC circuits only, no free-body diagrams | Accepted |
+| [0002](0002-learned-detector-yolo26n.md) | Learned CPU detector (YOLO26n, ONNX) instead of classical CV or VLM-only detection | Accepted |
+| [0003](0003-ngspice-cli-over-pyspice.md) | ngspice CLI batch mode + MNA fallback, not PySpice | Accepted |
+| [0004](0004-abstain-and-hitl-over-guessing.md) | Abstain and ask (human-in-the-loop) instead of guessing | Accepted |
+| [0005](0005-mcp-as-external-interface.md) | MCP as the external interface; direct calls in process | Accepted |
+| [0006](0006-truth-contract-validator.md) | The LLM verbalizer is gated by a deterministic validator | Accepted |
