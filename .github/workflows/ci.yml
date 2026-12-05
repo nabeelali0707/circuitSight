@@ -44,6 +44,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/web/package.json  # pnpm version from "packageManager"
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -51,4 +53,6 @@ jobs:
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm --dir apps/web install --frozen-lockfile
       - run: pnpm --dir apps/web lint
+      - run: pnpm --dir apps/web typecheck
+      - run: pnpm --dir apps/web test
       - run: pnpm --dir apps/web build

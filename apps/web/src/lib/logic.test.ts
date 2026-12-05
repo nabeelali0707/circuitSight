@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+
+import { chain } from "@/components/Overlay";
+import { flowDirection, place } from "@/components/Schematic";
+import { sliderToValue, valueToSlider } from "@/components/WhatIf";
+import { optionLabel } from "@/components/ConfirmSheet";
+import { netColor, GROUND, si } from "@/lib/palette";
+import { assess } from "@/lib/quality";
+import { reduce, type LiveState } from "@/lib/useAnalysis";
+import { t } from "@/lib/i18n";
+
+const empty = reduce({} as LiveState, { type: "reset" });
+
+describe("SSE reducer", () => {
+  it("records stages, overlay, nets and violations from node_finished events", () => {
+    let s = reduce(empty, {
+      type: "event",
+      at: 120,
+      ev: { event: "node_finished", node: "quality_gate", payload: { ok: true, size: [1200, 900] } },
+    });
+    s = reduce(s, {
+      type: "event",
+      at: 300,
+      ev: { event: "node_finished", node: "perceive", payload: { components: [{ component_id: "R1" }] } },
+    });
+    s = reduce(s, {
+      type: "event",
+      at: 400,
+      ev: { event: "node_finished", node: "netlist", payload: { ok: false } },
+    });
+    expect(s.done).toEqual({ quality_gate: 120, perceive: 300, netlist: 400 });
+    expect(s.size).toEqual([1200, 900]);
+    expect(s.overlay).toHaveLength(1);
+    expect(s.failed.netlist).toBe(true);
+  });
+
+  it("keeps the first timing when events are replayed and ignores unknown nodes", () => {
+    const ev = { event: "node_finished" as const, node: "simulate", payload: {} };
+    let s = reduce(empty, { type: "event", at: 10, ev });
+    s = reduce(s, { type: "event", at: 99, ev });
+    s = reduce(s, { type: "event", at: 5, ev: { ...ev, node: "ingest" } });
+    expect(s.done).toEqual({ simulate: 10 });
+  });
+
+  it("clears questions once a result says the run moved on", () => {
+    let s = reduce(empty, { type: "questions", questions: [] });
+    expect(s.questions).toEqual([]);
+    s = reduce(s, { type: "result", result: { status: "complete" } as never });
+    expect(s.questions).toBeNull();
+  });
+});
+
+describe("drawing helpers", () => {
+  it("chains net points by nearest neighbour", () => {
+    expect(chain([[0, 0], [10, 0], [1, 0]])).toEqual([[0, 0], [1, 0], [10, 0]]);
+  });
+
+  it("places parts on a grid, keeps relative positions and orders ends by drawing position", () => {
+    const placed = place([
+      { id: "V1", kind: "battery", bbox: [0, 40, 20, 80], terminals: [
+        { id: "V1.pos", role: "pos", xy: [10, 40] }, { id: "V1.neg", role: "neg", xy: [10, 80] }] },
+      { id: "R1", kind: "resistor", bbox: [100, 0, 160, 20], terminals: [
+        { id: "R1.b", role: "b", xy: [160, 10] }, { id: "R1.a", role: "a", xy: [100, 10] }] },
+      { id: "J1", kind: "junction", bbox: [0, 0, 1, 1], terminals: [] },
+    ]);
+    expect(placed.map((p) => p.part.id)).toEqual(["V1", "R1"]);
+    const [v1, r1] = placed;
+    expect(v1.c[0]).toBeLessThan(r1.c[0]);
+    expect(v1.c[1]).toBeGreaterThan(r1.c[1]);
+    expect(v1.horizontal).toBe(false);
+    expect(r1.ends["R1.a"][0]).toBeLessThan(r1.ends["R1.b"][0]); // a drawn on the left stays left
+    for (const p of placed) expect(p.c.every((v) => v % 40 === 0)).toBe(true);
+  });
+
+  it("follows the SimResult current sign convention", () => {
+    expect(flowDirection("resistor", 0.01)).toBe("first_to_second");
+    expect(flowDirection("led", -0.01)).toBe("second_to_first");
+    // sources: + = delivered out of pos, i.e. neg -> pos inside the source
+    expect(flowDirection("battery", 0.01)).toBe("second_to_first");
+  });
+});
+
+describe("formatting and inputs", () => {
+  it("formats SI values", () => {
+    expect(si(0.0147, "A")).toBe("14.7 mA");
+    expect(si(4700, "Ω")).toBe("4.70 kΩ");
+    expect(si(0, "V")).toBe("0 V");
+    expect(si(9, "V")).toBe("9.00 V");
+  });
+
+  it("uses grey for ground and the palette otherwise", () => {
+    expect(netColor(3, true)).toBe(GROUND);
+    expect(netColor(0, false)).not.toBe(GROUND);
+  });
+
+  it("maps resistor sliders on a log scale and round-trips", () => {
+    expect(sliderToValue("resistor", 0)).toBe(10);
+    expect(sliderToValue("resistor", 1000)).toBe(1e6);
+    expect(sliderToValue("resistor", valueToSlider("resistor", 4700))).toBeCloseTo(4700, -2);
+    expect(sliderToValue("battery", 1000)).toBe(24);
+  });
+
+  it("labels server option codes for students", () => {
+    expect(optionLabel("as_detected")).toBe("Yes, as marked");
+    expect(optionLabel("some_new_code")).toBe("some new code");
+  });
+
+  it("fills message templates", () => {
+    expect(t("state.needs_retake", { tip: "Too dark." })).toContain("Too dark.");
+  });
+});
+
+describe("client photo check", () => {
+  const W = 64;
+  const H = 48;
+  const page = (paper: number, ink: number | null) => {
+    const g = new Float32Array(W * H).fill(paper);
+    if (ink !== null) for (let x = 8; x < 56; x++) for (const y of [10, 11, 36, 37]) g[y * W + x] = ink;
+    return g;
+  };
+
+  it("accepts bright paper with dark ink", () => {
+    expect(assess(page(245, 20), W, H).key).toBe("capture.tip.ok");
+  });
+  it("flags dark, washed-out and blurry photos", () => {
+    expect(assess(page(30, 0), W, H).key).toBe("capture.tip.dark");
+    expect(assess(page(250, null), W, H).key).toBe("capture.tip.bright");
+    expect(assess(page(150, 140), W, H).key).toBe("capture.tip.blur");
+  });
+});

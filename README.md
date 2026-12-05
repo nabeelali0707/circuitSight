@@ -30,7 +30,7 @@ uv run python training/verify_onnx.py --onnx models/yolo26n_circuits.onnx --refe
 uv sync --group train && uv run python training/train.py --cfg training/data.yaml --device cpu   # CPU fallback (slow)
 ```
 
-What runs today: preprocessing, wire tracing, geometry polarity votes, netlist building, simulation (ngspice or MNA), checks C01–C10 and claim checks K01–K03, the truth-contract validator with template fallback, the LangGraph analysis graph with human-in-the-loop questions, the REST/SSE API, mastery logging and both MCP servers. Not yet: a trained detector (`models/yolo26n_circuits.onnx`; until it exists photo uploads abstain honestly with "detector model not installed"), VLM crop readers for values/polarity/switches, the tutor loop, the web frontend and the eval harness. Progress is logged in [docs/devlog.md](docs/devlog.md).
+What runs today: preprocessing, wire tracing, geometry + VLM polarity votes, VLM value/switch readers, netlist building, simulation (ngspice or MNA), checks C01–C10 and claim checks K01–K03, the truth-contract validator with template fallback, the LangGraph analysis graph with human-in-the-loop questions, the Socratic tutor, redraw diffs, the REST/SSE API, mastery logging, both MCP servers, the eval harness, the detector training scripts (ADR-0010) and the web frontend (`apps/web`, see its README). Not yet: a trained detector (`models/yolo26n_circuits.onnx`; until it exists photo uploads abstain honestly with "detector model not installed", and `scripts/dev_stub_api.py` gives the UI a canned result), the teacher dashboard and in-browser live boxes. Progress is logged in [docs/devlog.md](docs/devlog.md).
 
 ## Who this is for
 - **You (solo builder):** a 30-day build plan, zero-GPU, that doubles as an FYP and a startup MVP.
