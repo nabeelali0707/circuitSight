@@ -3,7 +3,10 @@
 Output decoding handles the two layouts Ultralytics exports produce:
 - end-to-end / NMS-free: (1, N, 6) rows of [x1, y1, x2, y2, score, class]
 - classic: (1, 4 + n_classes, anchors) with cx, cy, w, h -> NMS here
-Which one YOLO26n emits must be confirmed on Day 6 with the real export (docs/20 checklist).
+training/export_onnx.py uses Ultralytics' default export (`nms` unset), which per the Ultralytics
+docs gives the classic layout; `nms=False` on YOLO26 would give the NMS-free (1, 300, 6) head.
+training/verify_onnx.py prints the layout of the real file and compares our decoding with the
+Ultralytics predictions made in Colab; record its result in the devlog (ADR-0010).
 """
 
 from __future__ import annotations
