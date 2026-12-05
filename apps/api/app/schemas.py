@@ -89,6 +89,9 @@ class Ambiguity(BaseModel):
     options: list[str]
     impact: float  # 0..1, how much the verdict depends on it
     component: str | None = None
+    terminals: list[str] = Field(default_factory=list)  # terminals involved
+    # option -> list of terminal-id groups to merge if that option is chosen (junctions)
+    merges: dict[str, list[list[str]]] = Field(default_factory=dict)
 
 
 class Violation(BaseModel):
