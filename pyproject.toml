@@ -44,6 +44,14 @@ dev = [
     "mypy",
     "types-PyYAML",
 ]
+# Detector training only (ADR-0002, ADR-0010). Ultralytics is AGPL-3.0: never a runtime dependency
+# of the API, which runs the exported ONNX through onnxruntime. Not installed by `uv sync`.
+train = [
+    "ultralytics>=8.4",
+    "albumentations>=2.0",
+    "onnx",
+    "onnxslim",
+]
 
 [tool.uv]
 package = false
