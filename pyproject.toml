@@ -67,7 +67,7 @@ asyncio_default_fixture_loop_scope = "function"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["apps/web", "*.md"]  # spec docs keep their hand-formatted snippets
+extend-exclude = ["apps/web", "*.md", "*.ipynb"]  # spec docs keep their hand-formatted snippets
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
