@@ -10,3 +10,4 @@ Format: Context → Decision → Consequences → Status. Create new ones with `
 | [0004](0004-abstain-and-hitl-over-guessing.md) | Abstain and ask (human-in-the-loop) instead of guessing | Accepted |
 | [0005](0005-mcp-as-external-interface.md) | MCP as the external interface; direct calls in process | Accepted |
 | [0006](0006-truth-contract-validator.md) | The LLM verbalizer is gated by a deterministic validator | Accepted |
+| [0007](0007-mcp-servers-package-name.md) | MCP servers live in `mcp_servers/` (the SDK owns the `mcp` name) | Proposed |

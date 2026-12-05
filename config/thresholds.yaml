@@ -1,0 +1,57 @@
+# All thresholds are DESIGN TARGETS, not measured values. Tune on the dev split only.
+version: "1"
+
+# --- quality gate (perception/preprocess.py) ---
+quality:
+  blur_min_laplacian_var: 60.0
+  brightness_min: 50.0
+  brightness_max: 245.0
+  ink_ratio_min: 0.002
+  ink_ratio_max: 0.35
+  max_side_px: 1600
+  sauvola_window: 31
+  sauvola_k: 0.2
+
+# --- detection ---
+detect:
+  min_components: 2
+  default_conf: 0.35
+  nms_iou: 0.5
+  per_class_conf: {}
+
+# --- polarity ---
+polarity_accept: 0.8
+
+# --- wires ---
+wires:
+  spur_len_px: 8
+  gap_px: 18
+  attach_px: 14
+  bridge_max_angle_deg: 30
+
+# --- HITL / abstain (docs/04 §4) ---
+hitl_max: 2.5
+residual_max: 0.5
+max_questions: 3
+impact:
+  polarity: 1.0
+  junction_different_nets: 0.8
+  junction_same_net: 0.0
+  dangling_wire: 0.3
+  value_unreadable_needed: 0.5
+  value_unreadable_unused: 0.0
+
+# --- simulation / checks (docs/06 §6) ---
+led_ion_mA: 1.0
+led_imax_mA: 30
+short_current_A: 1.0
+source_on_current_mA: 0.01
+claim_rel_tol: 0.05
+claim_abs_tol_V: 0.1
+claim_abs_tol_mA: 1.0
+spice_timeout_s: 5
+closed_switch_ohm: 0.001
+open_switch_ohm: 1.0e9
+
+# --- tutor ---
+tutor_max_turns_per_violation: 6

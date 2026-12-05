@@ -1,0 +1,13 @@
+version: "1"
+# Piecewise-linear diode models for the MNA fallback, and SPICE .model cards.
+diode_models:
+  LED_GENERIC:
+    spice: "D(IS=1e-19 N=2 RS=5)"   # ~2.0 V at ~10 mA (Q5: one generic LED model)
+    vf: 2.0
+    rs: 5.0
+  DGEN:
+    spice: "D(IS=1e-14 N=1)"        # generic silicon ~0.6-0.7 V
+    vf: 0.65
+    rs: 1.0
+lamp:
+  default_ohm: 100.0                # nominal; flagged to the student as "nominal"

@@ -1,0 +1,73 @@
+[project]
+name = "circuitsight"
+version = "0.1.0"
+description = "Photo of a hand-drawn circuit -> netlist -> simulation -> truth-checked feedback"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic>=2",
+    "pydantic-settings",
+    "sse-starlette",
+    "python-multipart",
+    "langgraph",
+    "langgraph-checkpoint-sqlite",
+    "langsmith",
+    "mcp",
+    "numpy",
+    "scipy",
+    "networkx",
+    "opencv-python-headless",
+    "scikit-image",
+    "onnxruntime",
+    "pillow",
+    "sqlalchemy>=2",
+    "pyyaml",
+    "tenacity",
+    "structlog",
+    "httpx",
+]
+
+[project.optional-dependencies]
+llm = ["anthropic", "google-genai", "openai"]
+heic = ["pillow-heif"]
+postgres = ["psycopg[binary]", "langgraph-checkpoint-postgres"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "hypothesis",
+    "ruff",
+    "mypy",
+    "types-PyYAML",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["apps/api", "."]
+testpaths = ["tests"]
+markers = ["e2e: end-to-end tests that need API keys / real photos"]
+addopts = "-m 'not e2e'"
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["apps/web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "apps/api"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["app.sim.*", "app.perception.*"]
+strict = true

@@ -1,0 +1,8 @@
+version: "1"
+# Model IDs are filled from env (LLM_MODEL_FAST / LLM_MODEL_STRONG). Verify current IDs before use.
+detector:
+  onnx: ./models/yolo26n_circuits.onnx
+  imgsz: 640
+llm:
+  temperature_eval: 0
+  max_retries: 2

@@ -1,0 +1,13 @@
+version: "1"
+skills:
+  circuit_continuity: {label: "Complete circuits", p_init: 0.3, p_learn: 0.15, p_guess: 0.2, p_slip: 0.1}
+  grounding: {label: "Ground reference", p_init: 0.3, p_learn: 0.15, p_guess: 0.2, p_slip: 0.1}
+  short_circuit: {label: "Short circuits", p_init: 0.3, p_learn: 0.15, p_guess: 0.2, p_slip: 0.1}
+  diode_polarity: {label: "Diode/LED direction", p_init: 0.3, p_learn: 0.15, p_guess: 0.2, p_slip: 0.1}
+  current_limiting: {label: "Current-limiting resistors", p_init: 0.3, p_learn: 0.15, p_guess: 0.2, p_slip: 0.1}
+  source_polarity: {label: "Source polarity", p_init: 0.3, p_learn: 0.15, p_guess: 0.2, p_slip: 0.1}
+  component_polarity: {label: "Polarized components", p_init: 0.3, p_learn: 0.15, p_guess: 0.2, p_slip: 0.1}
+  ohms_law: {label: "Ohm's law", p_init: 0.3, p_learn: 0.15, p_guess: 0.2, p_slip: 0.1}
+  voltage_divider: {label: "Voltage dividers", p_init: 0.3, p_learn: 0.15, p_guess: 0.2, p_slip: 0.1}
+  series_parallel: {label: "Series and parallel", p_init: 0.3, p_learn: 0.15, p_guess: 0.2, p_slip: 0.1}
+  power: {label: "Power", p_init: 0.3, p_learn: 0.15, p_guess: 0.2, p_slip: 0.1}

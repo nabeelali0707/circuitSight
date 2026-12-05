@@ -1,0 +1,108 @@
+# Constraint-check catalogue (docs/06 §3). Templates are the fallback when the LLM verbalizer fails.
+# Template placeholders must be keys of the violation's `evidence` (plus {components}).
+version: "1"
+checks:
+  - id: C03_SOURCE_SHORTED
+    name: Source short-circuited
+    type: structural
+    severity: error
+    skill: short_circuit
+    priority: 1
+    suppresses: [C05_NO_CURRENT_LIMIT, C06_OPEN_CIRCUIT, C04_LED_REVERSED, C07_COMPONENT_SHORTED]
+    template: "The two terminals of {components} are joined with nothing in between, so the source is short-circuited."
+  - id: C08_SOURCES_OPPOSING
+    name: Sources in series opposing
+    type: structural
+    severity: warning
+    skill: source_polarity
+    priority: 2
+    suppresses: []
+    template: "The sources {components} are in series but face opposite ways, so their voltages work against each other."
+  - id: C04_LED_REVERSED
+    name: LED/diode reversed
+    type: simulation
+    severity: error
+    skill: diode_polarity
+    priority: 3
+    suppresses: [C06_OPEN_CIRCUIT]
+    template: "As drawn, {components} carries {I_D_as_drawn_mA} mA. If it pointed the other way, about {I_D_if_flipped_mA} mA would flow."
+  - id: C05_NO_CURRENT_LIMIT
+    name: No current-limiting resistor
+    type: simulation
+    severity: error
+    skill: current_limiting
+    priority: 4
+    suppresses: []
+    template: "{components} would carry {I_D_mA} mA, above the safe limit of {led_imax_mA} mA. Something needs to limit the current."
+  - id: C06_OPEN_CIRCUIT
+    name: Open circuit / no current path
+    type: simulation
+    severity: error
+    skill: circuit_continuity
+    priority: 5
+    suppresses: []
+    template: "No current flows from {components}: there is no complete path around the circuit."
+  - id: C07_COMPONENT_SHORTED
+    name: Component shorted out
+    type: structural
+    severity: warning
+    skill: short_circuit
+    priority: 6
+    suppresses: []
+    template: "Both ends of {components} connect to the same point, so it is bypassed and no current goes through it."
+  - id: C10_POLARIZED_CAP_REVERSED
+    name: Polarized capacitor reversed
+    type: simulation
+    severity: warning
+    skill: component_polarity
+    priority: 7
+    suppresses: []
+    template: "The + side of {components} sits {V_reverse_V} V lower than its - side."
+  - id: C01_FLOATING_NODE
+    name: Floating node
+    type: structural
+    severity: warning
+    skill: circuit_continuity
+    priority: 8
+    suppresses: []
+    template: "One end of {components} connects to nothing else."
+  - id: C09_DANGLING_TERMINAL
+    name: Dangling terminal (confirmed)
+    type: structural
+    severity: warning
+    skill: circuit_continuity
+    priority: 9
+    suppresses: []
+    template: "You confirmed that a terminal of {components} is left unconnected."
+  - id: K01_CLAIM_VOLTAGE
+    name: Claim mismatch (voltage)
+    type: claim
+    severity: error
+    skill: voltage_divider
+    priority: 10
+    suppresses: []
+    template: "You said {target} is {claimed_V} V; the simulation of your drawing gives {simulated_V} V."
+  - id: K02_CLAIM_CURRENT
+    name: Claim mismatch (current)
+    type: claim
+    severity: error
+    skill: ohms_law
+    priority: 11
+    suppresses: []
+    template: "You said {target} is {claimed_mA} mA; the simulation of your drawing gives {simulated_mA} mA."
+  - id: K03_CLAIM_STATE
+    name: Claim mismatch (state)
+    type: claim
+    severity: error
+    skill: diode_polarity
+    priority: 12
+    suppresses: []
+    template: "You said {components} is {claimed_state}; the simulation gives {I_D_mA} mA, so it is {simulated_state}."
+  - id: C02_NO_GROUND_SYMBOL
+    name: No ground reference
+    type: structural
+    severity: info
+    skill: grounding
+    priority: 20
+    suppresses: []
+    template: "There is no ground symbol, so voltages are measured from the negative terminal of {components}."
