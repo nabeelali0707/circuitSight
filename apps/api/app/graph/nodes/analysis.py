@@ -25,6 +25,7 @@ from app.sim import CheckContext, simulate
 from app.sim.checks import run_structural_and_sim, suppress_and_order
 from app.sim.claims import compare_claims, parse_claims
 from app.sim.edits import Edit, apply_edit
+from app.sim.values import try_parse_si, unit_for_kind
 from app.storage import ArtifactStore
 
 Update = dict[str, Any]
@@ -302,6 +303,19 @@ def _apply_confirmations(state: AnalysisState) -> tuple[list[Component], list[se
                 ],
                 nets=[],
             )
+        if amb.kind == "value_unreadable" and amb.component:
+            comp = nl.component(amb.component)
+            si = try_parse_si(answer, unit_for_kind(comp.kind)) if comp else None
+            if si is not None:  # an unparsable answer leaves the value missing (checks skip)
+                nl = Netlist(
+                    components=[
+                        c.model_copy(update={"value_text": answer, "value_si": si})
+                        if c.id == amb.component
+                        else c
+                        for c in nl.components
+                    ],
+                    nets=[],
+                )
         for merge in amb.merges.get(answer, []):
             touched = [g for g in groups if g & set(merge)]
             merged = set(merge).union(*touched) if touched else set(merge)

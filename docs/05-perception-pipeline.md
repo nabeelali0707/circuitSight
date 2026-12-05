@@ -76,8 +76,10 @@ Polarity is the failure mode the research flags: paper L reports source polarity
 - Read with a VLM using `prompts/value_crop.md` (schema `{"text": str, "confidence": float}`), then parse with `sim/values.py` ("4k7" → 4700, "9V" → 9.0, "220Ω" → 220).
 - Missing or unreadable values: numeric checks that depend on them are skipped and marked `skipped_reason`; topology and polarity checks still run.
 
+> **Implementation note (v1):** `perception/readers.py`. Labels are assigned with `scipy.optimize.linear_sum_assignment` on box-to-box gaps (a label may sit at most one component length away). `VLMReaders` sends one PNG crop per call (never the full photo) via `LLMClient.complete(..., images=[...])`; the image hash is part of the response-cache key. A reading below `value_read_accept`, an unparsable text, or a unit that clashes with the component kind ("9V" next to a resistor) becomes `Ambiguity(kind="value_unreadable", options=[])`; the student's free-text answer is parsed with `sim/values.py` in `_apply_confirmations`. Any provider error returns "unsure"/empty, never a guess. With no "fast" LLM tier configured, labels are not read and numeric checks are skipped (recorded in `perception_issues`).
+
 ### 3.4 Switch state
-A VLM crop classifies open vs closed (schema-constrained), with a confidence. Low confidence becomes an ambiguity with `impact` depending on whether the verdict changes. Compute that by simulating both states, which is cheap.
+A VLM crop classifies open vs closed (schema-constrained, `prompts/switch_crop.md`), with a confidence. In v1 an unsure switch becomes `Ambiguity(kind="component_class", options=["switch_open","switch_closed"])` with impact `impact.switch_state`; simulating both states to compute impact is still to do. Low confidence becomes an ambiguity with `impact` depending on whether the verdict changes. Compute that by simulating both states, which is cheap.
 
 ## 4. Wire tracing (`perception/wires.py`)
 1. **Mask components:** fill every component bbox (dilated by a few px, *excluding* the terminal snap points) and every text bbox with background. What remains in `ink_mask` is mostly wires.

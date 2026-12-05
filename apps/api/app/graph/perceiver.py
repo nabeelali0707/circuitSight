@@ -19,6 +19,7 @@ from app.perception.detect import Detection
 from app.perception.netlist import PerceptionError
 from app.perception.polarity import CropVoter, assign_terminals
 from app.perception.preprocess import Preprocessed
+from app.perception.readers import ValueReading, assign_labels, crop_box, decide_value
 from app.perception.wires import trace_wires
 from app.schemas import Ambiguity, Component, ComponentKind
 
@@ -39,6 +40,7 @@ CLASS_KIND: dict[str, tuple[ComponentKind, str]] = {
 NON_COMPONENT = {"text", "crossover"}
 
 SwitchReader = Callable[[np.ndarray], tuple[str, float]]  # crop -> ("open"|"closed"|"unsure", c)
+ValueReader = Callable[[np.ndarray], ValueReading]  # label crop -> literal transcription
 
 
 @dataclass
@@ -135,18 +137,73 @@ def _switch_ambiguities(
     return out, ambs
 
 
+def _read_values(
+    comps: list[Component],
+    texts: list[Detection],
+    pp: Preprocessed,
+    reader: ValueReader | None,
+) -> tuple[list[Component], list[Ambiguity], list[str]]:
+    """Assign value labels to components and read them; unreadable labels become questions."""
+    th = thresholds()
+    labels = assign_labels(comps, [t.bbox for t in texts])
+    if not labels:
+        return comps, [], []
+    if reader is None:
+        return comps, [], ["value labels not read (no VLM configured): numeric checks skipped"]
+    accept = float(th["value_read_accept"])
+    impact = float(th["impact"]["value_unreadable_needed"])
+    out: list[Component] = []
+    ambs: list[Ambiguity] = []
+    for c in comps:
+        box = labels.get(c.id)
+        if box is None:
+            out.append(c)
+            continue
+        decision = decide_value(c.kind, reader(crop_box(pp.rgb, box)), accept)
+        out.append(
+            c.model_copy(update={"value_text": decision.value_text, "value_si": decision.value_si})
+        )
+        if decision.unreadable:
+            ambs.append(
+                Ambiguity(
+                    id=f"value:{c.id}",
+                    kind="value_unreadable",
+                    region=box,
+                    question=f"I couldn't read the value next to {c.id}. What does it say?",
+                    options=[],  # free text, parsed with sim/values.py
+                    impact=impact,
+                    component=c.id,
+                )
+            )
+    return out, ambs, []
+
+
 class PipelinePerceiver:
-    """detect -> components/IDs -> axis/terminals/polarity -> wire tracing."""
+    """detect -> components/IDs -> axis/terminals/polarity -> switches/values -> wires."""
 
     def __init__(
         self,
         detector: DetectorLike | None = None,
         voter: CropVoter | None = None,
         switch_reader: SwitchReader | None = None,
+        value_reader: ValueReader | None = None,
     ) -> None:
         self._detector = detector
         self.voter = voter
         self.switch_reader = switch_reader
+        self.value_reader = value_reader
+
+    @classmethod
+    def from_env(cls) -> PipelinePerceiver:
+        """Use the "fast" LLM tier for crop reads when one is configured, else geometry only."""
+        from app.llm.client import get_client
+        from app.perception.readers import VLMReaders
+
+        client = get_client("fast")
+        if client is None:
+            return cls()
+        r = VLMReaders(client)
+        return cls(voter=r.polarity, switch_reader=r.switch, value_reader=r.value)
 
     def _get_detector(self) -> DetectorLike:
         if self._detector is None:
@@ -168,17 +225,19 @@ class PipelinePerceiver:
         ink = _mask_boxes(pp.ink, [t.bbox for t in texts])  # value labels are not wires
         pol = assign_terminals(comps, ink, pp.rgb, self.voter)
         comps, sw_ambs = _switch_ambiguities(pol.components, pp, self.switch_reader)
+        comps, val_ambs, val_issues = _read_values(comps, texts, pp, self.value_reader)
         wires = trace_wires(ink, comps)
 
-        issues = [f"unattached terminal {t}" for t in wires.unattached]
+        issues = [f"unattached terminal {t}" for t in wires.unattached] + val_issues
         return PerceptionOutput(
             components=comps,
             wire_groups=wires.groups,
-            ambiguities=pol.ambiguities + sw_ambs + wires.ambiguities,
+            ambiguities=pol.ambiguities + sw_ambs + val_ambs + wires.ambiguities,
             issues=issues,
             versions={
                 "detector": getattr(detector, "weights_hash", "unknown"),
                 "polarity": "geo-v1" + ("+vlm" if self.voter else ""),
+                "values": "vlm-v1" if self.value_reader else "none",
                 "wires": "skeleton-v1",
             },
         )

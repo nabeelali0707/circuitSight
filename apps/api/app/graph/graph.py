@@ -42,7 +42,7 @@ def build_analysis_graph(
     store: ArtifactStore | None = None,
     llm: LLMClient | None = None,
 ) -> Any:
-    nodes = Nodes(perceiver or PipelinePerceiver(), store or ArtifactStore(), llm)
+    nodes = Nodes(perceiver or PipelinePerceiver.from_env(), store or ArtifactStore(), llm)
     g = StateGraph(AnalysisState)
     for name in NODE_ORDER:
         g.add_node(name, _timed(name, getattr(nodes, name)))

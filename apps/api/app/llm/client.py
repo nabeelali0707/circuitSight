@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -35,7 +36,9 @@ class LLMBackend(Protocol):
     name: str
     model: str
 
-    def complete_json(self, prompt: str, schema: dict[str, Any]) -> str: ...
+    def complete_json(
+        self, prompt: str, schema: dict[str, Any], images: list[bytes] | None = None
+    ) -> str: ...
 
 
 def strict_schema(model: type[BaseModel]) -> dict[str, Any]:
@@ -71,13 +74,28 @@ class AnthropicBackend:
         self._client = anthropic.Anthropic()
         self.model = model
 
-    def complete_json(self, prompt: str, schema: dict[str, Any]) -> str:
+    def complete_json(
+        self, prompt: str, schema: dict[str, Any], images: list[bytes] | None = None
+    ) -> str:
         a = self._anthropic
+        content: str | list[dict[str, Any]] = prompt
+        if images:  # PNG crops of single symbols/labels only (never full photos: docs/16)
+            content = [
+                {
+                    "type": "image",
+                    "source": {
+                        "type": "base64",
+                        "media_type": "image/png",
+                        "data": base64.standard_b64encode(img).decode("ascii"),
+                    },
+                }
+                for img in images
+            ] + [{"type": "text", "text": prompt}]
         try:
             resp = self._client.messages.create(
                 model=self.model,
                 max_tokens=16000,
-                messages=[{"role": "user", "content": prompt}],
+                messages=[{"role": "user", "content": content}],
                 output_config={"format": {"type": "json_schema", "schema": schema}},
             )
         except a.RateLimitError as exc:
@@ -100,21 +118,36 @@ class LLMClient:
         self.use_cache = use_cache
         self.calls = 0
 
-    def complete(self, prompt_id: str, variables: dict[str, Any], out: type[T]) -> T:
+    def complete(
+        self,
+        prompt_id: str,
+        variables: dict[str, Any],
+        out: type[T],
+        images: list[bytes] | None = None,
+    ) -> T:
         prompt = load_prompt(prompt_id)
         rendered = prompt.render(**variables)
         schema = strict_schema(out)
-        key = hashlib.sha256(
-            json.dumps(
-                [self.backend.name, self.backend.model, prompt.id, prompt.version, rendered],
-                sort_keys=True,
-            ).encode()
-        ).hexdigest()
+        image_hashes = [hashlib.sha256(img).hexdigest() for img in images or []]
+        key_parts: list[Any] = [
+            self.backend.name,
+            self.backend.model,
+            prompt.id,
+            prompt.version,
+            rendered,
+        ]
+        if image_hashes:
+            key_parts.append(image_hashes)
+        key = hashlib.sha256(json.dumps(key_parts, sort_keys=True).encode()).hexdigest()
         path = CACHE_DIR / f"{key}.json"
         if self.use_cache and path.exists():
             return out.model_validate_json(path.read_text(encoding="utf-8"))
         self.calls += 1
-        text = self.backend.complete_json(rendered, schema)
+        text = (
+            self.backend.complete_json(rendered, schema, images=images)
+            if images
+            else self.backend.complete_json(rendered, schema)
+        )
         result = out.model_validate_json(text)
         if self.use_cache:
             path.parent.mkdir(parents=True, exist_ok=True)

@@ -11,10 +11,11 @@ Each prompt is a versioned file with front-matter (`id`, `version`, `model_hint`
 
 | File | Used by | Model class |
 |---|---|---|
-| [polarity_crop.md](polarity_crop.md) | `perception.polarity` (votes A and mirrored B) | fast VLM |
-| [value_crop.md](value_crop.md) | `perception.netlist` value reading | fast VLM |
+| [polarity_crop.md](polarity_crop.md) | `perception.readers` (polarity votes A and mirrored B) | fast VLM |
+| [value_crop.md](value_crop.md) | `perception.readers` value reading | fast VLM |
 | [verbalizer.md](verbalizer.md) | `llm.verbalizer` | strong LLM |
 | [tutor_hint.md](tutor_hint.md) | `llm.tutor` | strong LLM |
 | [baseline_single_vlm.md](baseline_single_vlm.md) | `eval/baselines/b0.py` | frontier VLM |
+| [switch_crop.md](switch_crop.md) | `perception.readers` switch state | fast VLM |
 
-Still to write (Week 3): `switch_crop.md`, `claim_parse.md`, `reply_classify.md`. Follow the same pattern.
+Still to write (Week 3): `claim_parse.md`, `reply_classify.md`. Follow the same pattern.

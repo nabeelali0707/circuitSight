@@ -179,3 +179,49 @@ def test_netlist_mode_skips_perception(tmp_path) -> None:
     res = to_result(out)
     assert res.status == "complete"
     assert [v.check_id for v in res.violations] == ["K01_CLAIM_VOLTAGE"]
+
+
+def _value_question(po: PerceptionOutput) -> PerceptionOutput:
+    po.components = [
+        c.model_copy(update={"value_si": None}) if c.id == "R1" else c for c in po.components
+    ]
+    po.ambiguities = [
+        Ambiguity(
+            id="value:R1",
+            kind="value_unreadable",
+            region=(50, -30, 150, -5),
+            question="I couldn't read the value next to R1. What does it say?",
+            options=[],
+            impact=0.5,
+            component="R1",
+        )
+    ]
+    return po
+
+
+def test_value_answer_is_parsed_and_used(tmp_path) -> None:
+    graph, cfg, out = _run(tmp_path, StubPerceiver(_value_question(led_circuit(False))), _photo())
+    assert out["__interrupt__"][0].value["questions"][0]["id"] == "value:R1"
+    final = graph.invoke(Command(resume={"value:R1": "4k7"}), cfg)
+    res = to_result(final)
+    assert res.status == "complete" and res.netlist is not None
+    assert res.netlist.component("R1").value_si == 4700.0
+
+
+def test_switch_answer_sets_kind(tmp_path) -> None:
+    po = led_circuit(False)
+    po.ambiguities = [
+        Ambiguity(
+            id="switch:R1",
+            kind="component_class",
+            region=(50, 0, 150, 10),
+            question="I couldn't tell if switch R1 is drawn open or closed. Which is it?",
+            options=["switch_open", "switch_closed"],
+            impact=0.5,
+            component="R1",
+        )
+    ]
+    graph, cfg, _ = _run(tmp_path, StubPerceiver(po), _photo())
+    res = to_result(graph.invoke(Command(resume={"switch:R1": "switch_open"}), cfg))
+    assert res.status == "complete" and res.netlist is not None
+    assert res.netlist.component("R1").kind == "switch_open"
