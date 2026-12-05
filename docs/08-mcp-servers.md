@@ -30,16 +30,11 @@ from app.schemas import Netlist, Claim
 
 mcp = FastMCP("circuit-sim")
 
-
 @mcp.tool()
 def check_circuit(netlist: Netlist, claims: list[Claim] | None = None) -> dict:
     """Simulate a DC circuit netlist and return rule violations with evidence."""
     sim = simulate(netlist)
-    return {
-        "sim": sim.model_dump(),
-        "violations": [v.model_dump() for v in run_checks(netlist, sim, claims or [])],
-    }
-
+    return {"sim": sim.model_dump(), "violations": [v.model_dump() for v in run_checks(netlist, sim, claims or [])]}
 
 if __name__ == "__main__":
     mcp.run()  # stdio
