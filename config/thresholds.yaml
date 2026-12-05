@@ -28,6 +28,13 @@ wires:
   gap_px: 18
   attach_px: 14
   bridge_max_angle_deg: 30
+  component_pad_px: 4
+  dir_sample_px: 8          # pixels used to estimate a segment's end direction
+  junction_fill_hi: 0.60    # ink fill of the disk at an X node: above -> dot (connected)
+  junction_fill_lo: 0.40    # below -> crossover; between -> ask the student
+  junction_blob_ratio: 2.2   # thickest ink >= 2.2x stroke width -> drawn dot (X crossing ~1.4)
+  junction_radius_strokes: 3.0
+  junction_dot_dist_px: 12  # detected junction box centre within this of the node
 
 # --- HITL / abstain (docs/04 §4) ---
 hitl_max: 2.5

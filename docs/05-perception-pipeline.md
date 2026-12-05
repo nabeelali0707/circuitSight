@@ -91,6 +91,8 @@ A VLM crop classifies open vs closed (schema-constrained), with a confidence. Lo
 
 **Output:** a list of wire groups, where each group is the set of terminal IDs electrically joined, plus the ambiguities.
 
+> **Implementation note (v1):** the "filled blob" test uses two measures at an X node, both in `config/thresholds.yaml → wires`: `blob_ratio` (thickest ink near the node, from a distance transform, divided by the median stroke width; a plain crossing scores ~1.4, a drawn dot ~3) is the primary dot signal (`junction_blob_ratio`), and the disk `fill_ratio` (`junction_fill_hi`/`junction_fill_lo`) decides between crossover, ambiguous and connected. Stroke width = 2 × median distance-transform value on the skeleton. Every X node's measures are logged in `WireResult.debug["junctions"]` so the thresholds can be tuned on the dev split. Synthetic hard cases live in `tests/golden/test_wires.py`.
+
 ## 5. Netlist construction (`perception/netlist.py`)
 - **Union-find** over terminal IDs: union all terminals in the same wire group, and union across closed switches (an open switch = no union; or model it as a large resistance in sim).
 - **Ground:**
