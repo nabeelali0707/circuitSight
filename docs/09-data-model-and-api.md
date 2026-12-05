@@ -10,19 +10,20 @@ class Netlist(BaseModel):
     ground_net: str | None = "N0"
     version: str = "1"
 
+
 class AnalysisResult(BaseModel):
     submission_id: str
-    status: Literal["complete","needs_retake","needs_confirmation","abstained","error"]
+    status: Literal["complete", "needs_retake", "needs_confirmation", "abstained", "error"]
     image_uri: str
     warped_uri: str | None
-    overlay: list[dict]            # [{component_id, kind, bbox, conf, polarity}]
+    overlay: list[dict]  # [{component_id, kind, bbox, conf, polarity}]
     netlist: Netlist | None
     sim: SimResult | None
     violations: list[Violation]
     messages: list[FeedbackMessage]
     abstain_reason: str | None
-    ambiguities: list[Ambiguity]   # unresolved (if abstained) or resolved (with answers)
-    timings_ms: dict[str, int]     # per node
+    ambiguities: list[Ambiguity]  # unresolved (if abstained) or resolved (with answers)
+    timings_ms: dict[str, int]  # per node
     cost_usd: float
     versions: dict[str, str]
 ```

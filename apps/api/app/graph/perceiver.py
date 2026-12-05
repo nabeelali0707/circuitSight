@@ -30,7 +30,7 @@ CLASS_KIND: dict[str, tuple[ComponentKind, str]] = {
     "led": ("led", "D"),
     "diode": ("diode", "D"),
     "switch": ("switch_open", "S"),  # state decided below (VLM crop or the student)
-    "lamp": ("lamp", "L"),
+    "lamp": ("lamp", "LMP"),  # SPICE keeps L for inductors (docs/13 §4)
     "capacitor": ("capacitor", "C"),
     "capacitor_polarized": ("capacitor", "C"),
     "ground": ("ground", "GND"),

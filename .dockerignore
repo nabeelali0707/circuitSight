@@ -1,0 +1,12 @@
+.git
+.venv
+.env
+.env.*
+!.env.example
+data/
+.cache/
+**/__pycache__
+**/node_modules
+apps/web/.next
+eval/datasets/
+*.zip

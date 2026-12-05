@@ -4,6 +4,21 @@
 
 This pack is written to be dropped into the root of an empty repo and used with **Claude Code**. `CLAUDE.md` is the project memory Claude Code loads automatically. Everything under `docs/` is the build specification.
 
+## Developer quick start
+Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you), and optionally `ngspice` on `PATH` (without it the pure-Python MNA solver is used for DC linear circuits). No GPU and no API keys are needed for the test suite.
+
+```bash
+uv sync                                    # install backend + dev deps
+cp .env.example .env                       # then fill only the keys you have (never commit .env)
+uv run pytest -q                           # unit + golden + sim + MCP tests (no network)
+uv run ruff check . && uv run mypy apps/api/app/sim apps/api/app/perception
+uv run uvicorn app.main:app --reload --app-dir apps/api      # API on :8000 (/v1/healthz)
+uv run python -m mcp_servers.circuit_sim.server              # MCP server over stdio (ADR-0007)
+docker build -f apps/api/Dockerfile -t circuitsight-api .    # API image with ngspice
+```
+
+What runs today: preprocessing, wire tracing, geometry polarity votes, netlist building, simulation (ngspice or MNA), checks C01–C10 and claim checks K01–K03, the truth-contract validator with template fallback, the LangGraph analysis graph with human-in-the-loop questions, the REST/SSE API, mastery logging and both MCP servers. Not yet: a trained detector (`models/yolo26n_circuits.onnx`; until it exists photo uploads abstain honestly with "detector model not installed"), VLM crop readers for values/polarity/switches, the tutor loop, the web frontend and the eval harness. Progress is logged in [docs/devlog.md](docs/devlog.md).
+
 ## Who this is for
 - **You (solo builder):** a 30-day build plan, zero-GPU, that doubles as an FYP and a startup MVP.
 - **Claude Code:** project rules, commands, architecture, and acceptance criteria, so it can implement the system module by module.

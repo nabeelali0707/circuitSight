@@ -15,61 +15,81 @@ import operator
 
 BBox = tuple[float, float, float, float]  # x1,y1,x2,y2 in warped-image pixels
 
+
 class Terminal(BaseModel):
-    id: str                      # e.g. "R1.a"
+    id: str  # e.g. "R1.a"
     xy: tuple[float, float]
-    role: Literal["a","b","anode","cathode","pos","neg","gnd"]
+    role: Literal["a", "b", "anode", "cathode", "pos", "neg", "gnd"]
+
 
 class Component(BaseModel):
-    id: str                      # "R1", "D1", "V1", ...
-    kind: Literal["resistor","dc_source","battery","led","diode","switch_open",
-                  "switch_closed","lamp","capacitor","ground","junction"]
+    id: str  # "R1", "D1", "V1", ...
+    kind: Literal[
+        "resistor",
+        "dc_source",
+        "battery",
+        "led",
+        "diode",
+        "switch_open",
+        "switch_closed",
+        "lamp",
+        "capacitor",
+        "ground",
+        "junction",
+    ]
     bbox: BBox
     det_conf: float
-    axis: Literal["horizontal","vertical"] | None = None
-    polarity: Literal["a_to_b","b_to_a","n/a","unknown"] = "n/a"
+    axis: Literal["horizontal", "vertical"] | None = None
+    polarity: Literal["a_to_b", "b_to_a", "n/a", "unknown"] = "n/a"
     polarity_conf: float = 1.0
-    value_text: str | None = None     # raw, e.g. "4k7"
-    value_si: float | None = None     # parsed, e.g. 4700.0
+    value_text: str | None = None  # raw, e.g. "4k7"
+    value_si: float | None = None  # parsed, e.g. 4700.0
     terminals: list[Terminal] = []
 
+
 class Net(BaseModel):
-    id: str                      # "N0" is ground
-    terminals: list[str]         # Terminal ids
+    id: str  # "N0" is ground
+    terminals: list[str]  # Terminal ids
     is_ground: bool = False
+
 
 class Ambiguity(BaseModel):
     id: str
-    kind: Literal["junction_vs_crossover","polarity","dangling_wire",
-                  "component_class","value_unreadable"]
+    kind: Literal[
+        "junction_vs_crossover", "polarity", "dangling_wire", "component_class", "value_unreadable"
+    ]
     region: BBox
     question: str
     options: list[str]
-    impact: float                # 0..1, how much the verdict depends on it
+    impact: float  # 0..1, how much the verdict depends on it
+
 
 class Violation(BaseModel):
-    id: str                      # "V-001"
-    check_id: str                # "C04_LED_REVERSED"
-    severity: Literal["error","warning","info"]
-    skill: str                   # mastery skill key, e.g. "diode_polarity"
+    id: str  # "V-001"
+    check_id: str  # "C04_LED_REVERSED"
+    severity: Literal["error", "warning", "info"]
+    skill: str  # mastery skill key, e.g. "diode_polarity"
     components: list[str]
     nets: list[str]
-    evidence: dict               # numbers + facts the verbalizer may use
-    source: Literal["structural","simulation","claim"]
+    evidence: dict  # numbers + facts the verbalizer may use
+    source: Literal["structural", "simulation", "claim"]
+
 
 class Claim(BaseModel):
     raw: str
-    target: str | None = None    # "V(R2)", "I(D1)", "D1.state"
+    target: str | None = None  # "V(R2)", "I(D1)", "D1.state"
     value_si: float | None = None
     unit: str | None = None
 
+
 class SimResult(BaseModel):
     ok: bool
-    engine: Literal["ngspice","mna","none"]
+    engine: Literal["ngspice", "mna", "none"]
     node_v: dict[str, float] = {}
     branch_i: dict[str, float] = {}  # by component id, positive = a→b / anode→cathode
     deck: str | None = None
     error: str | None = None
+
 
 class AnalysisState(BaseModel):
     submission_id: str
@@ -82,18 +102,19 @@ class AnalysisState(BaseModel):
     components: list[Component] = []
     nets: list[Net] = []
     ambiguities: list[Ambiguity] = []
-    confirmations: dict[str, str] = {}      # ambiguity_id -> chosen option
+    confirmations: dict[str, str] = {}  # ambiguity_id -> chosen option
     # verification
     claims: list[Claim] = []
     sim: SimResult | None = None
     violations: list[Violation] = []
     # language
-    messages: list[dict] = []               # validated verbalizer output
-    status: Literal["running","needs_retake","needs_confirmation",
-                    "abstained","complete","error"] = "running"
+    messages: list[dict] = []  # validated verbalizer output
+    status: Literal[
+        "running", "needs_retake", "needs_confirmation", "abstained", "complete", "error"
+    ] = "running"
     abstain_reason: str | None = None
-    events: Annotated[list[dict], operator.add] = []   # appended per node for SSE
-    versions: dict[str, str] = {}           # model / prompt / check versions
+    events: Annotated[list[dict], operator.add] = []  # appended per node for SSE
+    versions: dict[str, str] = {}  # model / prompt / check versions
 ```
 
 ## 3. Nodes (analysis_graph)
@@ -140,13 +161,18 @@ abstain → END
 ```python
 from langgraph.types import interrupt, Command
 
+
 def hitl_confirm(state: AnalysisState) -> dict:
-    top = sorted([a for a in state.ambiguities if a.id not in state.confirmations],
-                 key=lambda a: -a.impact)[:3]
-    answers = interrupt({"type": "confirmation_required",
-                         "questions": [a.model_dump() for a in top]})
-    return {"confirmations": {**state.confirmations, **answers},
-            "events": [{"node": "hitl_confirm", "answered": list(answers)}]}
+    top = sorted(
+        [a for a in state.ambiguities if a.id not in state.confirmations], key=lambda a: -a.impact
+    )[:3]
+    answers = interrupt(
+        {"type": "confirmation_required", "questions": [a.model_dump() for a in top]}
+    )
+    return {
+        "confirmations": {**state.confirmations, **answers},
+        "events": [{"node": "hitl_confirm", "answered": list(answers)}],
+    }
 ```
 The API resumes with `graph.invoke(Command(resume=answers), config={"configurable": {"thread_id": sid}})`. The answers become **ground truth for this submission** and are logged. They are also free labelled data for improving the detector later (with consent).
 

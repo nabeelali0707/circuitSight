@@ -22,15 +22,16 @@ All calls go through `app/llm/client.py`:
 **Output schema:**
 ```python
 class FeedbackMessage(BaseModel):
-    violation_id: str            # must exist in input
-    title: str                   # ≤ 8 words
-    explanation: str             # ≤ 60 words, no solution reveal at hint level < 4
-    concept: str                 # misconception name, from skills.yaml labels
-    numbers_used: list[str]      # every number appearing in explanation, verbatim
+    violation_id: str  # must exist in input
+    title: str  # ≤ 8 words
+    explanation: str  # ≤ 60 words, no solution reveal at hint level < 4
+    concept: str  # misconception name, from skills.yaml labels
+    numbers_used: list[str]  # every number appearing in explanation, verbatim
+
 
 class FeedbackBundle(BaseModel):
     messages: list[FeedbackMessage]
-    overall: str                 # ≤ 30 words; must not introduce new issues
+    overall: str  # ≤ 30 words; must not introduce new issues
 ```
 
 **`validate(bundle, violations)` — deterministic checks:**
