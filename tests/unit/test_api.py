@@ -158,3 +158,31 @@ def test_tutor_over_api(tmp_path) -> None:
         with svc.sf() as db:
             roles = [t.role for t in db.scalars(select(TutorTurn).order_by(TutorTurn.id))]
         assert roles == ["tutor", "student", "tutor"]
+
+
+def test_redraw_diff(tmp_path) -> None:
+    perceiver = StubPerceiver(led_circuit(True))
+    with make_client(tmp_path, perceiver) as c:
+        ses = _session(c)
+        first = _upload(c, ses, _photo()).json()["submission_id"]
+        perceiver.out = led_circuit(False)  # student fixed the LED
+        r = c.post(
+            f"/v1/sessions/{ses}/submissions",
+            files={"image": ("x.png", _photo(), "image/png")},
+            data={"claims": "[]", "parent_submission_id": first},
+        )
+        second = r.json()["submission_id"]
+        res = c.get(f"/v1/submissions/{second}").json()
+        assert res["parent_submission_id"] == first
+        diff = res["redraw_diff"]
+        assert [d["check_id"] for d in diff["resolved"]] == ["C04_LED_REVERSED"]
+        assert [d["check_id"] for d in diff["persisting"]] == ["C02_NO_GROUND_SYMBOL"]
+        assert diff["new"] == []
+
+        other = _session(c)
+        bad = c.post(
+            f"/v1/sessions/{other}/submissions",
+            files={"image": ("x.png", _photo(), "image/png")},
+            data={"parent_submission_id": first},
+        )
+        assert bad.status_code == 422

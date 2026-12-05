@@ -112,3 +112,5 @@ data/{submission_id}/
   deck.cir   spice.log   violations.json   messages.json
 ```
 Retention: `delete_after = created_at + 30 days` by default. A nightly job deletes rows and artifacts. Research-consented eval data is copied to `eval/datasets/` **only** if `consent_research = true`.
+
+> **Implementation note (v1, redraws):** a submission created with `parent_submission_id` (which must belong to the same session, else 422) returns `parent_submission_id` and `redraw_diff = {resolved, persisting, new}` in `AnalysisResult`. Each item is `{check_id, components, violation_id}`, matched on check id plus the same components (`llm.tutor.diff_violations`). The diff is filled only when both analyses are `complete`. It drives the "✔ D1 fixed · ⚠ new: …" banner (docs/10). Mastery is recorded per submission as before.

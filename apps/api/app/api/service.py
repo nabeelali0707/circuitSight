@@ -21,7 +21,7 @@ from app.llm import tutor
 from app.llm.client import LLMClient, get_client
 from app.mastery.bkt import exercised_skills, outcomes_for
 from app.mastery.store import MasteryStore
-from app.schemas import AnalysisResult
+from app.schemas import AnalysisResult, DiffItem, RedrawDiff, Violation
 from app.storage import ArtifactStore
 
 log = structlog.get_logger()
@@ -122,8 +122,47 @@ class Service:
                 submission_id=sub_id,
                 status=row.status,  # type: ignore[arg-type]
                 image_uri=row.image_uri,
+                parent_submission_id=row.parent_submission_id,
             )
-        return to_result(values, interrupts or None)
+        res = to_result(values, interrupts or None)
+        return self._with_redraw_diff(res)
+
+    def _with_redraw_diff(self, res: AnalysisResult) -> AnalysisResult:
+        with self.sf() as db:
+            row = db.get(Submission, res.submission_id)
+            parent = (
+                db.get(Submission, row.parent_submission_id)
+                if row and row.parent_submission_id
+                else None
+            )
+            parent_result = parent.result if parent is not None else None
+        if row is None or row.parent_submission_id is None:
+            return res
+        res.parent_submission_id = row.parent_submission_id
+        if (
+            res.status != "complete"
+            or not parent_result
+            or parent_result.get("status") != "complete"
+        ):
+            return res
+        old = [Violation.model_validate(v) for v in parent_result.get("violations", [])]
+        d = tutor.diff_violations(old, res.violations)
+
+        def items(vs: list[Violation]) -> list[DiffItem]:
+            return [
+                DiffItem(check_id=v.check_id, components=v.components, violation_id=v.id)
+                for v in vs
+            ]
+
+        res.redraw_diff = RedrawDiff(
+            resolved=items(d["resolved"]), persisting=items(d["persisting"]), new=items(d["new"])
+        )
+        return res
+
+    def parent_ok(self, session_id: str, parent_id: str) -> bool:
+        with self.sf() as db:
+            parent = db.get(Submission, parent_id)
+            return parent is not None and parent.session_id == session_id
 
     def _set_status(self, sub_id: str, status: str, result: dict[str, Any] | None = None) -> None:
         with self.sf() as db, db.begin():

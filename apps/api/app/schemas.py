@@ -186,6 +186,21 @@ class AnalysisResult(BaseModel):
     timings_ms: dict[str, int] = Field(default_factory=dict)
     cost_usd: float = 0.0
     versions: dict[str, str] = Field(default_factory=dict)
+    # redraws: compared with the parent submission (docs/07 §3, docs/10 diff banner)
+    parent_submission_id: str | None = None
+    redraw_diff: RedrawDiff | None = None
+
+
+class DiffItem(BaseModel):
+    check_id: str
+    components: list[str]
+    violation_id: str  # id in the submission it comes from (parent for "resolved")
+
+
+class RedrawDiff(BaseModel):
+    resolved: list[DiffItem] = Field(default_factory=list)
+    persisting: list[DiffItem] = Field(default_factory=list)
+    new: list[DiffItem] = Field(default_factory=list)
 
 
 def make_two_terminal(

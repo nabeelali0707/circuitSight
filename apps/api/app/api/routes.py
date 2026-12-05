@@ -85,6 +85,10 @@ async def create_submission(
     student = s.session_student(session_id)
     if student is None:
         raise HTTPException(404, "unknown session")
+    if parent_submission_id and not s.parent_ok(session_id, parent_submission_id):
+        raise HTTPException(
+            422, "parent_submission_id must be an earlier submission in this session"
+        )
     if image.content_type not in ALLOWED_TYPES:
         raise HTTPException(415, "upload a JPEG, PNG or HEIC photo")
     data = await image.read(MAX_UPLOAD + 1)
