@@ -63,6 +63,10 @@ extend-exclude = ["apps/web"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI dependency markers are meant to be called in defaults
+extend-immutable-calls = ["fastapi.File", "fastapi.Form", "fastapi.Depends", "fastapi.Query"]
+
 [tool.mypy]
 python_version = "3.12"
 mypy_path = "apps/api"
