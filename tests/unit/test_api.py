@@ -186,3 +186,18 @@ def test_redraw_diff(tmp_path) -> None:
             data={"parent_submission_id": first},
         )
         assert bad.status_code == 422
+
+
+def test_warped_image_endpoint(tmp_path) -> None:
+    with make_client(tmp_path, StubPerceiver(led_circuit(False))) as c:
+        ses = _session(c)
+        sid = _upload(c, ses, _photo()).json()["submission_id"]
+        r = c.get(f"/v1/submissions/{sid}/image")
+        assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
+        assert r.content[:2] == b"\xff\xd8"
+        assert c.get(f"/v1/submissions/{sid}/image?kind=original").status_code == 200
+        assert c.get("/v1/submissions/sub_nope/image").status_code == 404
+        assert c.get(f"/v1/submissions/{sid}/image?kind=../etc").status_code == 422
+        with c.stream("GET", f"/v1/submissions/{sid}/events") as stream:
+            body = "".join(stream.iter_text())
+        assert '"size": [' in body  # quality_gate reports the warped size for the overlay

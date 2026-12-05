@@ -6,7 +6,16 @@ import asyncio
 import json
 from typing import Any, Literal
 
-from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Request, UploadFile
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    File,
+    Form,
+    HTTPException,
+    Request,
+    Response,
+    UploadFile,
+)
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
@@ -126,6 +135,25 @@ def get_submission(sub_id: str, request: Request) -> AnalysisResult:
     if res is None:
         raise HTTPException(404, "unknown submission")
     return res
+
+
+@router.get("/submissions/{sub_id}/image")
+def submission_image(sub_id: str, request: Request, kind: Literal["warped", "original"] = "warped"):  # type: ignore[no-untyped-def]
+    """The (EXIF-stripped) photo or the warped page the overlay coordinates refer to."""
+    s = svc(request)
+    res = s.result(sub_id)
+    if res is None:
+        raise HTTPException(404, "unknown submission")
+    uri = res.warped_uri if kind == "warped" else res.image_uri
+    if not uri:
+        raise HTTPException(404, f"no {kind} image yet")
+    try:
+        data = s.store.read(uri)
+    except (ValueError, OSError) as exc:
+        raise HTTPException(404, "image not available") from exc
+    return Response(
+        data, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"}
+    )
 
 
 @router.get("/submissions/{sub_id}/events")

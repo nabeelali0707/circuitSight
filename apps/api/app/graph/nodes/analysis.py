@@ -10,6 +10,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+import cv2
 from langgraph.types import interrupt
 
 from app.config import config_versions, thresholds
@@ -84,9 +85,14 @@ class Nodes:
             }
         ok, tip = quality_verdict(pp.quality)
         self._pp[state.submission_id] = pp
+        # the overlay's bboxes are in warped-page pixels: keep that image for the frontend
+        _, jpg = cv2.imencode(".jpg", cv2.cvtColor(pp.rgb, cv2.COLOR_RGB2BGR))
+        warped_uri = self.store.save(state.submission_id, "warped.jpg", jpg.tobytes())
+        h, w = pp.rgb.shape[:2]
         update: Update = {
             "quality": pp.quality,
-            "events": _event("quality_gate", ok=ok, quality=pp.quality),
+            "warped_uri": warped_uri,
+            "events": _event("quality_gate", ok=ok, quality=pp.quality, size=[w, h]),
         }
         if not ok:
             update.update(status="needs_retake", retake_tip=tip)
