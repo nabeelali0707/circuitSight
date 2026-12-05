@@ -42,9 +42,7 @@ def check(netlist: Netlist, sim: SimResult | None, ctx: CheckContext) -> list[Vi
             out.append(make("C03_SOURCE_SHORTED", [c.id], {"same_net": True}, [pos]))
             continue
         if groups.get(pos) == groups.get(neg):
-            switches = [
-                s.id for s in netlist.components if s.kind == "switch_closed"
-            ]
+            switches = [s.id for s in netlist.components if s.kind == "switch_closed"]
             out.append(
                 make(
                     "C03_SOURCE_SHORTED",
@@ -57,8 +55,11 @@ def check(netlist: Netlist, sim: SimResult | None, ctx: CheckContext) -> list[Vi
         if sim is not None and sim.ok and not sim.placeholder_values:
             i = abs(sim.branch_i.get(c.id, 0.0))
             diode_i = max(
-                (abs(sim.branch_i.get(d.id, 0.0)) for d in netlist.components
-                 if d.kind in DIODE_KINDS),
+                (
+                    abs(sim.branch_i.get(d.id, 0.0))
+                    for d in netlist.components
+                    if d.kind in DIODE_KINDS
+                ),
                 default=0.0,
             )
             if i > limit and diode_i < 0.5 * i:

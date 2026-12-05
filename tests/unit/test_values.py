@@ -1,5 +1,4 @@
 import pytest
-
 from app.sim.values import (
     ParsedValue,
     ValueParseError,

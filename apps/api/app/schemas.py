@@ -121,7 +121,9 @@ class SimResult(BaseModel):
     branch_i: dict[str, float] = Field(default_factory=dict)
     deck: str | None = None
     error: str | None = None
-    placeholder_values: list[str] = Field(default_factory=list)  # components simulated w/o a real value
+    placeholder_values: list[str] = Field(
+        default_factory=list
+    )  # components simulated w/o a real value
 
 
 class Netlist(BaseModel):
@@ -192,6 +194,6 @@ def make_two_terminal(
         id=cid,
         kind=kind,
         value_si=value,
-        terminals=[Terminal(id=f"{cid}.{r}", role=r) for r in roles],  # type: ignore[arg-type]
+        terminals=[Terminal(id=f"{cid}.{r}", role=r) for r in roles],
         **kw,
     )

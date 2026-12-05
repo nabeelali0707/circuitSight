@@ -1,12 +1,11 @@
 import pytest
-from hypothesis import given, settings
-from hypothesis import strategies as st
-
 from app.sim.builder import build
 from app.sim.edits import Edit, EditError, apply_edit, delta
+from app.sim.elements import lower
 from app.sim.mna import simulate_mna
 from app.sim.spice import parse_output, simulate, write_deck
-from app.sim.elements import lower
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 
 def divider(r1: float = 1000, r2: float = 2000, v: float = 9):
@@ -52,7 +51,9 @@ def test_led_forward_and_reverse() -> None:
 
 def test_flip_twice_is_identity() -> None:
     nl = divider()
-    nl2 = apply_edit(apply_edit(nl, Edit(op="flip", component="V1")), Edit(op="flip", component="V1"))
+    nl2 = apply_edit(
+        apply_edit(nl, Edit(op="flip", component="V1")), Edit(op="flip", component="V1")
+    )
     assert simulate_mna(nl).node_v == pytest.approx(simulate_mna(nl2).node_v)
 
 
@@ -91,7 +92,7 @@ def test_simulate_falls_back_to_mna_without_ngspice(monkeypatch: pytest.MonkeyPa
     monkeypatch.setenv("NGSPICE_BIN", "definitely-not-ngspice")
     res = simulate(divider())
     assert res.ok and res.engine == "mna"
-    assert res.deck and ".op" not in res.deck  # deck uses .control op
+    assert res.deck and "\nop\n" in res.deck  # .control block runs op
     forced = simulate(divider(), engine="ngspice")
     assert not forced.ok
 
@@ -157,11 +158,13 @@ v1#branch = -6.90000e-02
 def test_scaling_all_r_scales_currents(rs: list[float], v: float, k: float) -> None:
     specs = [("V1", "battery", v, "N1", "N0")]
     for i, r in enumerate(rs):
-        specs.append((f"R{i + 1}", "resistor", r, f"N{i + 1}", f"N{i + 2}" if i < len(rs) - 1 else "N0"))
+        specs.append(
+            (f"R{i + 1}", "resistor", r, f"N{i + 1}", f"N{i + 2}" if i < len(rs) - 1 else "N0")
+        )
     nl = build(specs)
     scaled = build([(s[0], s[1], s[2] * k if s[1] == "resistor" else s[2], *s[3:]) for s in specs])
     a, b = simulate_mna(nl), simulate_mna(scaled)
     assert a.ok and b.ok
-    assert b.branch_i["V1"] == pytest.approx(a.branch_i["V1"] / k, rel=1e-6)
+    assert b.branch_i["V1"] == pytest.approx(a.branch_i["V1"] / k, rel=1e-4)  # gmin shunt
     # series ladder: I = V / sum(R)
-    assert a.branch_i["V1"] == pytest.approx(v / sum(rs), rel=1e-6)
+    assert a.branch_i["V1"] == pytest.approx(v / sum(rs), rel=1e-4)

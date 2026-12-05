@@ -94,8 +94,9 @@ def lower(netlist: Netlist) -> Circuit:
             mname = "LED_GENERIC" if k == "led" else "DGEN"
             m = models[mname]
             elements.append(
-                Element(c.id, "D", pair[0], pair[1], model=mname, vf=float(m["vf"]),
-                        rs=float(m["rs"]))
+                Element(
+                    c.id, "D", pair[0], pair[1], model=mname, vf=float(m["vf"]), rs=float(m["rs"])
+                )
             )
             continue
         if k in ("battery", "dc_source"):

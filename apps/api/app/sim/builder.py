@@ -31,13 +31,11 @@ def build(specs: Iterable[Spec], ground: str | None = "N0", **comp_kw: dict[str,
         terms = []
         for role, net in zip(roles, nets, strict=True):
             tid = f"{cid}.{role}"
-            terms.append(Terminal(id=tid, role=role))  # type: ignore[arg-type]
+            terms.append(Terminal(id=tid, role=role))
             if net is not None:
                 members.setdefault(net, []).append(tid)
         extra = comp_kw.get(cid, {})
-        components.append(
-            Component(id=cid, kind=kind, value_si=value, terminals=terms, **extra)
-        )
+        components.append(Component(id=cid, kind=kind, value_si=value, terminals=terms, **extra))
     has_gnd_symbol = any(c.kind == "ground" for c in components)
     nets = [
         Net(id=nid, terminals=tids, is_ground=(nid == ground and has_gnd_symbol))

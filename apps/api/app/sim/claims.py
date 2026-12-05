@@ -50,8 +50,13 @@ def parse_claim(raw: str) -> Claim:
     m = _STATE.match(text)
     if m:
         state = "on" if m.group("state").lower() in _ON_WORDS else "off"
-        return Claim(raw=raw, target=f"{m.group('tgt')}.state", quantity="state", state=state,
-                     parsed_by="grammar")
+        return Claim(
+            raw=raw,
+            target=f"{m.group('tgt')}.state",
+            quantity="state",
+            state=state,
+            parsed_by="grammar",
+        )
     for kind, pat in _PATTERNS:
         m = pat.match(text)
         if not m:
@@ -69,7 +74,7 @@ def parse_claim(raw: str) -> Claim:
         return Claim(
             raw=raw,
             target=f"{letter}({tgt})" if tgt else None,
-            quantity=quantity,  # type: ignore[arg-type]
+            quantity=quantity,
             value_si=pv.value,
             unit=unit,
             parsed_by="grammar",

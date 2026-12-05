@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import os
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +27,7 @@ def _load(path: Path) -> dict[str, Any]:
     return data
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_yaml(name: str) -> dict[str, Any]:
     return _load(CONFIG_DIR / name)
 
@@ -51,14 +51,12 @@ def skills() -> dict[str, dict[str, Any]]:
     return dict(_load(SKILLS_PATH)["skills"])
 
 
-@lru_cache(maxsize=None)
+@cache
 def file_hash(path: str) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:12]
 
 
 def config_versions() -> dict[str, str]:
-    out = {
-        f"config/{p.name}": file_hash(str(p)) for p in sorted(CONFIG_DIR.glob("*.yaml"))
-    }
+    out = {f"config/{p.name}": file_hash(str(p)) for p in sorted(CONFIG_DIR.glob("*.yaml"))}
     out["skills.yaml"] = file_hash(str(SKILLS_PATH))
     return out

@@ -104,9 +104,7 @@ def result_from_values(circuit: Circuit, values: dict[str, float], deck: str) ->
         elif e.kind == "R":
             key = f"@{name}[i]"
             branch_i[e.name] = (
-                values[key]
-                if key in values
-                else (node_v[e.n_plus] - node_v[e.n_minus]) / e.value
+                values[key] if key in values else (node_v[e.n_plus] - node_v[e.n_minus]) / e.value
             )
         else:
             key = f"@{name}[id]"

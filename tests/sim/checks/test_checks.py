@@ -1,10 +1,10 @@
 import pytest
-
 from app.config import checks_catalogue, skills
 from app.schemas import Claim
 from app.sim import run_checks, simulate
 from app.sim.checks import REGISTRY, CheckContext
 from app.sim.claims import compare_claims, parse_claim
+
 from tests.sim.golden_decks import GOLDEN, deck
 
 
@@ -64,8 +64,14 @@ def test_missing_values_skip_numeric_checks() -> None:
 def test_c09_only_when_confirmed() -> None:
     from app.sim.builder import build
 
-    nl = build([("V1", "battery", 9, "N1", "N0"), ("R1", "resistor", 100, "N1", None),
-                ("R2", "resistor", 100, "N1", "N0"), ("G1", "ground", None, "N0")])
+    nl = build(
+        [
+            ("V1", "battery", 9, "N1", "N0"),
+            ("R1", "resistor", 100, "N1", None),
+            ("R2", "resistor", 100, "N1", "N0"),
+            ("G1", "ground", None, "N0"),
+        ]
+    )
     assert all(v.check_id != "C09_DANGLING_TERMINAL" for v in run_checks(nl, simulate(nl)))
     ctx = CheckContext(confirmed_dangling=["R1.b"])
     ids = {v.check_id for v in run_checks(nl, simulate(nl), ctx=ctx)}

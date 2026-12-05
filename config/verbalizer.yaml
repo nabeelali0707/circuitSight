@@ -1,0 +1,23 @@
+version: "1"
+limits:
+  title_words: 8
+  explanation_words: 60
+  overall_words: 30
+numeric_rel_tol: 0.005
+# Solution-revealing phrases: allowed only at hint level 4 (docs/07 §2 rule 4).
+banned_below_l4:
+  - '\bflip(?:ping)?\b'
+  - '\brotate\b'
+  - '\breverse\b'
+  - '\bswap\b'
+  - '\bturn (?:it|the \w+) around\b'
+  - '\bshould be connected to\b'
+  - '\bconnect \w+ to\b'
+  - '\bmove (?:it|the \w+)\b'
+  - '\badd a (?:resistor|wire)\b'
+  - '\bremove the wire\b'
+# Unkind words the prompt forbids (docs: prompts/verbalizer.md rule 5)
+banned_always:
+  - '\bwrong\b'
+  - '\bobviously\b'
+  - '\bsimply\b'

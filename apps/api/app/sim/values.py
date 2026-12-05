@@ -94,8 +94,10 @@ def parse_value(text: str) -> ParsedValue:
     m = _PLAIN.match(s)
     if m:
         prefix = m.group("prefix")
-        mult = _PREFIX[prefix.lower()] if prefix and prefix.lower() == "meg" else (
-            _PREFIX[prefix] if prefix else 1.0
+        mult = (
+            _PREFIX[prefix.lower()]
+            if prefix and prefix.lower() == "meg"
+            else (_PREFIX[prefix] if prefix else 1.0)
         )
         return ParsedValue(float(m.group("num")) * mult, _unit(m.group("unit")))
 
