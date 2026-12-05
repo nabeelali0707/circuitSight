@@ -11,3 +11,4 @@ Format: Context → Decision → Consequences → Status. Create new ones with `
 | [0005](0005-mcp-as-external-interface.md) | MCP as the external interface; direct calls in process | Accepted |
 | [0006](0006-truth-contract-validator.md) | The LLM verbalizer is gated by a deterministic validator | Accepted |
 | [0007](0007-mcp-servers-package-name.md) | MCP servers live in `mcp_servers/` (the SDK owns the `mcp` name) | Proposed |
+| [0008](0008-geometry-only-polarity-mode.md) | Geometry-only polarity acceptance when no VLM is configured | Proposed |

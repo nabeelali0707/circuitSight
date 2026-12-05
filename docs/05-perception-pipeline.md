@@ -67,6 +67,8 @@ Polarity is the failure mode the research flags: paper L reports source polarity
 
 **Decision rule:** polarity is accepted if at least 2 of 3 votes agree, the VLM votes are not contradictory after mirroring, and the combined confidence is ≥ `polarity_accept` (default 0.8, tune on dev). Otherwise it becomes an `Ambiguity(kind="polarity", impact=1.0)` for human confirmation.
 
+> **Implementation note (v1):** `perception/polarity.py`. Axis = the pair of opposite bbox edges with wire ink just outside them (fallback: PCA, then the long side). Terminals snap to the nearest ink pixel in a `polarity_terminal_band_px` band beyond the edge. Diode/LED geometry vote: the perpendicular ink extent of the largest connected blob (LED arrows are separate blobs and are dropped) is fitted along the middle 60% of the body; it shrinks toward the cathode. Battery vote: the outer plate with the smaller extent is "−". VLM votes are injected as a `CropVoter`; vote B gets the horizontally mirrored crop and its answer is mapped back. Without a VLM, see ADR-0008 (geometry-only acceptance at `polarity_geometry_only_accept`). Ambiguity questions say "I couldn't tell…" (blame the ink).
+
 > This voting design is itself an experiment. Report geometry-only, VLM-only, and the combined vote in the ablations ([11](11-evaluation-protocol.md)).
 
 ### 3.3 Values
