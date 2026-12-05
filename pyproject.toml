@@ -27,6 +27,7 @@ dependencies = [
     "tenacity",
     "structlog",
     "httpx",
+    "alembic>=1.13",
 ]
 
 [project.optional-dependencies]

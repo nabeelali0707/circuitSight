@@ -1,4 +1,8 @@
-"""Engine/session factory. DATABASE_URL defaults to SQLite in ./data (dev)."""
+"""Engine/session factory. DATABASE_URL defaults to SQLite in ./data (dev).
+
+Schema: SQLite dev/test databases are created with `create_all`; every other database is
+managed by Alembic (`uv run alembic upgrade head`, migrations in apps/api/migrations).
+"""
 
 from __future__ import annotations
 
@@ -32,7 +36,8 @@ def get_engine(url: str | None = None) -> Engine:
         def _fk_on(dbapi_conn, _rec):  # type: ignore[no-untyped-def]
             dbapi_conn.execute("PRAGMA foreign_keys=ON")
 
-    Base.metadata.create_all(engine)
+    if url.startswith("sqlite"):
+        Base.metadata.create_all(engine)  # dev/test convenience; Postgres uses Alembic only
     return engine
 
 

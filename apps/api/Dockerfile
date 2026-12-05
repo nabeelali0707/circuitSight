@@ -11,6 +11,7 @@ ENV UV_PYTHON_DOWNLOADS=never UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
+COPY alembic.ini ./alembic.ini
 COPY apps/api ./apps/api
 COPY mcp_servers ./mcp_servers
 COPY config ./config
@@ -25,4 +26,4 @@ RUN useradd --create-home --uid 10001 app && mkdir -p /srv/data && chown app /sr
 USER app
 
 EXPOSE 8000
-CMD ["uv", "run", "--no-sync", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uv run --no-sync alembic upgrade head && exec uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port 8000"]

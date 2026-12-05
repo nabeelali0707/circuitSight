@@ -14,6 +14,9 @@ uv run pytest -q                           # unit + golden + sim + MCP tests (no
 uv run ruff check . && uv run mypy apps/api/app/sim apps/api/app/perception
 uv run uvicorn app.main:app --reload --app-dir apps/api      # API on :8000 (/v1/healthz)
 uv run python -m mcp_servers.circuit_sim.server              # MCP server over stdio (ADR-0007)
+uv run alembic upgrade head                                  # DB schema for Postgres (SQLite dev auto-creates)
+uv run alembic revision --autogenerate -m "<change>"         # after editing app/db/models.py
+uv run python -m eval.run --split variants --system oracle-netlist   # eval sanity run
 docker build -f apps/api/Dockerfile -t circuitsight-api .    # API image with ngspice
 ```
 
