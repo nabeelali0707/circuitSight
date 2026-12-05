@@ -1,0 +1,6 @@
+{
+ "base": "two_cells_led",
+ "planted": "C08",
+ "planted_component": "V2",
+ "instruction": "Draw V2 the other way round."
+}

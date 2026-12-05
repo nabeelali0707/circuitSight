@@ -1,0 +1,6 @@
+{
+ "base": "divider_with_cap",
+ "planted": "C10",
+ "planted_component": "C1",
+ "instruction": "Draw C1 with + and - swapped."
+}

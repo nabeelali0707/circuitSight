@@ -1,0 +1,169 @@
+{
+ "components": [
+  {
+   "id": "V1",
+   "kind": "battery",
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_conf": 1.0,
+   "axis": null,
+   "polarity": "n/a",
+   "polarity_conf": 1.0,
+   "polarized": false,
+   "value_text": null,
+   "value_si": 1.5,
+   "value_nominal": false,
+   "terminals": [
+    {
+     "id": "V1.pos",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "pos"
+    },
+    {
+     "id": "V1.neg",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "neg"
+    }
+   ]
+  },
+  {
+   "id": "V2",
+   "kind": "battery",
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_conf": 1.0,
+   "axis": null,
+   "polarity": "n/a",
+   "polarity_conf": 1.0,
+   "polarized": false,
+   "value_text": null,
+   "value_si": 1.5,
+   "value_nominal": false,
+   "terminals": [
+    {
+     "id": "V2.pos",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "pos"
+    },
+    {
+     "id": "V2.neg",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "neg"
+    }
+   ]
+  },
+  {
+   "id": "LMP1",
+   "kind": "lamp",
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_conf": 1.0,
+   "axis": null,
+   "polarity": "n/a",
+   "polarity_conf": 1.0,
+   "polarized": false,
+   "value_text": null,
+   "value_si": null,
+   "value_nominal": false,
+   "terminals": [
+    {
+     "id": "LMP1.a",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "a"
+    },
+    {
+     "id": "LMP1.b",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "b"
+    }
+   ]
+  },
+  {
+   "id": "G1",
+   "kind": "ground",
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_conf": 1.0,
+   "axis": null,
+   "polarity": "n/a",
+   "polarity_conf": 1.0,
+   "polarized": false,
+   "value_text": null,
+   "value_si": null,
+   "value_nominal": false,
+   "terminals": [
+    {
+     "id": "G1.gnd",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "gnd"
+    }
+   ]
+  }
+ ],
+ "nets": [
+  {
+   "id": "N1",
+   "terminals": [
+    "V1.pos",
+    "LMP1.a"
+   ],
+   "is_ground": false
+  },
+  {
+   "id": "N2",
+   "terminals": [
+    "V1.neg",
+    "V2.pos"
+   ],
+   "is_ground": false
+  },
+  {
+   "id": "N0",
+   "terminals": [
+    "V2.neg",
+    "LMP1.b",
+    "G1.gnd"
+   ],
+   "is_ground": true
+  }
+ ],
+ "ground_net": "N0",
+ "version": "1"
+}

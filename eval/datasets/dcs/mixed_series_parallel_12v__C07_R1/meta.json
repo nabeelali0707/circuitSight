@@ -1,0 +1,6 @@
+{
+ "base": "mixed_series_parallel_12v",
+ "planted": "C07",
+ "planted_component": "R1",
+ "instruction": "Draw a wire alongside R1, joining both its ends."
+}

@@ -1,0 +1,6 @@
+{
+ "base": "led_r_12v",
+ "planted": "C05",
+ "planted_component": "D1",
+ "instruction": "Leave out R1; wire D1 straight to the source."
+}

@@ -1,0 +1,6 @@
+{
+ "base": "two_cells_led",
+ "planted": "K03",
+ "planted_component": "D1",
+ "instruction": "Write the claim 'D1 is off'."
+}

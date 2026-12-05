@@ -1,0 +1,6 @@
+{
+ "base": "series_lamps_12v",
+ "planted": "K01",
+ "planted_component": "LMP2",
+ "instruction": "Write the claim 'V across LMP2 = 10 V'."
+}

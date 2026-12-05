@@ -1,0 +1,6 @@
+{
+ "base": "two_leds_parallel_6v",
+ "planted": "C04",
+ "planted_component": "D1",
+ "instruction": "Draw D1 pointing the other way."
+}

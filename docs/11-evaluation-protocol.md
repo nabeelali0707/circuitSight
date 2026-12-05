@@ -70,6 +70,12 @@ Multiple comparisons: H1–H3 are the confirmatory family; apply Holm–Bonferro
 4. Generate `eval/reports/eval-v1.md`: tables, CIs, risk–coverage plot, a confusion matrix by error type, and **10 qualitative failure cases** with images.
 5. Log every run in the `eval_runs` table and LangSmith (an experiment per system).
 
+> **Implementation note (v1 harness):**
+> - `eval/datasets/generate.py` builds D-CS: 21 base circuits × planted errors = 119 variants in `eval/datasets/dcs/<variant>/` (`netlist.json`, `errors.json`, `claims.json`, `meta.json`), plus `ASSIGNMENTS.md` for drawers. Gold = checker output on the generator netlist, restricted to the scored types, with the planted pair asserted present. True consequences stay in the gold set (e.g. two equal opposing cells give C08 + C06). C08 and C10 have only 2 and 1 base(s) so far: add bases before the test run if they are kept.
+> - Photos go in the variant folder as `photo_<drawer>_<good|shadow>.jpg` (pseudonymous drawer codes; git-ignored). `eval/splits/make_split.py` writes `dev.txt`, `test.txt` and `test.sha256` (grouped by drawer, stratified) and refuses to overwrite an existing `test.sha256`.
+> - `eval/run.py` systems: `oracle-netlist` (perception upper bound), `full` (S with oracle HITL: each question gets the option whose netlist has the smallest graph edit distance to the ground truth), `nohitl` (first option), `abstain` (any question → abstain), `b0` (single VLM via the `frontier` LLM tier). Netlist systems are aligned to gold IDs by optimal graph edit path (`eval/align.py`); B0 by the written label, else by a kind that is unique in the gold. `--split test` is refused until `eval/preregistration.md` says `**Status:** FROZEN`.
+> - `eval/score.py` implements §4 (micro/type F1, hallucination rates, per-type recall, verdict accuracy, coverage, risk–coverage, paired bootstrap, exact McNemar, Holm). Not yet built: B1, B2, the ablation switches, the risk–coverage plot.
+
 ## 7. Threats to validity (put these in the thesis)
 - **Planted errors ≠ natural errors.** D-PILOT gives a small external check.
 - **Drawers are university students, not the target school students.** Their handwriting style may differ.

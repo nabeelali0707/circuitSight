@@ -1,0 +1,6 @@
+{
+ "base": "two_leds_parallel_9v",
+ "planted": "K03",
+ "planted_component": "D2",
+ "instruction": "Write the claim 'D2 is off'."
+}

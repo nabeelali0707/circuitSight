@@ -1,0 +1,6 @@
+{
+ "base": "mixed_series_parallel_9v",
+ "planted": "K01",
+ "planted_component": "R2",
+ "instruction": "Write the claim 'V across R2 = 7.7 V'."
+}

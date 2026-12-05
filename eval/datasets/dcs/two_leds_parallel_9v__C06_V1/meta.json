@@ -1,0 +1,6 @@
+{
+ "base": "two_leds_parallel_9v",
+ "planted": "C06",
+ "planted_component": "V1",
+ "instruction": "Leave a gap in the wire at the + side of V1."
+}

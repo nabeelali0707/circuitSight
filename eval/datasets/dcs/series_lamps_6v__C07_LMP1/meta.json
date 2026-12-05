@@ -1,0 +1,6 @@
+{
+ "base": "series_lamps_6v",
+ "planted": "C07",
+ "planted_component": "LMP1",
+ "instruction": "Draw a wire alongside LMP1, joining both its ends."
+}

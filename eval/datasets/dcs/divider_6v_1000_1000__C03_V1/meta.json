@@ -1,0 +1,6 @@
+{
+ "base": "divider_6v_1000_1000",
+ "planted": "C03",
+ "planted_component": "V1",
+ "instruction": "Add a bare wire straight across V1."
+}

@@ -1,0 +1,6 @@
+{
+ "base": "diode_resistor_5v",
+ "planted": "none",
+ "planted_component": null,
+ "instruction": "Write the claim 'V across R1 = 4.35 V'."
+}

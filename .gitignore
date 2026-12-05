@@ -28,3 +28,9 @@ out/
 *.zip
 .DS_Store
 Thumbs.db
+
+# eval photos (drawers' sketches) stay local; labels/netlists are committed
+eval/datasets/**/photo_*
+eval/datasets/**/*.jpg
+eval/datasets/**/*.png
+eval/datasets/**/*.heic

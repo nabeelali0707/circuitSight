@@ -1,0 +1,6 @@
+{
+ "base": "led_r_5v",
+ "planted": "K01",
+ "planted_component": "R1",
+ "instruction": "Write the claim 'V across R1 = 5.4 V'."
+}

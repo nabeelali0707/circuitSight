@@ -1,0 +1,6 @@
+{
+ "base": "switch_lamp_6v",
+ "planted": "none",
+ "planted_component": null,
+ "instruction": "Write the claim 'V across R1 = 3 V'."
+}

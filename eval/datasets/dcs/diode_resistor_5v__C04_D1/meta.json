@@ -1,0 +1,6 @@
+{
+ "base": "diode_resistor_5v",
+ "planted": "C04",
+ "planted_component": "D1",
+ "instruction": "Draw D1 pointing the other way."
+}

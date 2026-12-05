@@ -1,0 +1,6 @@
+{
+ "base": "divider_9v_1000_2000",
+ "planted": "C07",
+ "planted_component": "R2",
+ "instruction": "Draw a wire alongside R2, joining both its ends."
+}

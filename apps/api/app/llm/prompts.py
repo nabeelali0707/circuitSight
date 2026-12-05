@@ -44,7 +44,15 @@ def load_prompt(prompt_id: str) -> Prompt:
 
 
 def prompt_versions(
-    ids: tuple[str, ...] = ("verbalizer", "tutor_hint", "polarity_crop", "value_crop"),
+    ids: tuple[str, ...] = (
+        "verbalizer",
+        "tutor_hint",
+        "reply_classify",
+        "polarity_crop",
+        "value_crop",
+        "switch_crop",
+        "baseline_single_vlm",
+    ),
 ) -> dict[str, str]:
     out = {}
     for pid in ids:

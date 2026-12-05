@@ -1,0 +1,6 @@
+{
+ "base": "two_leds_parallel_9v",
+ "planted": "C05",
+ "planted_component": "D2",
+ "instruction": "Leave out R2; wire D2 straight to the source."
+}

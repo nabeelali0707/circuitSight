@@ -1,0 +1,6 @@
+{
+ "base": "divider_12v_4700_4700",
+ "planted": "C06",
+ "planted_component": "V1",
+ "instruction": "Leave a gap in the wire at the + side of V1."
+}

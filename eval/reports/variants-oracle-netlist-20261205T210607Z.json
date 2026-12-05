@@ -1,0 +1,2180 @@
+{
+ "split": "variants",
+ "system": "oracle-netlist",
+ "created": "20261205T210607Z",
+ "versions": {
+  "config/checks.yaml": "07b0e5be2146",
+  "config/components.yaml": "8290734a815c",
+  "config/models.yaml": "4a864d38f780",
+  "config/seeds.yaml": "782f1a566209",
+  "config/thresholds.yaml": "8abd43d529db",
+  "config/verbalizer.yaml": "9d4693db07a0",
+  "skills.yaml": "375c3fa9d546",
+  "prompt/verbalizer": "1",
+  "prompt/tutor_hint": "1",
+  "prompt/polarity_crop": "1",
+  "prompt/value_crop": "1",
+  "detector_onnx": "models/yolo26n_circuits.onnx"
+ },
+ "summary": {
+  "n": 119,
+  "coverage": 1.0,
+  "micro_f1": 1.0,
+  "selective_micro_f1": 1.0,
+  "type_f1": 1.0,
+  "hallucination_rate": 0.0,
+  "any_hallucination_rate": 0.0,
+  "verdict_accuracy": 1.0,
+  "per_type_recall": {
+   "C03": 1.0,
+   "C04": 1.0,
+   "C05": 1.0,
+   "C06": 1.0,
+   "C07": 1.0,
+   "C08": 1.0,
+   "C10": 1.0,
+   "K01": 1.0,
+   "K03": 1.0
+  },
+  "latency_ms_p50": 14.0,
+  "latency_ms_p95": 16.8,
+  "cost_usd_per_sketch": 0.0,
+  "questions_per_sketch": 0.0
+ },
+ "items": [
+  {
+   "sketch_id": "dcs/diode_resistor_5v__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 29.927800002042204,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/diode_resistor_5v__C04_D1",
+   "gold": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.649199995095842,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/diode_resistor_5v__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.967999995860737,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/diode_resistor_5v__K01_R1",
+   "gold": [
+    [
+     "K01",
+     "R1"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "R1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.77300000260584,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/diode_resistor_5v__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.53110000147717,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/diode_resistor_5v__okclaim_R1",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 15.514099999563769,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_12v_4700_4700__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 16.84120000572875,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_12v_4700_4700__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.70499999797903,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_12v_4700_4700__C07_R1",
+   "gold": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.680299995234236,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_12v_4700_4700__C07_R2",
+   "gold": [
+    [
+     "C07",
+     "R2"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "R2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.296000004629605,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_12v_4700_4700__K01_R2",
+   "gold": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.654100002895575,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_12v_4700_4700__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 12.94709999638144,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_12v_4700_4700__okclaim_R2",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 12.81369999924209,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_6v_1000_1000__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.08229999995092,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_6v_1000_1000__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.606100001197774,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_6v_1000_1000__C07_R1",
+   "gold": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.509999997040723,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_6v_1000_1000__C07_R2",
+   "gold": [
+    [
+     "C07",
+     "R2"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "R2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.530000003811438,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_6v_1000_1000__K01_R2",
+   "gold": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.916300002369098,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_6v_1000_1000__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.566100002208259,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_6v_1000_1000__okclaim_R2",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.556600002630148,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_9v_1000_2000__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.49589999881573,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_9v_1000_2000__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.81039999978384,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_9v_1000_2000__C07_R1",
+   "gold": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.850499999534804,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_9v_1000_2000__C07_R2",
+   "gold": [
+    [
+     "C07",
+     "R2"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "R2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.87350000004517,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_9v_1000_2000__K01_R2",
+   "gold": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.067999996768776,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_9v_1000_2000__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.620999998238403,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_9v_1000_2000__okclaim_R2",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.564100001531187,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_with_cap__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.584399996034335,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_with_cap__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.986400001158472,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_with_cap__C07_R1",
+   "gold": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.650000000779983,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_with_cap__C10_C1",
+   "gold": [
+    [
+     "C10",
+     "C1"
+    ]
+   ],
+   "pred": [
+    [
+     "C10",
+     "C1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.766099997155834,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_with_cap__K01_R2",
+   "gold": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.802499997837003,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_with_cap__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.805399998091161,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/divider_with_cap__okclaim_R2",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.130499999737367,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_12v__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.773699996818323,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_12v__C04_D1",
+   "gold": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.009499995154329,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_12v__C05_D1",
+   "gold": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.745100004598498,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_12v__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.394600002560765,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_12v__K01_R1",
+   "gold": [
+    [
+     "K01",
+     "R1"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "R1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.005500001076143,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_12v__K03_D1",
+   "gold": [
+    [
+     "K03",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "K03",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.951699998870026,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_12v__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.882499999657739,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_12v__okclaim_R1",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.518100004352164,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_5v__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 20.704100003058556,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_5v__C04_D1",
+   "gold": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 17.11290000093868,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_5v__C05_D1",
+   "gold": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.590199996950105,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_5v__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 17.68939999601571,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_5v__K01_R1",
+   "gold": [
+    [
+     "K01",
+     "R1"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "R1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.735799999674782,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_5v__K03_D1",
+   "gold": [
+    [
+     "K03",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "K03",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 16.131299998960458,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_5v__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 15.318700003263075,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_5v__okclaim_R1",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 16.219899996940512,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_9v__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.124500001547858,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_9v__C04_D1",
+   "gold": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.928000000712927,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_9v__C05_D1",
+   "gold": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.859799997590017,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_9v__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.018600002804305,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_9v__K01_R1",
+   "gold": [
+    [
+     "K01",
+     "R1"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "R1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.630999998189509,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_9v__K03_D1",
+   "gold": [
+    [
+     "K03",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "K03",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.149800005019642,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_9v__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.260699997772463,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/led_r_9v__okclaim_R1",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 15.475499996682629,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_12v__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.405499994812999,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_12v__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.507299994875211,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_12v__C07_R1",
+   "gold": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.917600001150277,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_12v__K01_R2",
+   "gold": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.479500001471024,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_12v__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.837099999364,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_12v__okclaim_R2",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.997099999163765,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_9v__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.637799995194655,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_9v__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.937299998360686,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_9v__C07_R1",
+   "gold": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "R1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 16.90309999685269,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_9v__K01_R2",
+   "gold": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "R2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 22.175699996296316,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_9v__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.46209999610437,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/mixed_series_parallel_9v__okclaim_R2",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.347599997359794,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_12v__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.092699995671865,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_12v__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.450000002398156,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_12v__C07_LMP1",
+   "gold": [
+    [
+     "C07",
+     "LMP1"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "LMP1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.19060000241734,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_12v__C07_LMP2",
+   "gold": [
+    [
+     "C07",
+     "LMP2"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "LMP2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.614600000437349,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_12v__K01_LMP2",
+   "gold": [
+    [
+     "K01",
+     "LMP2"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "LMP2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.653600006364286,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_12v__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.909299996157642,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_12v__okclaim_LMP2",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.74569999461528,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_6v__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 12.962400003743824,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_6v__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.58310000068741,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_6v__C07_LMP1",
+   "gold": [
+    [
+     "C07",
+     "LMP1"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "LMP1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.181599999370519,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_6v__C07_LMP2",
+   "gold": [
+    [
+     "C07",
+     "LMP2"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "LMP2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.865200002328493,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_6v__K01_LMP2",
+   "gold": [
+    [
+     "K01",
+     "LMP2"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "LMP2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.859499995305669,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_6v__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.059600001724903,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/series_lamps_6v__okclaim_LMP2",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.491000001726206,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/switch_lamp_6v__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.570499999332242,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/switch_lamp_6v__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.390799998887815,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/switch_lamp_6v__C07_LMP1",
+   "gold": [
+    [
+     "C07",
+     "LMP1"
+    ]
+   ],
+   "pred": [
+    [
+     "C07",
+     "LMP1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.188499997544568,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/switch_lamp_6v__K01_R1",
+   "gold": [
+    [
+     "K01",
+     "R1"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "R1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.749400000961032,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/switch_lamp_6v__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.316099994175602,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/switch_lamp_6v__okclaim_R1",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.525200000207406,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_lamp__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.545099995099008,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_lamp__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ],
+    [
+     "C06",
+     "V2"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ],
+    [
+     "C06",
+     "V2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.600500002212357,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_lamp__C08_V2",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ],
+    [
+     "C06",
+     "V2"
+    ],
+    [
+     "C08",
+     "V1"
+    ],
+    [
+     "C08",
+     "V2"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ],
+    [
+     "C06",
+     "V2"
+    ],
+    [
+     "C08",
+     "V1"
+    ],
+    [
+     "C08",
+     "V2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.751699996646494,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_lamp__K01_LMP1",
+   "gold": [
+    [
+     "K01",
+     "LMP1"
+    ]
+   ],
+   "pred": [
+    [
+     "K01",
+     "LMP1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.874099997337908,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_lamp__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.359099994180724,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_lamp__okclaim_LMP1",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.765399995667394,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_led__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.38229999964824,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_led__C04_D1",
+   "gold": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.041599999472965,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_led__C05_D1",
+   "gold": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.44029999745544,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_led__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ],
+    [
+     "C06",
+     "V2"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ],
+    [
+     "C06",
+     "V2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.98229999904288,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_led__C08_V2",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ],
+    [
+     "C06",
+     "V2"
+    ],
+    [
+     "C08",
+     "V1"
+    ],
+    [
+     "C08",
+     "V2"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ],
+    [
+     "C06",
+     "V2"
+    ],
+    [
+     "C08",
+     "V1"
+    ],
+    [
+     "C08",
+     "V2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.09070000227075,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_led__K03_D1",
+   "gold": [
+    [
+     "K03",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "K03",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.640600001963321,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_cells_led__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.3785000036587,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_6v__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.511999997717794,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_6v__C04_D1",
+   "gold": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.580499999283347,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_6v__C04_D2",
+   "gold": [
+    [
+     "C04",
+     "D2"
+    ]
+   ],
+   "pred": [
+    [
+     "C04",
+     "D2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.075400002184324,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_6v__C05_D1",
+   "gold": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.155599998252,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_6v__C05_D2",
+   "gold": [
+    [
+     "C05",
+     "D2"
+    ]
+   ],
+   "pred": [
+    [
+     "C05",
+     "D2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.589499998488463,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_6v__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.315700002247468,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_6v__K03_D2",
+   "gold": [
+    [
+     "K03",
+     "D2"
+    ]
+   ],
+   "pred": [
+    [
+     "K03",
+     "D2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.137699996354058,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_6v__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 14.552300002833363,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_9v__C03_V1",
+   "gold": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C03",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.422800002445001,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_9v__C04_D1",
+   "gold": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C04",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.236700000765268,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_9v__C04_D2",
+   "gold": [
+    [
+     "C04",
+     "D2"
+    ]
+   ],
+   "pred": [
+    [
+     "C04",
+     "D2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 14.280399998824578,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_9v__C05_D1",
+   "gold": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "pred": [
+    [
+     "C05",
+     "D1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.929900000221096,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_9v__C05_D2",
+   "gold": [
+    [
+     "C05",
+     "D2"
+    ]
+   ],
+   "pred": [
+    [
+     "C05",
+     "D2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.772099999187049,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_9v__C06_V1",
+   "gold": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "pred": [
+    [
+     "C06",
+     "V1"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 15.655499999411404,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_9v__K03_D2",
+   "gold": [
+    [
+     "K03",
+     "D2"
+    ]
+   ],
+   "pred": [
+    [
+     "K03",
+     "D2"
+    ]
+   ],
+   "risk": 0.0,
+   "latency_ms": 13.783399997919332,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  },
+  {
+   "sketch_id": "dcs/two_leds_parallel_9v__ok",
+   "gold": [],
+   "pred": [],
+   "risk": 0.0,
+   "latency_ms": 13.517999999749009,
+   "cost_usd": 0.0,
+   "questions": 0,
+   "meta": {}
+  }
+ ]
+}

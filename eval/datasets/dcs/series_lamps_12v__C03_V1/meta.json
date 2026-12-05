@@ -1,0 +1,6 @@
+{
+ "base": "series_lamps_12v",
+ "planted": "C03",
+ "planted_component": "V1",
+ "instruction": "Add a bare wire straight across V1."
+}

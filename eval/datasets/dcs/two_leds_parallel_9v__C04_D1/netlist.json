@@ -1,0 +1,251 @@
+{
+ "components": [
+  {
+   "id": "V1",
+   "kind": "battery",
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_conf": 1.0,
+   "axis": null,
+   "polarity": "n/a",
+   "polarity_conf": 1.0,
+   "polarized": false,
+   "value_text": null,
+   "value_si": 9.0,
+   "value_nominal": false,
+   "terminals": [
+    {
+     "id": "V1.pos",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "pos"
+    },
+    {
+     "id": "V1.neg",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "neg"
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "kind": "resistor",
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_conf": 1.0,
+   "axis": null,
+   "polarity": "n/a",
+   "polarity_conf": 1.0,
+   "polarized": false,
+   "value_text": null,
+   "value_si": 330.0,
+   "value_nominal": false,
+   "terminals": [
+    {
+     "id": "R1.a",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "a"
+    },
+    {
+     "id": "R1.b",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "b"
+    }
+   ]
+  },
+  {
+   "id": "D1",
+   "kind": "led",
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_conf": 1.0,
+   "axis": null,
+   "polarity": "n/a",
+   "polarity_conf": 1.0,
+   "polarized": false,
+   "value_text": null,
+   "value_si": null,
+   "value_nominal": false,
+   "terminals": [
+    {
+     "id": "D1.anode",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "anode"
+    },
+    {
+     "id": "D1.cathode",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "cathode"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "kind": "resistor",
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_conf": 1.0,
+   "axis": null,
+   "polarity": "n/a",
+   "polarity_conf": 1.0,
+   "polarized": false,
+   "value_text": null,
+   "value_si": 330.0,
+   "value_nominal": false,
+   "terminals": [
+    {
+     "id": "R2.a",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "a"
+    },
+    {
+     "id": "R2.b",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "b"
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "kind": "led",
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_conf": 1.0,
+   "axis": null,
+   "polarity": "n/a",
+   "polarity_conf": 1.0,
+   "polarized": false,
+   "value_text": null,
+   "value_si": null,
+   "value_nominal": false,
+   "terminals": [
+    {
+     "id": "D2.anode",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "anode"
+    },
+    {
+     "id": "D2.cathode",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "cathode"
+    }
+   ]
+  },
+  {
+   "id": "G1",
+   "kind": "ground",
+   "bbox": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_conf": 1.0,
+   "axis": null,
+   "polarity": "n/a",
+   "polarity_conf": 1.0,
+   "polarized": false,
+   "value_text": null,
+   "value_si": null,
+   "value_nominal": false,
+   "terminals": [
+    {
+     "id": "G1.gnd",
+     "xy": [
+      0.0,
+      0.0
+     ],
+     "role": "gnd"
+    }
+   ]
+  }
+ ],
+ "nets": [
+  {
+   "id": "N1",
+   "terminals": [
+    "V1.pos",
+    "R1.a",
+    "R2.a"
+   ],
+   "is_ground": false
+  },
+  {
+   "id": "N0",
+   "terminals": [
+    "V1.neg",
+    "D1.anode",
+    "D2.cathode",
+    "G1.gnd"
+   ],
+   "is_ground": true
+  },
+  {
+   "id": "N2",
+   "terminals": [
+    "R1.b",
+    "D1.cathode"
+   ],
+   "is_ground": false
+  },
+  {
+   "id": "N3",
+   "terminals": [
+    "R2.b",
+    "D2.anode"
+   ],
+   "is_ground": false
+  }
+ ],
+ "ground_net": "N0",
+ "version": "1"
+}

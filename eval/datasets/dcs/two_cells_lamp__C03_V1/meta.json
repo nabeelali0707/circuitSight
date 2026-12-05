@@ -1,0 +1,6 @@
+{
+ "base": "two_cells_lamp",
+ "planted": "C03",
+ "planted_component": "V1",
+ "instruction": "Add a bare wire straight across V1."
+}
