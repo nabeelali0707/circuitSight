@@ -1,5 +1,7 @@
 # 08 — MCP Servers
 
+> **Implementation note:** servers live in `mcp_servers/` and use `MCPServer` from `mcp` 2.x (the renamed `FastMCP`); see [ADR-0007](adr/0007-mcp-servers-package-name.md). Run with `uv run python -m mcp_servers.circuit_sim.server`.
+
 Two custom servers, built with the official Python MCP SDK (`from mcp.server.fastmcp import FastMCP`; verify the current import path when installing). Both support the **stdio** transport (for Claude Desktop / Claude Code / local agents) and optionally **streamable HTTP** (for remote clients).
 
 Tool names and schemas below are this project's design. Keep them stable once the demo ships.

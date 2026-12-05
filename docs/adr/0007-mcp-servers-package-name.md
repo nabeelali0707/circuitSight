@@ -10,4 +10,6 @@
 - (+) The SDK imports cleanly; no `sys.path` tricks.
 - (−) Commands in `CLAUDE.md`, docs/08 and docs/13 that say `mcp.circuit_sim` must use `mcp_servers.circuit_sim` instead.
 
+**Note (SDK version):** the installed SDK is `mcp` 2.x, where `FastMCP` was renamed `MCPServer` (`from mcp.server import MCPServer`). The servers use the 2.x name; docs/08's `FastMCP` skeleton refers to the 1.x API.
+
 **Alternatives considered:** keeping `mcp/` and renaming the SDK import via `importlib` (fragile); moving servers under `apps/api/app/mcp_servers` (hides the "external interface" status from ADR-0005).
