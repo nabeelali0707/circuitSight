@@ -12,3 +12,4 @@ Format: Context → Decision → Consequences → Status. Create new ones with `
 | [0006](0006-truth-contract-validator.md) | The LLM verbalizer is gated by a deterministic validator | Accepted |
 | [0007](0007-mcp-servers-package-name.md) | MCP servers live in `mcp_servers/` (the SDK owns the `mcp` name) | Proposed |
 | [0008](0008-geometry-only-polarity-mode.md) | Geometry-only polarity acceptance when no VLM is configured | Proposed |
+| [0009](0009-tutor-as-state-machine.md) | The tutor loop is a plain state machine, not a second LangGraph graph | Proposed |
