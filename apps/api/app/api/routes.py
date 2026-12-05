@@ -38,6 +38,17 @@ class ConfirmIn(BaseModel):
     answers: dict[str, str]
 
 
+class TutorIn(BaseModel):
+    text: str = Field(default="", max_length=2000)
+
+
+class TutorOut(BaseModel):
+    reply: str
+    hint_level: int
+    violation_id: str | None
+    done: bool
+
+
 class CounterfactualIn(BaseModel):
     op: Literal["flip", "remove", "set_value", "toggle_switch"]
     component: str
@@ -151,6 +162,20 @@ def confirm(
         raise HTTPException(409, "this submission is not waiting for confirmation")
     background.add_task(s.resume, sub_id, body.answers)
     return {"resumed": True}
+
+
+@router.post("/submissions/{sub_id}/tutor")
+def tutor_turn(sub_id: str, body: TutorIn, request: Request) -> TutorOut:
+    """Empty text opens the conversation; each reply returns the next hint (docs/07 §3)."""
+    reply = svc(request).tutor_turn(sub_id, body.text.strip() or None)
+    if reply is None:
+        raise HTTPException(409, "the tutor starts once the analysis is complete")
+    return TutorOut(
+        reply=reply.text,
+        hint_level=reply.hint_level,
+        violation_id=reply.violation_id,
+        done=reply.done,
+    )
 
 
 @router.post("/submissions/{sub_id}/counterfactual")

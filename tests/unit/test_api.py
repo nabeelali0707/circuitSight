@@ -139,3 +139,22 @@ def test_hitl_over_api(tmp_path) -> None:
             ).status_code
             == 409
         )
+
+
+def test_tutor_over_api(tmp_path) -> None:
+    with make_client(tmp_path, StubPerceiver(led_circuit(True))) as c:
+        ses = _session(c)
+        sid = _upload(c, ses, _photo()).json()["submission_id"]
+        first = c.post(f"/v1/submissions/{sid}/tutor", json={"text": ""}).json()
+        assert first["hint_level"] == 1 and first["violation_id"] and not first["done"]
+        nxt = c.post(f"/v1/submissions/{sid}/tutor", json={"text": "just tell me"}).json()
+        assert nxt["hint_level"] == 3 and nxt["violation_id"] == first["violation_id"]
+        assert c.post("/v1/submissions/sub_nope/tutor", json={"text": ""}).status_code == 409
+
+        from app.db.models import TutorTurn
+        from sqlalchemy import select
+
+        svc = c.app.state.service
+        with svc.sf() as db:
+            roles = [t.role for t in db.scalars(select(TutorTurn).order_by(TutorTurn.id))]
+        assert roles == ["tutor", "student", "tutor"]

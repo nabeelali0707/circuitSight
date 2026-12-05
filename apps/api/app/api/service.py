@@ -13,10 +13,11 @@ from langgraph.types import Command
 
 from app.config import REPO_ROOT
 from app.db.models import Session as DbSession
-from app.db.models import Student, Submission
+from app.db.models import Student, Submission, TutorSessionState, TutorTurn
 from app.db.session import session_factory
 from app.graph.graph import build_analysis_graph, to_result
 from app.graph.perceiver import Perceiver
+from app.llm import tutor
 from app.llm.client import LLMClient, get_client
 from app.mastery.bkt import exercised_skills, outcomes_for
 from app.mastery.store import MasteryStore
@@ -45,11 +46,12 @@ class Service:
         cp = checkpoint_path or str(REPO_ROOT / "data" / "checkpoints.sqlite")
         Path(cp).parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(cp, check_same_thread=False)
+        self.llm = llm if llm is not None else get_client("strong")
         self.graph = build_analysis_graph(
             SqliteSaver(self._conn),
             perceiver=perceiver,
             store=self.store,
-            llm=llm if llm is not None else get_client("strong"),
+            llm=self.llm,
         )
 
     # ------------------------------------------------------------------ sessions
@@ -149,3 +151,51 @@ class Service:
                 list(outcomes.items()),
                 [v.check_id for v in res.violations],
             )
+
+    # ------------------------------------------------------------------ tutor
+    def _student_level(self, sub_id: str) -> str:
+        with self.sf() as db:
+            sub = db.get(Submission, sub_id)
+            ses = db.get(DbSession, sub.session_id) if sub else None
+            stu = db.get(Student, ses.student_id) if ses else None
+            return stu.level if stu else "a_level"
+
+    def tutor_turn(self, sub_id: str, text: str | None) -> tutor.TutorReply | None:
+        """One tutor turn over a completed analysis; None when there is nothing to tutor yet."""
+        res = self.result(sub_id)
+        if res is None or res.status != "complete":
+            return None
+        level = self._student_level(sub_id)
+        with self.sf() as db, db.begin():
+            row = db.get(TutorSessionState, sub_id)
+            st = (
+                tutor.TutorState.from_json(row.state)
+                if row is not None
+                else tutor.start(res.violations, level)
+            )
+            reply = tutor.step(st, res.violations, text or None, self.llm, level)
+            if text:
+                db.add(
+                    TutorTurn(
+                        submission_id=sub_id,
+                        violation_id=reply.violation_id,
+                        role="student",
+                        text=text[:2000],
+                        reply_label=reply.reply_label,
+                    )
+                )
+            db.add(
+                TutorTurn(
+                    submission_id=sub_id,
+                    violation_id=reply.violation_id,
+                    role="tutor",
+                    hint_level=reply.hint_level,
+                    text=reply.text,
+                    source=reply.source,
+                )
+            )
+            if row is None:
+                db.add(TutorSessionState(submission_id=sub_id, state=st.to_json()))
+            else:
+                row.state = st.to_json()
+        return reply

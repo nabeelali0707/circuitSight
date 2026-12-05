@@ -1,6 +1,7 @@
 # Constraint-check catalogue (docs/06 §3). Templates are the fallback when the LLM verbalizer fails.
+# `question` = L2 concept question, `reveal` = L4 fix (docs/07 §3); tutor fallbacks.
 # Template placeholders must be keys of the violation's `evidence` (plus {components}).
-version: "1"
+version: "2"
 checks:
   - id: C03_SOURCE_SHORTED
     name: Source short-circuited
@@ -10,6 +11,8 @@ checks:
     priority: 1
     suppresses: [C05_NO_CURRENT_LIMIT, C06_OPEN_CIRCUIT, C04_LED_REVERSED, C07_COMPONENT_SHORTED]
     template: "The two terminals of {components} are joined with nothing in between, so the source is short-circuited."
+    question: "If a wire joins both terminals of {components} directly, where does almost all the current go?"
+    reveal: "Take out the bare wire across {components} so the current has to pass through a load, then redraw."
   - id: C08_SOURCES_OPPOSING
     name: Sources in series opposing
     type: structural
@@ -18,6 +21,8 @@ checks:
     priority: 2
     suppresses: []
     template: "The sources {components} are in series but face opposite ways, so their voltages work against each other."
+    question: "When two cells are in series, how should their + and - ends be arranged so their voltages add up?"
+    reveal: "Turn one of {components} around so the + of one cell meets the - of the next, then redraw."
   - id: C04_LED_REVERSED
     name: LED/diode reversed
     type: simulation
@@ -26,6 +31,8 @@ checks:
     priority: 3
     suppresses: [C06_OPEN_CIRCUIT]
     template: "As drawn, {components} carries {I_D_as_drawn_mA} mA. If it pointed the other way, about {I_D_if_flipped_mA} mA would flow."
+    question: "Which terminal of an LED or diode must be at the higher voltage for it to conduct, and which one is higher in your drawing?"
+    reveal: "Reverse {components} so its triangle points along the direction of conventional current, from + towards -, then redraw."
   - id: C05_NO_CURRENT_LIMIT
     name: No current-limiting resistor
     type: simulation
@@ -34,6 +41,8 @@ checks:
     priority: 4
     suppresses: []
     template: "{components} would carry {I_D_mA} mA, above the safe limit of {led_imax_mA} mA. Something needs to limit the current."
+    question: "What sets how much current flows through an LED connected straight across a source?"
+    reveal: "Add a resistor in series with {components} to limit the current, then redraw."
   - id: C06_OPEN_CIRCUIT
     name: Open circuit / no current path
     type: simulation
@@ -42,6 +51,8 @@ checks:
     priority: 5
     suppresses: []
     template: "No current flows from {components}: there is no complete path around the circuit."
+    question: "Can you trace a closed loop from the + of {components} back to its - without a gap?"
+    reveal: "Close the gap so there is a complete loop from {components} through the components and back, then redraw."
   - id: C07_COMPONENT_SHORTED
     name: Component shorted out
     type: structural
@@ -50,6 +61,8 @@ checks:
     priority: 6
     suppresses: []
     template: "Both ends of {components} connect to the same point, so it is bypassed and no current goes through it."
+    question: "If both ends of {components} sit on the same wire, what voltage is across it?"
+    reveal: "Remove the wire that runs alongside {components} so current has to go through it, then redraw."
   - id: C10_POLARIZED_CAP_REVERSED
     name: Polarized capacitor reversed
     type: simulation
@@ -58,6 +71,8 @@ checks:
     priority: 7
     suppresses: []
     template: "The + side of {components} sits {V_reverse_V} V lower than its - side."
+    question: "Which side of a polarized capacitor must sit at the higher voltage?"
+    reveal: "Reverse {components} so its + side faces the higher-voltage side, then redraw."
   - id: C01_FLOATING_NODE
     name: Floating node
     type: structural
@@ -66,6 +81,8 @@ checks:
     priority: 8
     suppresses: []
     template: "One end of {components} connects to nothing else."
+    question: "Where does the loose end of {components} lead, and is it part of a loop?"
+    reveal: "Connect the loose end of {components} into the loop, or remove it, then redraw."
   - id: C09_DANGLING_TERMINAL
     name: Dangling terminal (confirmed)
     type: structural
@@ -74,6 +91,8 @@ checks:
     priority: 9
     suppresses: []
     template: "You confirmed that a terminal of {components} is left unconnected."
+    question: "Can current flow through a part that has one end unconnected?"
+    reveal: "Connect the free terminal of {components} into the circuit, then redraw."
   - id: K01_CLAIM_VOLTAGE
     name: Claim mismatch (voltage)
     type: claim
@@ -82,6 +101,8 @@ checks:
     priority: 10
     suppresses: []
     template: "You said {target} is {claimed_V} V; the simulation of your drawing gives {simulated_V} V."
+    question: "How does the voltage split between parts in series, and which parts are in series in your drawing?"
+    reveal: "Work out the voltage again from the circuit exactly as you drew it, using how the voltage divides across series parts."
   - id: K02_CLAIM_CURRENT
     name: Claim mismatch (current)
     type: claim
@@ -90,6 +111,8 @@ checks:
     priority: 11
     suppresses: []
     template: "You said {target} is {claimed_mA} mA; the simulation of your drawing gives {simulated_mA} mA."
+    question: "Which resistance limits the current in this loop, and what does Ohm's law give for it?"
+    reveal: "Recalculate the current with Ohm's law using the total resistance of the loop as drawn."
   - id: K03_CLAIM_STATE
     name: Claim mismatch (state)
     type: claim
@@ -98,6 +121,8 @@ checks:
     priority: 12
     suppresses: []
     template: "You said {components} is {claimed_state}; the simulation gives {I_D_mA} mA, so it is {simulated_state}."
+    question: "What has to be true about current through {components} for it to light up?"
+    reveal: "Check whether current can flow through {components} in your drawing; fix the circuit or update your claim."
   - id: C02_NO_GROUND_SYMBOL
     name: No ground reference
     type: structural
@@ -106,3 +131,5 @@ checks:
     priority: 20
     suppresses: []
     template: "There is no ground symbol, so voltages are measured from the negative terminal of {components}."
+    question: "Which point in your circuit would you call zero volts?"
+    reveal: "Add a ground symbol at the negative terminal of {components} to mark zero volts."

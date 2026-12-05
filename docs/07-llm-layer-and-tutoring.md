@@ -59,6 +59,8 @@ Hint levels follow the BEA 2025 dimensions (mistake identification → location 
   - new → "Fixed D1! But now R1 is bypassed..."
 - **Multiple violations:** handle them in root-cause order (`checks.yaml` priority), one at a time.
 
+> **Implementation note (v1):** `llm/tutor.py` is a deterministic state machine (`start` / `step`), checkpointed as JSON in the `tutor_states` table with every turn in `tutor_turns`, instead of a separate LangGraph `tutor_graph`. The flow is the one in docs/04 §6. The LLM only phrases hints (`prompts/tutor_hint.md`; evidence is withheld from the prompt below L3) and labels replies (`prompts/reply_classify.md`, student text fenced as data). Every LLM hint must pass `validate_hint`: ≤ 50 words, at most one question, no numbers below L3, plus the verbalizer's `validate()` for that one violation at the current level. Otherwise the tutor falls back to the catalogue: L1 a generic "look near X", L2 the check's `question`, L3 the check's `template` plus "What does that tell you?", L4 the check's `reveal` (`config/checks.yaml` v2). A unit test checks that every fallback passes the validator at every level. Without an LLM, replies are labelled `partial` (never `correct`), so the tutor escalates gently and the redraw decides. `diff_violations` gives resolved/persisting/new for redraws. API: `POST /v1/submissions/{sid}/tutor {text}`; empty text opens the conversation.
+
 ## 4. Mastery tracking (`mastery/bkt.py`)
 - **Skills** (`mastery/skills.yaml`): `circuit_continuity`, `grounding`, `short_circuit`, `diode_polarity`, `current_limiting`, `source_polarity`, `component_polarity`, `ohms_law`, `voltage_divider`, `series_parallel`, `power`.
 - **Observations:** each finished violation-episode yields one observation per skill:

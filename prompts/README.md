@@ -17,5 +17,6 @@ Each prompt is a versioned file with front-matter (`id`, `version`, `model_hint`
 | [tutor_hint.md](tutor_hint.md) | `llm.tutor` | strong LLM |
 | [baseline_single_vlm.md](baseline_single_vlm.md) | `eval/baselines/b0.py` | frontier VLM |
 | [switch_crop.md](switch_crop.md) | `perception.readers` switch state | fast VLM |
+| [reply_classify.md](reply_classify.md) | `llm.tutor` reply labels | fast LLM |
 
-Still to write (Week 3): `claim_parse.md`, `reply_classify.md`. Follow the same pattern.
+Still to write (Week 3): `claim_parse.md`. Follow the same pattern.
