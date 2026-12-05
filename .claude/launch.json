@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "uvicorn", "app.main:app", "--app-dir", "apps/api", "--port", "8000"],
+      "port": 8000
+    },
+    {
+      "name": "api-stub",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "python", "scripts/dev_stub_api.py"],
+      "port": 8000
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "apps/web", "dev"],
+      "port": 3000
+    }
+  ]
+}

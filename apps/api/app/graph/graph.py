@@ -84,6 +84,7 @@ def to_result(values: dict[str, Any], interrupts: list[Any] | None = None) -> An
             "bbox": c.bbox,
             "conf": c.det_conf,
             "polarity": c.polarity,
+            "terminals": [t.model_dump() for t in c.terminals],
         }
         for c in st.components
     ]

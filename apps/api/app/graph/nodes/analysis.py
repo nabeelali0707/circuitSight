@@ -119,6 +119,7 @@ class Nodes:
                 "bbox": c.bbox,
                 "conf": c.det_conf,
                 "polarity": c.polarity,
+                "terminals": [t.model_dump() for t in c.terminals],
             }
             for c in out.components
         ]
