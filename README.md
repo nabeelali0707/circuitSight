@@ -20,6 +20,16 @@ uv run python -m eval.run --split variants --system oracle-netlist   # eval sani
 docker build -f apps/api/Dockerfile -t circuitsight-api .    # API image with ngspice
 ```
 
+Detector training (ADR-0010; the public CGHD dataset only, never student or eval photos):
+
+```bash
+uv run python training/convert_cghd.py --src <unzipped CGHD folder>   # -> data/cghd_yolo.zip + SHA-256
+git archive -o data/circuitsight_training_code.zip HEAD training config/seeds.yaml
+# upload both zips to Drive/circuitsight-training, open training/colab_train.ipynb on a T4, run cells in order
+uv run python training/verify_onnx.py --onnx models/yolo26n_circuits.onnx --reference <onnx_predictions.json>
+uv sync --group train && uv run python training/train.py --cfg training/data.yaml --device cpu   # CPU fallback (slow)
+```
+
 What runs today: preprocessing, wire tracing, geometry polarity votes, netlist building, simulation (ngspice or MNA), checks C01–C10 and claim checks K01–K03, the truth-contract validator with template fallback, the LangGraph analysis graph with human-in-the-loop questions, the REST/SSE API, mastery logging and both MCP servers. Not yet: a trained detector (`models/yolo26n_circuits.onnx`; until it exists photo uploads abstain honestly with "detector model not installed"), VLM crop readers for values/polarity/switches, the tutor loop, the web frontend and the eval harness. Progress is logged in [docs/devlog.md](docs/devlog.md).
 
 ## Who this is for
