@@ -53,6 +53,7 @@ testpaths = ["tests"]
 markers = ["e2e: end-to-end tests that need API keys / real photos"]
 addopts = "-m 'not e2e'"
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 100
