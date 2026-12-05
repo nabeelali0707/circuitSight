@@ -14,16 +14,22 @@ def canvas() -> np.ndarray:
     return np.zeros((H, W), np.uint8)
 
 
-def comp(cid: str, kind: str, box: tuple[int, int, int, int], roles=("a", "b"),
-         axis: str = "h") -> Component:
+def comp(
+    cid: str, kind: str, box: tuple[int, int, int, int], roles=("a", "b"), axis: str = "h"
+) -> Component:
     x1, y1, x2, y2 = box
     if axis == "h":
         pts = [(x1 - 3, (y1 + y2) / 2), (x2 + 3, (y1 + y2) / 2)]
     else:
         pts = [((x1 + x2) / 2, y1 - 3), ((x1 + x2) / 2, y2 + 3)]
-    return Component(id=cid, kind=kind, bbox=(x1, y1, x2, y2),
-                     terminals=[Terminal(id=f"{cid}.{r}", role=r, xy=p)
-                                for r, p in zip(roles, pts, strict=True)])
+    return Component(
+        id=cid,
+        kind=kind,
+        bbox=(x1, y1, x2, y2),
+        terminals=[
+            Terminal(id=f"{cid}.{r}", role=r, xy=p) for r, p in zip(roles, pts, strict=True)
+        ],
+    )
 
 
 def draw_box(img: np.ndarray, c: Component) -> None:

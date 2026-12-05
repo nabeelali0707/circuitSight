@@ -1,0 +1,33 @@
+# Detector classes (index order = model output order). docs/05 §2.1.
+# CGHD source names below are examples: verify them against the dataset's class list before
+# training (docs/20 Day-1 checklist). Changing v1_classes order requires retraining.
+version: 1
+v1_classes:
+  - resistor
+  - dc_source
+  - battery
+  - led
+  - diode
+  - switch
+  - lamp
+  - capacitor
+  - capacitor_polarized
+  - ground
+  - junction
+  - crossover
+  - text
+  - other
+cghd_map:
+  resistor: [resistor, resistor.adjustable]
+  dc_source: [voltage.dc]
+  battery: [voltage.battery]
+  led: [diode.light_emitting]
+  diode: [diode, diode.zener]
+  switch: [switch]
+  lamp: [lamp]
+  capacitor: [capacitor.unpolarized]
+  capacitor_polarized: [capacitor.polarized]
+  ground: [gnd]
+  junction: [junction]
+  crossover: [crossover]
+  text: [text]

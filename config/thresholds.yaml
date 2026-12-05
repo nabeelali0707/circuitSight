@@ -47,6 +47,7 @@ impact:
   junction_different_nets: 0.8
   junction_same_net: 0.0
   dangling_wire: 0.3
+  switch_state: 0.5
   value_unreadable_needed: 0.5
   value_unreadable_unused: 0.0
 

@@ -163,7 +163,9 @@ def build_segment_graph(
 
 
 def prune_spurs(
-    nodes: dict[int, list[Pixel]], segments: list[Segment], spur_len: int,
+    nodes: dict[int, list[Pixel]],
+    segments: list[Segment],
+    spur_len: int,
     protected: set[int],
 ) -> list[Segment]:
     """Drop short segments hanging off a branch node from a free endpoint (one pass)."""
@@ -175,8 +177,7 @@ def prune_spurs(
     for s in segments:
         ends = [(s.a, s.b), (s.b, s.a)]
         spur = any(
-            degree.get(e, 0) == 1 and degree.get(o, 0) >= 3 and e not in protected
-            for e, o in ends
+            degree.get(e, 0) == 1 and degree.get(o, 0) >= 3 and e not in protected for e, o in ends
         )
         if spur and s.length < spur_len:
             continue
@@ -205,8 +206,12 @@ def fill_ratio(ink: BoolImg, center: tuple[float, float], radius: float) -> floa
     h, w = ink.shape
     x, y = center
     r = max(2, int(round(radius)))
-    y1, y2, x1, x2 = max(0, int(y) - r), min(h, int(y) + r + 1), max(0, int(x) - r), min(
-        w, int(x) + r + 1)
+    y1, y2, x1, x2 = (
+        max(0, int(y) - r),
+        min(h, int(y) + r + 1),
+        max(0, int(x) - r),
+        min(w, int(x) + r + 1),
+    )
     yy, xx = np.mgrid[y1:y2, x1:x2]
     disk = (yy - y) ** 2 + (xx - x) ** 2 <= r * r
     if not disk.any():
@@ -285,8 +290,11 @@ def trace_wires(ink: BoolImg, components: list[Component]) -> WireResult:
         incident.setdefault(s.b, []).append((si, 1))
 
     sw = stroke_width(wires, skel)
-    dots = [((c.bbox[0] + c.bbox[2]) / 2, (c.bbox[1] + c.bbox[3]) / 2)
-            for c in components if c.kind == "junction"]
+    dots = [
+        ((c.bbox[0] + c.bbox[2]) / 2, (c.bbox[1] + c.bbox[3]) / 2)
+        for c in components
+        if c.kind == "junction"
+    ]
     pending_junctions: list[tuple[str, str, tuple[float, float]]] = []
     junction_log: list[dict[str, Any]] = []
 
@@ -298,16 +306,26 @@ def trace_wires(ink: BoolImg, components: list[Component]) -> WireResult:
         radius = float(cfg["junction_radius_strokes"]) * sw
         fill = fill_ratio(ink, center, radius)
         blob = blob_ratio(ink, center, radius, sw)
-        if has_dot or blob >= float(cfg["junction_blob_ratio"]) or fill >= float(
-            cfg["junction_fill_hi"]
+        if (
+            has_dot
+            or blob >= float(cfg["junction_blob_ratio"])
+            or fill >= float(cfg["junction_fill_hi"])
         ):
             decision = "connected"
         elif len(ends) == 4:
             decision = "crossover" if fill <= float(cfg["junction_fill_lo"]) else "ambiguous"
         else:
             decision = "connected"
-        junction_log.append({"node": nid, "center": center, "fill": round(fill, 3),
-                             "blob": round(blob, 2), "dot": has_dot, "decision": decision})
+        junction_log.append(
+            {
+                "node": nid,
+                "center": center,
+                "fill": round(fill, 3),
+                "blob": round(blob, 2),
+                "dot": has_dot,
+                "decision": decision,
+            }
+        )
         if decision == "connected":
             continue
         dirs = [segments[si].dir_a if e == 0 else segments[si].dir_b for si, e in ends]
@@ -361,8 +379,9 @@ def trace_wires(ink: BoolImg, components: list[Component]) -> WireResult:
                 best = (dist, target)
         if best is not None:
             uf.union(key, best[1])
-            bridges.append({"from": xy, "dist": round(best[0], 1),
-                            "confidence": round(1 - best[0] / gap, 3)})
+            bridges.append(
+                {"from": xy, "dist": round(best[0], 1), "confidence": round(1 - best[0] / gap, 3)}
+            )
 
     # ---- terminal attachment
     term_root: dict[str, str] = {}
@@ -390,41 +409,64 @@ def trace_wires(ink: BoolImg, components: list[Component]) -> WireResult:
     ambiguities: list[Ambiguity] = []
     region = _terminal_regions(components)
     for tid in unattached:
-        ambiguities.append(Ambiguity(
-            id=f"dangling:{tid}", kind="dangling_wire", region=region.get(tid, (0, 0, 0, 0)),
-            question=f"Is the end of {tid.split('.')[0]} meant to be left unconnected?",
-            options=["intentional", "perception_miss"], impact=float(imp["dangling_wire"]),
-            component=tid.split(".")[0], terminals=[tid]))
+        ambiguities.append(
+            Ambiguity(
+                id=f"dangling:{tid}",
+                kind="dangling_wire",
+                region=region.get(tid, (0, 0, 0, 0)),
+                question=f"Is the end of {tid.split('.')[0]} meant to be left unconnected?",
+                options=["intentional", "perception_miss"],
+                impact=float(imp["dangling_wire"]),
+                component=tid.split(".")[0],
+                terminals=[tid],
+            )
+        )
     for g in groups:
         if len(g) == 1:
             (tid,) = g
-            ambiguities.append(Ambiguity(
-                id=f"dangling:{tid}", kind="dangling_wire",
-                region=region.get(tid, (0, 0, 0, 0)),
-                question=f"The wire from {tid.split('.')[0]} seems to lead nowhere. "
-                "Is that on purpose?",
-                options=["intentional", "perception_miss"], impact=float(imp["dangling_wire"]),
-                component=tid.split(".")[0], terminals=[tid]))
+            ambiguities.append(
+                Ambiguity(
+                    id=f"dangling:{tid}",
+                    kind="dangling_wire",
+                    region=region.get(tid, (0, 0, 0, 0)),
+                    question=f"The wire from {tid.split('.')[0]} seems to lead nowhere. "
+                    "Is that on purpose?",
+                    options=["intentional", "perception_miss"],
+                    impact=float(imp["dangling_wire"]),
+                    component=tid.split(".")[0],
+                    terminals=[tid],
+                )
+            )
     for n, (k1, k2, center) in enumerate(pending_junctions):
         g1 = [t for t, r in term_root.items() if r == uf.find(k1)]
         g2 = [t for t, r in term_root.items() if r == uf.find(k2)]
         if not g1 or not g2 or uf.find(k1) == uf.find(k2):
             continue  # same net either way (impact 0) or touches no terminal
         x, y = center
-        ambiguities.append(Ambiguity(
-            id=f"junction:{n}", kind="junction_vs_crossover",
-            region=(x - 15, y - 15, x + 15, y + 15),
-            question="Do these two wires connect here, or just cross?",
-            options=["connected", "crossover"], impact=float(imp["junction_different_nets"]),
-            terminals=sorted(g1 + g2), merges={"connected": [[min(g1), min(g2)]]}))
+        ambiguities.append(
+            Ambiguity(
+                id=f"junction:{n}",
+                kind="junction_vs_crossover",
+                region=(x - 15, y - 15, x + 15, y + 15),
+                question="Do these two wires connect here, or just cross?",
+                options=["connected", "crossover"],
+                impact=float(imp["junction_different_nets"]),
+                terminals=sorted(g1 + g2),
+                merges={"connected": [[min(g1), min(g2)]]},
+            )
+        )
 
     return WireResult(
         groups=groups,
         ambiguities=ambiguities,
         unattached=unattached,
         skeleton=skel,
-        debug={"junctions": junction_log, "bridges": bridges, "stroke_width": round(sw, 2),
-               "n_segments": len(segments)},
+        debug={
+            "junctions": junction_log,
+            "bridges": bridges,
+            "stroke_width": round(sw, 2),
+            "n_segments": len(segments),
+        },
     )
 
 

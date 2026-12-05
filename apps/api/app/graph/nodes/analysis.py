@@ -151,6 +151,18 @@ class Nodes:
                 "abstain_reason": "I couldn't find a circuit here.",
                 "events": _event("validate_netlist", ok=False),
             }
+        missed = [
+            a
+            for a in state.ambiguities
+            if a.kind == "dangling_wire" and state.confirmations.get(a.id) == "perception_miss"
+        ]
+        if missed:  # the student says a wire is there that we could not see: blame the ink
+            where = ", ".join(t for a in missed for t in a.terminals) or "one terminal"
+            return {
+                "status": "abstained",
+                "abstain_reason": f"I couldn't read the wire at {where}. Please retake the photo.",
+                "events": _event("validate_netlist", ok=False),
+            }
         unresolved = [a for a in state.ambiguities if a.id not in state.confirmations]
         risk = round(sum(a.impact for a in unresolved), 6)
         return {
@@ -278,6 +290,18 @@ def _apply_confirmations(state: AnalysisState) -> tuple[list[Component], list[se
             continue
         if amb.kind == "polarity" and amb.component and answer == "reversed":
             nl = apply_edit(nl, Edit(op="flip", component=amb.component))
+        if (
+            amb.kind == "component_class"
+            and amb.component
+            and answer in ("switch_open", "switch_closed")
+        ):
+            nl = Netlist(
+                components=[
+                    c.model_copy(update={"kind": answer}) if c.id == amb.component else c
+                    for c in nl.components
+                ],
+                nets=[],
+            )
         for merge in amb.merges.get(answer, []):
             touched = [g for g in groups if g & set(merge)]
             merged = set(merge).union(*touched) if touched else set(merge)
