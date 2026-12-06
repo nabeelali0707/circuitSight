@@ -1,7 +1,7 @@
 # Detector classes (index order = model output order). docs/05 §2.1.
 # cghd_map names were checked against CGHD v14 (Zenodo 14042961, classes.json, 2026-12-06): all exist.
 # Everything else becomes `other`, e.g. terminal, vss, transistor.*, inductor, integrated_circuit.
-# vss (negative-supply symbol) is deliberately NOT folded into ground without a decision (ADR).
+# vss (negative-supply symbol) stays `other`, not ground: decided by the project owner 2026-12-06.
 # Changing v1_classes order requires retraining.
 version: 1
 v1_classes:
