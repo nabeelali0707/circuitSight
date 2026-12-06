@@ -133,3 +133,15 @@ def test_bad_class_map_is_rejected(tmp_path) -> None:
     bad.write_text("v1_classes: [resistor, other]\ncghd_map: {led: [x]}\n")
     with pytest.raises(ValueError, match="not in v1_classes"):
         cc.load_class_map(bad)
+
+
+def test_drafter_from_cghd_folders() -> None:
+    from pathlib import Path
+
+    from training.convert_cghd import _drafter
+
+    assert _drafter(Path("cghd/drafter_12/annotations/C1_D10_P1.xml")) == "12"
+    assert _drafter(Path("cghd/drafter_-1/annotations/C-10_D1_P1.xml")) == "-1"
+    assert (
+        _drafter(Path("cghd/other/C1_D10_P1.xml")) is None
+    )  # the D in file names is not the drafter

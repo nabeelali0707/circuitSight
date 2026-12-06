@@ -35,7 +35,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CLASS_MAP = ROOT / "training" / "class_map.yaml"
 SEEDS = ROOT / "config" / "seeds.yaml"
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".JPG", ".JPEG", ".PNG")
-DRAFTER_RE = re.compile(r"drafter[_\-\s]?(\d+)", re.I)
+# CGHD folders are drafter_<D>; D can be negative (drafter_-1 in v14)
+DRAFTER_RE = re.compile(r"drafter[_\s]?(-?\d+)", re.I)
 SPLITS = ("train", "val", "test")
 
 
