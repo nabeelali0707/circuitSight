@@ -17,7 +17,7 @@ __pycache__/
 data/
 .cache/
 models/*.onnx
-models/onnx_predictions.json
+models/onnx_predictions*.json
 !models/.gitkeep
 
 # node
