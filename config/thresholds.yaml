@@ -17,7 +17,11 @@ detect:
   min_components: 2
   default_conf: 0.35
   nms_iou: 0.5
-  per_class_conf: {}
+  per_class_conf: {}   # may go below default_conf; tune on the dev split only
+  # look-alike classes merged to one box per symbol; the loser becomes the runner-up reading
+  class_families: [[led, diode]]
+  # ask the student when the runner-up LED/diode score is at least this share of the winner's
+  led_diode_tie_ratio: 0.5
 
 # --- polarity ---
 polarity_accept: 0.8
@@ -49,6 +53,7 @@ impact:
   junction_same_net: 0.0
   dangling_wire: 0.3
   switch_state: 0.5
+  led_vs_diode: 0.8   # changes forward voltage and the LED checks
   value_unreadable_needed: 0.5
   value_unreadable_unused: 0.0
 

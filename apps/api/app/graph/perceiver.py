@@ -97,6 +97,40 @@ def components_from_detections(dets: list[Detection]) -> tuple[list[Component], 
     return comps, texts
 
 
+def led_diode_ambiguities(comps: list[Component], dets: list[Detection]) -> list[Ambiguity]:
+    """Ask when the detector's LED/diode call is close (docs/05; truth contract rule 3).
+
+    LED and diode differ in forward voltage and in which checks apply, so a near tie is a
+    question for the student, phrased as a reading limit, never a silent pick.
+    """
+    th = thresholds()
+    ratio = float(th["detect"].get("led_diode_tie_ratio", 0.5))
+    impact = float(th["impact"].get("led_vs_diode", 0.8))
+    by_box = {d.bbox: d for d in dets}
+    ambs: list[Ambiguity] = []
+    for c in comps:
+        d = by_box.get(c.bbox)
+        if d is None or d.cls not in ("led", "diode") or d.alt is None:
+            continue
+        other, score = d.alt
+        if other not in ("led", "diode") or other == d.cls or score < ratio * d.conf:
+            continue
+        ambs.append(
+            Ambiguity(
+                id=f"class:{c.id}",
+                kind="component_class",
+                region=c.bbox,
+                question=(
+                    f"I couldn't tell if {c.id} is drawn as an LED or a plain diode. Which is it?"
+                ),
+                options=["led", "diode"],
+                impact=impact,
+                component=c.id,
+            )
+        )
+    return ambs
+
+
 def _mask_boxes(ink: np.ndarray, boxes: list[tuple[float, float, float, float]]) -> np.ndarray:
     out = ink.copy()
     h, w = out.shape
@@ -219,7 +253,9 @@ class PipelinePerceiver:
 
     def perceive(self, pp: Preprocessed) -> PerceptionOutput:
         detector = self._get_detector()
-        comps, texts = components_from_detections(detector.detect(pp.rgb))
+        dets = detector.detect(pp.rgb)
+        comps, texts = components_from_detections(dets)
+        class_ambs = led_diode_ambiguities(comps, dets)
         n_real = len([c for c in comps if c.kind not in ("ground", "junction")])
         if n_real < int(thresholds()["detect"]["min_components"]):
             raise PerceptionError("I found fewer than two components")
@@ -234,7 +270,7 @@ class PipelinePerceiver:
         return PerceptionOutput(
             components=comps,
             wire_groups=wires.groups,
-            ambiguities=pol.ambiguities + sw_ambs + val_ambs + wires.ambiguities,
+            ambiguities=class_ambs + pol.ambiguities + sw_ambs + val_ambs + wires.ambiguities,
             issues=issues,
             versions={
                 "detector": getattr(detector, "weights_hash", "unknown"),

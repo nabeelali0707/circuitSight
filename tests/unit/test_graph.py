@@ -225,3 +225,23 @@ def test_switch_answer_sets_kind(tmp_path) -> None:
     res = to_result(graph.invoke(Command(resume={"switch:R1": "switch_open"}), cfg))
     assert res.status == "complete" and res.netlist is not None
     assert res.netlist.component("R1").kind == "switch_open"
+
+
+def test_led_diode_answer_sets_kind(tmp_path) -> None:
+    po = led_circuit(False)
+    po.ambiguities = [
+        Ambiguity(
+            id="class:D1",
+            kind="component_class",
+            region=(190, 0, 210, 100),
+            question="I couldn't tell if D1 is drawn as an LED or a plain diode. Which is it?",
+            options=["led", "diode"],
+            impact=0.8,
+            component="D1",
+        )
+    ]
+    graph, cfg, out = _run(tmp_path, StubPerceiver(po), _photo())
+    assert out["__interrupt__"][0].value["questions"][0]["id"] == "class:D1"
+    res = to_result(graph.invoke(Command(resume={"class:D1": "diode"}), cfg))
+    assert res.status == "complete" and res.netlist is not None
+    assert res.netlist.component("D1").kind == "diode"

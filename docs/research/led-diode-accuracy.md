@@ -88,6 +88,9 @@ chance. Compare options with drafter-level cross-validation over the train + val
 optocoupler cases. This does not raise accuracy by itself but keeps decisions from being tuned to
 d22's handwriting.
 
+## Status (2026-12-07)
+Option 4 (decoder) and the converter size fix are implemented; see `docs/devlog.md`. The converter fix needs a reconvert and retrain before it changes any number. With the current model the decoder alone does not raise G1 recall (no per-class threshold is tuned yet); it adds LED/diode questions (18 on val, 8 of them where the detector's top class was wrong).
+
 ## Suggested order
 Fix the decoder (4) and the converter's size normalisation (option 4 above) first, since both are
 small, code-only and make every later run better measured. Then retrain at a higher resolution (1)

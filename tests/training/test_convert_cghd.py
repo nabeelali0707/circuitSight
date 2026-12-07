@@ -145,3 +145,65 @@ def test_drafter_from_cghd_folders() -> None:
     assert (
         _drafter(Path("cghd/other/C1_D10_P1.xml")) is None
     )  # the D in file names is not the drafter
+
+
+def _write_voc(base: Path, fn: str, xml_size: tuple[int, int], objs: str) -> None:
+    (base / "annotations" / f"{Path(fn).stem}.xml").write_text(
+        VOC.format(fn=fn, objects=objs).replace(
+            "<width>200</width><height>100</height>",
+            f"<width>{xml_size[0]}</width><height>{xml_size[1]}</height>",
+        )
+    )
+
+
+def test_placeholder_xml_size_uses_real_image_size(tmp_path) -> None:
+    """CGHD drafters -1/29/30 write <size> 1000x1000; boxes are pixels of the real photo."""
+    base = tmp_path / "drafter_1"
+    (base / "images").mkdir(parents=True)
+    (base / "annotations").mkdir(parents=True)
+    cv2.imwrite(str(base / "images" / "a.jpg"), np.full((200, 400, 3), 255, np.uint8))
+    _write_voc(base, "a.jpg", (1000, 1000), OBJ.format(n="resistor", a=100, b=50, c=300, d=150))
+    item = cc.parse_voc(base / "annotations" / "a.xml", cc._index_images(tmp_path))
+    assert item is not None
+    assert (item.width, item.height) == (400, 200) and item.size_corrected
+    lines, bad = cc.yolo_lines(item, ["resistor", "other"], {"resistor": "resistor"})
+    assert bad == 0 and lines == ["0 0.500000 0.500000 0.500000 0.500000"]
+
+
+def test_xml_size_kept_when_it_matches_the_image(tmp_path) -> None:
+    base = tmp_path / "drafter_1"
+    (base / "images").mkdir(parents=True)
+    (base / "annotations").mkdir(parents=True)
+    cv2.imwrite(str(base / "images" / "a.jpg"), np.full((100, 200, 3), 255, np.uint8))
+    _write_voc(base, "a.jpg", (200, 100), OBJ.format(n="resistor", a=10, b=10, c=50, d=30))
+    item = cc.parse_voc(base / "annotations" / "a.xml", cc._index_images(tmp_path))
+    assert item is not None and (item.width, item.height) == (200, 100)
+    assert not item.size_corrected
+
+
+def test_placeholder_size_follows_exif_rotation(tmp_path) -> None:
+    """Ultralytics reads photos upright (EXIF applied), so the real size is the rotated one."""
+    from PIL import Image
+
+    base = tmp_path / "drafter_1"
+    (base / "images").mkdir(parents=True)
+    (base / "annotations").mkdir(parents=True)
+    exif = Image.Exif()
+    exif[274] = 6  # rotate 90°: stored 200 wide x 400 high, shown 400 x 200
+    Image.new("RGB", (200, 400), "white").save(base / "images" / "a.jpg", exif=exif)
+    _write_voc(base, "a.jpg", (1000, 1000), OBJ.format(n="resistor", a=100, b=50, c=300, d=150))
+    item = cc.parse_voc(base / "annotations" / "a.xml", cc._index_images(tmp_path))
+    assert item is not None and (item.width, item.height) == (400, 200)
+
+
+def test_manifest_counts_corrected_sizes(tmp_path) -> None:
+    src = tmp_path / "cghd"
+    make_cghd(src, drafters=3, per=1)
+    xml = next((src / "drafter_1" / "annotations").glob("*.xml"))
+    xml.write_text(
+        xml.read_text().replace(
+            "<width>200</width><height>100</height>", "<width>1000</width><height>1000</height>"
+        )
+    )
+    m = cc.convert(src, tmp_path / "out" / "y", seed=1, local_yaml=None, make_zip=False)
+    assert m["xml_size_corrected"] == 1

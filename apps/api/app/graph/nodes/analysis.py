@@ -288,7 +288,8 @@ class Nodes:
 
 
 def _apply_confirmations(state: AnalysisState) -> tuple[list[Component], list[set[str]]]:
-    """Apply HITL answers: polarity flips and junction merges. Answers are ground truth."""
+    """Apply HITL answers: polarity flips, class answers (switch state, LED vs diode) and
+    junction merges. Answers are ground truth."""
     groups = [set(g) for g in state.wire_groups]
     nl = Netlist(components=list(state.components), nets=[])
     by_id = {a.id: a for a in state.ambiguities}
@@ -301,7 +302,7 @@ def _apply_confirmations(state: AnalysisState) -> tuple[list[Component], list[se
         if (
             amb.kind == "component_class"
             and amb.component
-            and answer in ("switch_open", "switch_closed")
+            and answer in ("switch_open", "switch_closed", "led", "diode")
         ):
             nl = Netlist(
                 components=[

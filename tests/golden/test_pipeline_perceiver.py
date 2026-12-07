@@ -119,3 +119,24 @@ def test_switch_without_reader_becomes_question() -> None:
     sw = [a for a in out.ambiguities if a.kind == "component_class"]
     assert len(sw) == 1 and sw[0].options == ["switch_open", "switch_closed"]
     assert "couldn't" in sw[0].question
+
+
+def test_close_led_diode_call_becomes_a_question() -> None:
+    from app.graph.perceiver import led_diode_ambiguities
+
+    comps, _ = components_from_detections(
+        [
+            Detection("led", 0.6, (0, 0, 20, 40), alt=("diode", 0.4)),
+            Detection("diode", 0.9, (100, 0, 120, 40), alt=("led", 0.1)),
+            Detection("resistor", 0.9, (200, 0, 260, 20), alt=("led", 0.8)),
+        ]
+    )
+    dets = [
+        Detection("led", 0.6, (0, 0, 20, 40), alt=("diode", 0.4)),
+        Detection("diode", 0.9, (100, 0, 120, 40), alt=("led", 0.1)),
+        Detection("resistor", 0.9, (200, 0, 260, 20), alt=("led", 0.8)),
+    ]
+    ambs = led_diode_ambiguities(comps, dets)
+    assert [a.component for a in ambs] == ["D1"]
+    assert ambs[0].options == ["led", "diode"] and ambs[0].kind == "component_class"
+    assert "couldn't tell" in ambs[0].question  # blame the ink, not the student

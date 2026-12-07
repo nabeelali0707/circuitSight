@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 CLASS_MAP = ROOT / "training" / "class_map.yaml"
@@ -57,6 +58,7 @@ class Item:
     height: int
     drafter: str | None
     boxes: list[Box] = field(default_factory=list)
+    size_corrected: bool = False  # XML <size> did not match the photo (see real_size)
 
     @property
     def key(self) -> str:
@@ -135,6 +137,17 @@ def _num(node: ET.Element | None, tag: str) -> float:
     return float(el.text)
 
 
+def real_size(image: Path) -> tuple[tuple[int, int], tuple[int, int]]:
+    """(stored size, upright size) of a photo. EXIF orientations 5-8 swap width and height.
+
+    Reads only the header, not the pixels.
+    """
+    with Image.open(image) as im:
+        w, h = im.size
+        orientation = im.getexif().get(274, 1) or 1
+    return (w, h), ((h, w) if orientation in (5, 6, 7, 8) else (w, h))
+
+
 def parse_voc(xml: Path, idx: dict[str, list[Path]]) -> Item | None:
     root = ET.parse(xml).getroot()
     if root.tag != "annotation":
@@ -147,7 +160,21 @@ def parse_voc(xml: Path, idx: dict[str, list[Path]]) -> Item | None:
     width, height = int(_num(size, "width")), int(_num(size, "height"))
     if width <= 0 or height <= 0:
         return None
-    item = Item(xml=xml, image=image, width=width, height=height, drafter=_drafter(xml))
+    # Some CGHD drafters (-1, 29, 30 in v14) write a placeholder <size> of 1000x1000 while the
+    # boxes are pixels of the real photo. Use the photo's upright size (Ultralytics reads it with
+    # EXIF applied) whenever the XML size matches neither the stored nor the upright size.
+    stored, upright = real_size(image)
+    corrected = (width, height) not in (stored, upright)
+    if corrected:
+        width, height = upright
+    item = Item(
+        xml=xml,
+        image=image,
+        width=width,
+        height=height,
+        drafter=_drafter(xml),
+        size_corrected=corrected,
+    )
     for obj in root.iter("object"):
         name = (obj.findtext("name") or "").strip()
         bb = obj.find("bndbox")
@@ -166,7 +193,7 @@ def collect(src: Path) -> tuple[list[Item], dict[str, int]]:
     for xml in sorted(src.rglob("*.xml")):
         try:
             item = parse_voc(xml, idx)
-        except (ET.ParseError, ValueError):
+        except (ET.ParseError, ValueError, OSError):
             problems["unreadable_xml"] += 1
             continue
         if item is None:
@@ -306,6 +333,7 @@ def convert(
         "unmapped_cghd_classes": unmapped,
         "degenerate_boxes_dropped": degenerate,
         "skipped": problems,
+        "xml_size_corrected": sum(it.size_corrected for it in items),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     if make_zip:

@@ -30,6 +30,14 @@ class Detection:
     cls: str
     conf: float
     bbox: tuple[float, float, float, float]
+    # runner-up reading of the same symbol: (class, score). Set when the second-best class of
+    # the box, or an overlapping box of a look-alike class merged into this one, scored > 0.
+    # The perceiver turns close LED/diode calls into a question instead of picking silently.
+    alt: tuple[str, float] | None = None
+
+
+# class index, score, xyxy, runner-up class index, runner-up score
+Raw = tuple[int, float, "npt.NDArray[np.float64]", int, float]
 
 
 def _letterbox(
@@ -63,17 +71,26 @@ def _nms(boxes: npt.NDArray[np.float64], scores: npt.NDArray[np.float64], iou: f
     return keep
 
 
-def decode(
-    out: npt.NDArray[np.float64], classes: list[str], conf: float, iou: float
-) -> list[tuple[int, float, npt.NDArray[np.float64]]]:
-    """Return (class index, score, xyxy in letterbox pixels)."""
+def decode(out: npt.NDArray[np.float64], classes: list[str], conf: float, iou: float) -> list[Raw]:
+    """Return (class index, score, xyxy in letterbox pixels, runner-up class, its score).
+
+    `conf` is the lowest score any class may be kept at; per-class thresholds are applied by the
+    caller. The end-to-end layout carries one class per row, so its runner-up is (-1, 0.0).
+    """
     arr = np.asarray(out, dtype=np.float64)[0]
     if arr.ndim == 2 and arr.shape[1] == 6:  # end-to-end
-        return [(int(r[5]), float(r[4]), r[:4]) for r in arr if r[4] >= conf]
+        return [(int(r[5]), float(r[4]), r[:4], -1, 0.0) for r in arr if r[4] >= conf]
     preds = arr.T  # (anchors, 4 + nc)
     scores_all = preds[:, 4:]
-    cls_idx = scores_all.argmax(axis=1)
-    scores = scores_all.max(axis=1)
+    order = np.argsort(-scores_all, axis=1)
+    cls_idx = order[:, 0]
+    scores = np.take_along_axis(scores_all, order[:, :1], axis=1)[:, 0]
+    alt_idx = order[:, 1] if scores_all.shape[1] > 1 else np.full(len(preds), -1)
+    alt_sc = (
+        np.take_along_axis(scores_all, order[:, 1:2], axis=1)[:, 0]
+        if scores_all.shape[1] > 1
+        else np.zeros(len(preds))
+    )
     mask = scores >= conf
     if not mask.any():
         return []
@@ -87,13 +104,45 @@ def decode(
         ],
         axis=1,
     )
-    sc, ci = scores[mask], cls_idx[mask]
-    out_list = []
+    sc, ci, ai, asc = scores[mask], cls_idx[mask], alt_idx[mask], alt_sc[mask]
+    out_list: list[Raw] = []
     for c in np.unique(ci):
         idx = np.where(ci == c)[0]
         for k in _nms(boxes[idx], sc[idx], iou):
-            out_list.append((int(c), float(sc[idx][k]), boxes[idx][k]))
+            j = idx[k]
+            out_list.append((int(c), float(sc[j]), boxes[j], int(ai[j]), float(asc[j])))
     return out_list
+
+
+def _iou(a: tuple[float, ...], b: tuple[float, ...]) -> float:
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def merge_families(dets: list[Detection], families: list[list[str]], iou: float) -> list[Detection]:
+    """One box per symbol across look-alike classes (e.g. LED vs diode).
+
+    Per-class NMS can keep an LED box and a diode box on the same symbol, which would become two
+    components. Keep the higher-scoring box and record the other class as its runner-up.
+    """
+    fam_of = {c: i for i, fam in enumerate(families) for c in fam}
+    out: list[Detection] = [d for d in dets if d.cls not in fam_of]
+    for fi in range(len(families)):
+        group = sorted((d for d in dets if fam_of.get(d.cls) == fi), key=lambda d: -d.conf)
+        kept: list[Detection] = []
+        for d in group:
+            hit = next((i for i, k in enumerate(kept) if _iou(k.bbox, d.bbox) >= iou), None)
+            if hit is None:
+                kept.append(d)
+                continue
+            k = kept[hit]
+            if d.cls != k.cls and (k.alt is None or k.alt[0] != d.cls or k.alt[1] < d.conf):
+                kept[hit] = Detection(k.cls, k.conf, k.bbox, (d.cls, d.conf))
+        out.extend(kept)
+    return out
 
 
 class Detector:
@@ -125,13 +174,16 @@ class Detector:
         th = thresholds()["detect"]
         blob, r, (left, top) = _letterbox(rgb, self.imgsz)
         out = self.session.run(None, {self.session.get_inputs()[0].name: blob})[0]
+        default = float(th["default_conf"])
+        per_class = {k: float(v) for k, v in (th.get("per_class_conf") or {}).items()}
+        floor = min([default, *per_class.values()])  # a class threshold may sit below default
         dets = []
-        for ci, score, box in decode(
-            out, self.classes, float(th["default_conf"]), float(th["nms_iou"])
-        ):
+        for ci, score, box, ai, ascore in decode(out, self.classes, floor, float(th["nms_iou"])):
             name = self.classes[ci] if ci < len(self.classes) else "other"
-            if score < float(th["per_class_conf"].get(name, th["default_conf"])):
+            if score < per_class.get(name, default):
                 continue
             x1, y1, x2, y2 = ((box - np.array([left, top, left, top])) / r).tolist()
-            dets.append(Detection(name, score, (x1, y1, x2, y2)))
-        return dets
+            alt = (self.classes[ai], round(ascore, 4)) if 0 <= ai < len(self.classes) else None
+            dets.append(Detection(name, score, (x1, y1, x2, y2), alt if ascore > 0 else None))
+        families = [list(f) for f in th.get("class_families", [])]
+        return merge_families(dets, families, float(th["nms_iou"])) if families else dets
