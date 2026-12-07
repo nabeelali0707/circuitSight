@@ -33,3 +33,10 @@ cghd_map:
   junction: [junction]
   crossover: [crossover]
   text: [text]
+# ADR-0011: a box of `name` that is at least `min_inside` of its area inside a box of one of
+# `inside` (same image) is written as `to`. Optocoupler/IC LEDs are out of v1 scope.
+contained_remap:
+  - name: diode.light_emitting
+    inside: [optocoupler, integrated_circuit]
+    min_inside: 0.8
+    to: other

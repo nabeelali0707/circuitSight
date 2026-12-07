@@ -86,6 +86,59 @@ def load_class_map(path: Path = CLASS_MAP) -> tuple[list[str], dict[str, str]]:
     return classes, reverse
 
 
+@dataclass(frozen=True)
+class ContainedRemap:
+    """ADR-0011: a `name` box at least `min_inside` inside an `inside` box is written as `to`."""
+
+    name: str
+    inside: tuple[str, ...]
+    min_inside: float
+    to: str
+
+
+def load_contained_remaps(path: Path = CLASS_MAP) -> list[ContainedRemap]:
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    classes = [str(c) for c in data["v1_classes"]]
+    rules = []
+    for r in data.get("contained_remap") or []:
+        rule = ContainedRemap(
+            str(r["name"]), tuple(str(x) for x in r["inside"]), float(r["min_inside"]), str(r["to"])
+        )
+        if rule.to not in classes:
+            raise ValueError(f"contained_remap target {rule.to!r} is not in v1_classes")
+        if not 0 < rule.min_inside <= 1:
+            raise ValueError(f"contained_remap min_inside must be in (0, 1], got {rule.min_inside}")
+        rules.append(rule)
+    return rules
+
+
+def _inside_fraction(a: Box, b: Box) -> float:
+    """Share of a's area that lies inside b."""
+    area = (a.x2 - a.x1) * (a.y2 - a.y1)
+    if area <= 0:
+        return 0.0
+    ix = max(0.0, min(a.x2, b.x2) - max(a.x1, b.x1))
+    iy = max(0.0, min(a.y2, b.y2) - max(a.y1, b.y1))
+    return ix * iy / area
+
+
+def contained_overrides(item: Item, rules: list[ContainedRemap]) -> dict[int, str]:
+    """Box index -> v1 class for boxes a contained_remap rule applies to (ADR-0011)."""
+    out: dict[int, str] = {}
+    for i, b in enumerate(item.boxes):
+        for r in rules:
+            if b.name != r.name:
+                continue
+            if any(
+                h.name in r.inside and _inside_fraction(b, h) >= r.min_inside
+                for h in item.boxes
+                if h is not b
+            ):
+                out[i] = r.to
+                break
+    return out
+
+
 def global_seed(path: Path = SEEDS) -> int:
     return int(yaml.safe_load(path.read_text(encoding="utf-8"))["global"])
 
@@ -206,16 +259,25 @@ def collect(src: Path) -> tuple[list[Item], dict[str, int]]:
 # ------------------------------------------------------------------ conversion
 
 
-def yolo_lines(item: Item, classes: list[str], cmap: dict[str, str]) -> tuple[list[str], int]:
-    """YOLO label lines (class cx cy w h, normalized) and the number of degenerate boxes."""
+def yolo_lines(
+    item: Item,
+    classes: list[str],
+    cmap: dict[str, str],
+    overrides: dict[int, str] | None = None,
+) -> tuple[list[str], int]:
+    """YOLO label lines (class cx cy w h, normalized) and the number of degenerate boxes.
+
+    `overrides` (box index -> v1 class) wins over `cmap`; see contained_overrides.
+    """
     lines, degenerate = [], 0
-    for b in item.boxes:
+    overrides = overrides or {}
+    for i, b in enumerate(item.boxes):
         x1, x2 = sorted((max(0.0, b.x1), min(float(item.width), b.x2)))
         y1, y2 = sorted((max(0.0, b.y1), min(float(item.height), b.y2)))
         if x2 - x1 < 1 or y2 - y1 < 1:
             degenerate += 1
             continue
-        cls = classes.index(cmap.get(b.name, "other"))
+        cls = classes.index(overrides.get(i) or cmap.get(b.name, "other"))
         cx, cy = (x1 + x2) / 2 / item.width, (y1 + y2) / 2 / item.height
         w, h = (x2 - x1) / item.width, (y2 - y1) / item.height
         lines.append(f"{cls} {cx:.6f} {cy:.6f} {w:.6f} {h:.6f}")
@@ -282,6 +344,7 @@ def convert(
     test: float = 0.15,
 ) -> dict[str, Any]:
     classes, cmap = load_class_map(class_map)
+    rules = load_contained_remaps(class_map)
     items, problems = collect(src)
     if not items:
         raise SystemExit(f"no Pascal VOC annotations with images found under {src}")
@@ -297,6 +360,7 @@ def convert(
     per_split: dict[str, int] = Counter()
     per_class: dict[str, Counter[str]] = {s: Counter() for s in SPLITS}
     degenerate = 0
+    remapped: dict[str, Counter[str]] = {s: Counter() for s in SPLITS}
     used_keys: set[str] = set()
     for it in items:
         key = it.key
@@ -306,7 +370,10 @@ def convert(
             key = f"{it.key}_{n}"
         used_keys.add(key)
         s = splits[it.key]
-        lines, bad = yolo_lines(it, classes, cmap)
+        overrides = contained_overrides(it, rules)
+        for i, to in overrides.items():
+            remapped[s][f"{it.boxes[i].name}->{to}"] += 1
+        lines, bad = yolo_lines(it, classes, cmap, overrides)
         degenerate += bad
         shutil.copy2(it.image, out / "images" / s / f"{key}{it.image.suffix.lower()}")
         (out / "labels" / s / f"{key}.txt").write_text(
@@ -334,6 +401,7 @@ def convert(
         "degenerate_boxes_dropped": degenerate,
         "skipped": problems,
         "xml_size_corrected": sum(it.size_corrected for it in items),
+        "contained_remapped": {s: dict(c) for s, c in remapped.items()},
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     if make_zip:
@@ -373,6 +441,8 @@ def main(argv: list[str] | None = None) -> None:
         print("of these should be a v1 class:")
         for name, count in m["unmapped_cghd_classes"].items():
             print(f"  {name}\t{count}")
+    if any(m["contained_remapped"].values()):
+        print("contained_remap (ADR-0011):", m["contained_remapped"])
     if m["skipped"]:
         print("skipped:", m["skipped"])
     if "zip" in m:

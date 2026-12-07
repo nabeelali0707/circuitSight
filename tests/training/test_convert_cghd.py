@@ -207,3 +207,63 @@ def test_manifest_counts_corrected_sizes(tmp_path) -> None:
     )
     m = cc.convert(src, tmp_path / "out" / "y", seed=1, local_yaml=None, make_zip=False)
     assert m["xml_size_corrected"] == 1
+
+
+# ------------------------------------------------------------------ ADR-0011
+
+
+def test_class_map_remaps_optocoupler_leds() -> None:
+    rules = cc.load_contained_remaps()
+    assert [(r.name, r.to) for r in rules] == [("diode.light_emitting", "other")]
+    assert set(rules[0].inside) == {"optocoupler", "integrated_circuit"}
+
+
+def test_led_inside_optocoupler_becomes_other_but_nearby_led_stays() -> None:
+    rule = cc.ContainedRemap("diode.light_emitting", ("optocoupler",), 0.8, "other")
+    item = cc.Item(
+        Path("x.xml"),
+        Path("x.jpg"),
+        400,
+        100,
+        None,
+        [
+            cc.Box("optocoupler", 10, 10, 110, 90),
+            cc.Box("diode.light_emitting", 20, 30, 50, 60),  # fully inside
+            cc.Box("diode.light_emitting", 100, 30, 130, 60),  # a third inside
+            cc.Box("diode.light_emitting", 200, 30, 230, 60),  # outside, nearby
+            cc.Box("diode", 30, 30, 60, 60),  # other names are untouched
+        ],
+    )
+    assert cc.contained_overrides(item, [rule]) == {1: "other"}
+    classes = ["led", "diode", "other"]
+    cmap = {"diode.light_emitting": "led", "diode": "diode"}
+    lines, _ = cc.yolo_lines(item, classes, cmap, cc.contained_overrides(item, [rule]))
+    assert [ln.split()[0] for ln in lines] == ["2", "2", "0", "0", "1"]
+
+
+def test_manifest_counts_contained_remaps(tmp_path) -> None:
+    base = tmp_path / "cghd" / "drafter_1"
+    (base / "images").mkdir(parents=True)
+    (base / "annotations").mkdir(parents=True)
+    cv2.imwrite(str(base / "images" / "C1_D1_P1.jpg"), np.full((100, 200, 3), 255, np.uint8))
+    objs = OBJ.format(n="optocoupler", a=10, b=10, c=110, d=90) + OBJ.format(
+        n="diode.light_emitting", a=20, b=30, c=50, d=60
+    )
+    (base / "annotations" / "C1_D1_P1.xml").write_text(VOC.format(fn="C1_D1_P1.jpg", objects=objs))
+    m = cc.convert(tmp_path / "cghd", tmp_path / "out", 1, local_yaml=None, make_zip=False)
+    remapped = {k: v for s in m["contained_remapped"].values() for k, v in s.items()}
+    assert remapped == {"diode.light_emitting->other": 1}
+    assert sum(c.get("led", 0) for c in m["boxes_per_class"].values()) == 0
+
+
+def test_bad_contained_remap_is_rejected(tmp_path) -> None:
+    data = yaml.safe_load(cc.CLASS_MAP.read_text(encoding="utf-8"))
+    data["contained_remap"][0]["to"] = "transistor"
+    bad = tmp_path / "bad.yaml"
+    bad.write_text(yaml.safe_dump(data))
+    with pytest.raises(ValueError):
+        cc.load_contained_remaps(bad)
+    data["contained_remap"][0].update(to="other", min_inside=0)
+    bad.write_text(yaml.safe_dump(data))
+    with pytest.raises(ValueError):
+        cc.load_contained_remaps(bad)

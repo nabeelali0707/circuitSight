@@ -27,6 +27,7 @@ a match is IoU ≥ 0.5, the decision threshold is 0.35 unless stated.
    part, not the symbol. ICs and transistors are out of v1 scope (CLAUDE.md). The other 16 (d21)
    are ordinary LEDs with arrows. Recall by drafter: d21 LEDs 0.44 (0.81 have an LED score
    ≥ 0.15), d22 LEDs 0.17. Diodes by drafter: d12 0.97, d21 0.80, d5 0.68, d22 0.41.
+   **Correction (2026-12-08, ADR-0011):** this finding was wrong. A box-containment scan of CGHD with a visual check found that only 16 of d22's 60 val LEDs are inside an optocoupler/IC box; the rest are ordinary LEDs with arrows. Val has 60 in-scope LEDs, not 16. The 16 optocoupler LEDs (156 in all of CGHD) are now labelled `other`.
 5. **Lower thresholds help diodes a little and LEDs barely.** Decoding each class from its own score:
 
    | class | t=0.35 | t=0.25 | t=0.15 |
@@ -70,8 +71,8 @@ Arrowless optocoupler LEDs teach the model that "a filled diode is an LED", whil
 real diodes look identical. For v1, map LEDs that sit inside an IC/optocoupler to `other` (or drop
 them) in training and evaluation, and check the train split for the same pattern. Evidence:
 finding 4. This changes what Gate G1's LED recall measures, so it is a project-owner decision to
-record in an ADR, not a change to make to pass the gate. Without it, the gate's LED number rests on
-16 in-scope LEDs.
+record in an ADR, not a change to make to pass the gate. Decided 2026-12-08: map to `other` (ADR-0011); val keeps
+60 in-scope LEDs.
 
 ### 4. Fix the inference decoder so per-class thresholds can be tuned
 `app/perception/detect.py` keeps only each box's top class and filters at `default_conf` (0.35)
