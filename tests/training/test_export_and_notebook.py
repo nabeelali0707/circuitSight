@@ -1,4 +1,4 @@
-"""training/export_onnx.py helpers and hygiene checks on training/colab_train.ipynb."""
+"""training/export_onnx.py helpers and hygiene checks on the Colab and Kaggle notebooks."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from training import export_onnx
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTEBOOK = ROOT / "training" / "colab_train.ipynb"
+KAGGLE = ROOT / "training" / "kaggle_train.ipynb"
 
 
 def test_sha256_and_sample_images(tmp_path: Path) -> None:
@@ -72,3 +73,34 @@ def test_notebook_covers_required_steps() -> None:
         "onnx_predictions.json",
     ):
         assert needle in src, needle
+
+
+def test_kaggle_notebook_hygiene_and_steps() -> None:
+    text = KAGGLE.read_text(encoding="utf-8")
+    nb = json.loads(text)
+    code = [c for c in nb["cells"] if c["cell_type"] == "code"]
+    assert code and all(c["outputs"] == [] and c["execution_count"] is None for c in code)
+    for pattern in (
+        r"sk-[A-Za-z0-9]{10,}",
+        r"AIza[0-9A-Za-z_\-]{20,}",
+        r"ghp_[A-Za-z0-9]{20,}",
+        r"(?i)api[_-]?key\s*=",
+        r"(?i)token\s*=",
+        r"@gmail\.com",
+        r"eval/datasets",
+    ):
+        assert not re.search(pattern, text), pattern
+    src = "\n".join("".join(c["source"]) for c in nb["cells"])
+    for needle in (
+        "torch.cuda.is_available()",
+        "ultralytics==",
+        "CODE_ZIP_B64",
+        "ZENODO_MD5",
+        "seeds.yaml",
+        "training/train.py --cfg",
+        "--resume",
+        "metrics_summary",
+        "training/export_onnx.py",
+    ):
+        assert needle in src, needle
+    assert "drive.mount" not in src
