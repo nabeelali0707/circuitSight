@@ -98,6 +98,8 @@ Retrain with the size fix (2026-12-08): all 480 val images now usable; mAP@0.5 0
 
 Threshold tuning on dev (2026-12-08, 1024 px model): option 4's per-class thresholds now tuned. `led: 0.45` raises LED precision 0.525 → 0.681 at unchanged recall 0.533 (after the merge); diode stays at 0.35. No threshold gets LED recall to 0.75. Of the 28 misses, 11 are under-confident, 6 are circled LEDs called `other`, 5 are called diode, 2 other classes, 4 unfound. Circled LEDs (a symbol style missing or rare in training) are a new, specific lever; see `docs/devlog.md`.
 
+Circled LEDs (2026-12-08): about 11 of 752 train LEDs are circled, so the model reads a circled LED as a circled transistor (`other`). Synthetic circled copies were added to the train split (ADR-0012); the next retrain stays at 80 epochs, because mAP was flat from about epoch 53 in the last run.
+
 ## Suggested order
 Fix the decoder (4) and the converter's size normalisation (option 4 above) first, since both are
 small, code-only and make every later run better measured. Then retrain at a higher resolution (1)

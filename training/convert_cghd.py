@@ -9,6 +9,8 @@
   image, shuffled with the global seed from config/seeds.yaml.
 - Writes <out>/{images,labels}/{train,val,test}, <out>/data.yaml (path: .), manifest.json,
   training/data.yaml (absolute local path) and <out>.zip ready for Google Drive.
+- Adds synthetic circled LED/diode copies to the train split only (ADR-0012,
+  `circled_copies` in class_map.yaml); `images_per_split` counts originals only.
 - Privacy: reads only the CGHD folder given with --src. Do not point it at student, drawer
   or eval photos; only the public CGHD set may go to Colab/Drive (CLAUDE.md rule 7).
 """
@@ -33,6 +35,10 @@ import yaml
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:  # run as a script: `python training/convert_cghd.py`
+    sys.path.insert(0, str(ROOT))
+from training.circled_copies import add_circled_copies, load_circled_copies  # noqa: E402
+
 CLASS_MAP = ROOT / "training" / "class_map.yaml"
 SEEDS = ROOT / "config" / "seeds.yaml"
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".JPG", ".JPEG", ".PNG")
@@ -383,6 +389,13 @@ def convert(
         for ln in lines:
             per_class[s][classes[int(ln.split()[0])]] += 1
 
+    circle_rule = load_circled_copies(class_map)  # ADR-0012, train split only
+    circled = (
+        add_circled_copies(out, classes, circle_rule, seed)
+        if circle_rule
+        else {"images": 0, "boxes_circled": {}}
+    )
+
     write_data_yaml(out / "data.yaml", ".", classes)
     if local_yaml is not None:
         write_data_yaml(local_yaml, out.resolve().as_posix(), classes)
@@ -402,6 +415,7 @@ def convert(
         "skipped": problems,
         "xml_size_corrected": sum(it.size_corrected for it in items),
         "contained_remapped": {s: dict(c) for s, c in remapped.items()},
+        "circled_copies": circled,  # extra train images, not in images_per_split
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     if make_zip:
@@ -443,6 +457,8 @@ def main(argv: list[str] | None = None) -> None:
             print(f"  {name}\t{count}")
     if any(m["contained_remapped"].values()):
         print("contained_remap (ADR-0011):", m["contained_remapped"])
+    if m["circled_copies"]["images"]:
+        print("circled train copies (ADR-0012):", m["circled_copies"])
     if m["skipped"]:
         print("skipped:", m["skipped"])
     if "zip" in m:

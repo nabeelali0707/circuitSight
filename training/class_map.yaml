@@ -3,7 +3,7 @@
 # Everything else becomes `other`, e.g. terminal, vss, transistor.*, inductor, integrated_circuit.
 # vss (negative-supply symbol) stays `other`, not ground: decided by the project owner 2026-12-06.
 # Changing v1_classes order requires retraining.
-version: 1
+version: 2  # 2: circled_copies (ADR-0012)
 v1_classes:
   - resistor
   - dc_source
@@ -40,3 +40,12 @@ contained_remap:
     inside: [optocoupler, integrated_circuit]
     min_inside: 0.8
     to: other
+# ADR-0012: train split only. Each train image with an LED, plus `plus_count` seeded images
+# with a diode but no LED, gets one extra copy in which each led/diode box is circled with
+# chance `p_circle` (at least one per copy). Val and test are never changed.
+circled_copies:
+  every_image_with: led
+  plus_images_with: diode
+  plus_count: 150
+  circle_classes: [led, diode]
+  p_circle: 0.5
