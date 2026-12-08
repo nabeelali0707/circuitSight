@@ -17,7 +17,12 @@ detect:
   min_components: 2
   default_conf: 0.35
   nms_iou: 0.5
-  per_class_conf: {}   # may go below default_conf; tune on the dev split only
+  # may go below default_conf; tune on the dev split only.
+  # led 0.45 (model 0e5f260a, CGHD val, 2026-12-08): LED recall unchanged (32/60), false LEDs
+  # 29 -> 15, precision 0.525 -> 0.681, same direction in both LED drafters (d21, d22).
+  # Diode left at default: F1 flat 0.825-0.832 for thresholds 0.20-0.40. Re-tune per model.
+  per_class_conf:
+    led: 0.45
   # look-alike classes merged to one box per symbol; the loser becomes the runner-up reading
   class_families: [[led, diode]]
   # ask the student when the runner-up LED/diode score is at least this share of the winner's

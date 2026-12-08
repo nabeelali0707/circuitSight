@@ -96,6 +96,8 @@ Retrain with the size fix (2026-12-08): all 480 val images now usable; mAP@0.5 0
 
 1024 px retrain with ADR-0011 labels (2026-12-08): options 1 and 3 done. Diode recall 0.614 → 0.803 (G1 met), LED recall 0.382 → 0.567 (60 in-scope val LEDs; G1 not met), mAP@0.5 excluding `other` 0.515 → 0.676. Training ran all 80 epochs without early stopping. Remaining for LED: the full-resolution second look (option 2), per-class threshold tuning on dev (option 4 is in place), more epochs, and drafter-level cross-validation (option 5) since val LEDs come from few drafters.
 
+Threshold tuning on dev (2026-12-08, 1024 px model): option 4's per-class thresholds now tuned. `led: 0.45` raises LED precision 0.525 → 0.681 at unchanged recall 0.533 (after the merge); diode stays at 0.35. No threshold gets LED recall to 0.75. Of the 28 misses, 11 are under-confident, 6 are circled LEDs called `other`, 5 are called diode, 2 other classes, 4 unfound. Circled LEDs (a symbol style missing or rare in training) are a new, specific lever; see `docs/devlog.md`.
+
 ## Suggested order
 Fix the decoder (4) and the converter's size normalisation (option 4 above) first, since both are
 small, code-only and make every later run better measured. Then retrain at a higher resolution (1)
