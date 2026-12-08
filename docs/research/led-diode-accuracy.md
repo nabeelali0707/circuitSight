@@ -94,6 +94,8 @@ Option 4 (decoder) and the converter size fix are implemented; see `docs/devlog.
 
 Retrain with the size fix (2026-12-08): all 480 val images now usable; mAP@0.5 0.505 → 0.522, LED recall 0.276 → 0.382, diode recall 0.629 → 0.614 (different val sets: the new one includes d29's 72 diodes). Gate G1 still fails. The findings in this note were measured on the first model and were not re-run on the new one.
 
+1024 px retrain with ADR-0011 labels (2026-12-08): options 1 and 3 done. Diode recall 0.614 → 0.803 (G1 met), LED recall 0.382 → 0.567 (60 in-scope val LEDs; G1 not met), mAP@0.5 excluding `other` 0.515 → 0.676. Training ran all 80 epochs without early stopping. Remaining for LED: the full-resolution second look (option 2), per-class threshold tuning on dev (option 4 is in place), more epochs, and drafter-level cross-validation (option 5) since val LEDs come from few drafters.
+
 ## Suggested order
 Fix the decoder (4) and the converter's size normalisation (option 4 above) first, since both are
 small, code-only and make every later run better measured. Then retrain at a higher resolution (1)
