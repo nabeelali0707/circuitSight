@@ -8,7 +8,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. A1, A2 and A3 are done.
+- **Doing:** B1 started. Full-resolution LED/diode crops exported (train 752 LED / 2,475 diode, val 60 / 740; same drafter split as the detector). A small CPU classifier (0.42 M parameters, about 100 s per epoch) is training now, 16 epochs. After 2 epochs it already finds about half the val LEDs. Not yet scored with abstain.
 - **Next up:** A4 (related-work note) and A5 (week-1 devlog numbers), then Phase B. The first wire fixes are ready to build (B4a, B4b).
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
@@ -51,7 +51,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [ ] **A5.** Put the week-1 numbers in the devlog
 
 ### Phase B: make it correct on real drawings (days 8–14)
-- [ ] **B1.** Second look: a small classifier on full-resolution crops for LED vs diode, polarized vs plain capacitor, battery vs capacitor; abstain and ask the student when unsure; VLM crop reader as fallback. Success = fewer wrong answers at a reasonable number of questions.
+- [~] **B1.** Second look: a small classifier on full-resolution crops for LED vs diode, polarized vs plain capacitor, battery vs capacitor; abstain and ask the student when unsure; VLM crop reader as fallback. Success = fewer wrong answers at a reasonable number of questions.
 - [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
 - [ ] **B3.** Learned polarity predictor from CGHD rotation labels (A2: labels exist); export crops + angles from train, handle `mirror`, compare with the current geometry votes on the same crops
 - [ ] **B4a.** Use detected crossover boxes in the wire tracer (erase box, pair stubs straight through, ask if a dot or blob conflicts); golden tests for hump and X crossovers
