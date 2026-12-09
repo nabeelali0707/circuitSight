@@ -71,6 +71,7 @@ If a command does not exist yet, create it as specified in `docs/13-repo-setup-a
 - **Every LLM call is traced** (LangSmith run name = node name) and has a JSON schema.
 - **Prompts are files**, not inline strings. Bump the `version` front-matter when you edit one; the eval report records prompt versions.
 - **Units:** SI internally (ohms, volts, amps, farads). Parse "4k7", "4.7kΩ", "470R" in `app/sim/values.py`.
+- **STATUS.md is the owner's live progress file.** After every piece of work (code, experiment, decision, blocker), update `STATUS.md`: tick the roadmap boxes, move "Right now", the problems table, the decisions log and the update log. Keep it plain-language and accurate; never tick a box that is not done and verified.
 - **Style:** ruff + mypy (strict on `app/sim` and `app/perception`). Frontend uses eslint + prettier.
 
 ## Definition of done (any task)

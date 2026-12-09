@@ -1,0 +1,135 @@
+# CircuitSight: live status and roadmap
+
+**Last updated:** 2026-12-09 (day 5 of 30) · **Tests:** 324 passing · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
+
+Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]` in progress, `[ ]` not started, `[!]` blocked (the blocker is written next to it). The detailed story is in [docs/devlog.md](docs/devlog.md), the original plan in [docs/12-roadmap-30-days.md](docs/12-roadmap-30-days.md).
+
+---
+
+## 1. Right now
+
+- **Doing:** rewriting the roadmap (this file) after the related-work comparison.
+- **Next up:** step A1 (take the G1 fallback decision) and A2 (check for CGHD rotation labels).
+- **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
+
+---
+
+## 2. Gates
+
+| Gate | Needs | State | Detail |
+|---|---|---|---|
+| **G1** detector (day 7) | mAP@0.5 excl. `other` ≥ 0.60; LED and diode recall ≥ 0.75 | **FAIL on LED only** | mAP 0.676 ✔, diode recall 0.776 ✔, LED recall 0.55 ✘. Roadmap fallback = hybrid path (YOLO proposes, a full-resolution crop check decides, ask the student if unsure). |
+| **G2** netlist (day 14) | netlist exact-match ≥ 50% on clean dev sketches | not measured | needs a dev set of photos with reference netlists (step B5) |
+| **G3** product (day 21) | real phone photo to result within the latency budget, no manual steps | not started | frontend only checked against a stub API |
+| **G4** feature freeze (day 26) | freeze features | not started | |
+
+---
+
+## 3. Roadmap
+
+### Done so far (days 1–4)
+- [x] Simulation core: values, MNA solver, ngspice deck writer, checks C01–C10 and K01–K03
+- [x] Truth-contract validator (verbalizer rejects invented mistakes and numbers)
+- [x] Netlist builder, preprocessing and quality gate
+- [x] Analysis graph with human-in-the-loop questions, MCP servers, FastAPI routes
+- [x] Wire tracing (`wires.py`): skeleton, gap bridging, junction and crossover tests
+- [x] Polarity votes (`polarity.py`) and geometry-only mode (ADR-0008)
+- [x] VLM crop readers (polarity, values, switches), Socratic tutor, redraw diff
+- [x] Web frontend (capture, live analysis, confirmation sheet, feedback, tutor, what-if)
+- [x] Evaluation harness: planted-error set (119 variants), scorer, runner, split builder (preregistration still a DRAFT)
+- [x] Detector training path and CGHD conversion (ADR-0010, 0011)
+- [x] Detector trained three times; 1024 px chosen by measured CPU latency (148 ms p50)
+- [x] Per-class thresholds tuned on dev: LED 0.45 (false LEDs 29 → 15)
+- [x] Circled-LED experiment: tried, worse, switched off (ADR-0012)
+- [x] Related-work comparison of four open-source projects (summary in section 7)
+
+### Phase A: close out week 1 (days 5–7)
+- [ ] **A1.** Write the G1 decision (ADR): continue on the hybrid path, with the second look and ask-the-student
+- [ ] **A2.** Check whether our converted CGHD data keeps each part's rotation label (decides step B3)
+- [ ] **A3.** Compare our `wires.py` with the ideas found: crossover straight-through pairing, port-count repair, ruled-paper filtering. List what we lack.
+- [ ] **A4.** Write `docs/research/related-work.md` (sources, licence flags, what we adopt and skip)
+- [ ] **A5.** Put the week-1 numbers in the devlog
+
+### Phase B: make it correct on real drawings (days 8–14)
+- [ ] **B1.** Second look: a small classifier on full-resolution crops for LED vs diode, polarized vs plain capacitor, battery vs capacitor; abstain and ask the student when unsure; VLM crop reader as fallback. Success = fewer wrong answers at a reasonable number of questions.
+- [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
+- [ ] **B3.** Learned polarity predictor (only if A2 finds the labels); compare with the current geometry votes on the same crops
+- [ ] **B4.** Wire changes chosen in A3
+- [ ] **B5.** Evaluation ground truth: a dev set of photos with reference netlists, terminal-pair graph labels, a second annotator on a sample
+- [ ] **B6.** Measure netlist exact-match on the dev set (gate G2)
+
+### Phase C: make it a product (days 15–21)
+- [ ] **C1.** Real LLM run of the verbalizer and tutor; confirm the validator rejects invented mistakes and numbers `[!]` needs API keys in `.env` from you
+- [ ] **C2.** Run the e2e tests on fixtures
+- [ ] **C3.** Install ngspice and test the real simulator path (today only the pure-Python fallback runs)
+- [ ] **C4.** Deploy the API (CPU container) and the web app; LangSmith tracing check
+- [ ] **C5.** Gate G3: real phone photo to result within the latency budget
+
+### Phase D: prove it and write it up (days 22–30)
+- [ ] **D1.** Real photo test set, kept in `eval/`, never uploaded `[!]` needs real drawings from you
+- [ ] **D2.** Fill in and freeze `eval/preregistration.md`, tag `eval-v1`
+- [ ] **D3.** Run the test evaluation once, with confidence intervals, results by difficulty, and a failure breakdown
+- [ ] **D4.** Pilot with students, usability survey, consented sketch collection `[!]` needs you and the students' consent
+- [ ] **D5.** Gate G4: feature freeze
+- [ ] **D6.** Demo video and landing page
+- [ ] **D7.** Thesis chapters
+- [ ] **D8.** Buffer, rehearsal
+
+### Backlog (not scheduled)
+- [ ] Plan for the weak classes: DC source, lamp, switch, battery, polarized capacitor (after B6 shows how much they hurt netlists)
+- [ ] Numbered-overlay prompt for VLM value reading (low priority)
+- [ ] Another retrain, only if the second look leaves a class badly short
+- [ ] Circled symbols (needs real circled data or circled negatives; synthetic copies backfired)
+
+**Cut order if we fall behind:** live in-browser boxes, then Sheets export, then the teacher dashboard. **Never cut:** the B0 baseline, the planted-error test set, the verbalizer validator, abstention, the preregistration freeze.
+
+---
+
+## 4. Known problems
+
+| # | Problem | State |
+|---|---|---|
+| 1 | LED recall 0.55 against the 0.75 gate (arrows too small, 752 training LEDs) | open, steps A1 and B1 |
+| 2 | Weak classes: DC source 8% found, switch 42%, lamp 47%, battery 57%, polarized cap 61% | open, backlog |
+| 3 | Circled symbols read as `other` | open, synthetic fix failed |
+| 4 | Val is thin (60 LEDs from about 15 drawings) | open, step B5 |
+| 5 | Detector trained only on CGHD, never measured on student phone photos | open, step D1 |
+| 6 | ngspice not installed locally | open, step C3 |
+| 7 | LLM and VLM parts not run end to end (no `.env`) | open, step C1 |
+| 8 | Pipeline never run on real phone photos | open, step C5 |
+| 9 | Retrains are slow (about 4 h) and the Kaggle GPU queue is unpredictable | accepted, retrain only with evidence |
+| 10 | Nothing pushed to a remote; no backup | open, your call |
+
+---
+
+## 5. Decisions log
+
+| Date | Decision |
+|---|---|
+| 2026-12-08 | Optocoupler LEDs labelled `other` (ADR-0011) |
+| 2026-12-08 | Train and run at 1024 px (CPU p50 148 ms) |
+| 2026-12-08 | LED threshold 0.45, diode stays 0.35 |
+| 2026-12-09 | Circled-LED copies tried, not adopted (ADR-0012); active model stays `0e5f260a` |
+| 2026-12-09 | Gate G1 fallback = hybrid second look (to be written down in A1) |
+
+---
+
+## 6. Only you can do these
+
+- Put API keys in `.env` (I never type keys)
+- Sign in to Kaggle and Chrome when asked
+- Decide whether to push the code to a remote
+- Provide real hand-drawn photos for the test set; arrange the pilot and consent for minors
+- Install ngspice if you want the real simulator path tested
+
+---
+
+## 7. Related-work summary (2026-12-09)
+
+Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licence found), the Wang et al. hand-drawn parsing paper (code for research only), mputak (no licence). Their ideas are in the roadmap: learned polarity predictor (B3), second look (B1), wire changes (A3, B4), ruled-paper filtering (B2), evaluation habits (B5, D3). Nobody reports LED vs diode numbers, so there is no recipe to copy for our main problem. Our detector (mAP@0.5 0.68 on a drafter-held-out split) is level with the best recent paper (0.707 on public CGHD, different split).
+
+---
+
+## 8. Update log (newest first)
+
+- **2026-12-09:** created this file; rewrote the roadmap with the related-work items; circled-copies result recorded; weak-class numbers measured.
