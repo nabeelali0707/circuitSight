@@ -1,6 +1,6 @@
 # Second look at LED/diode: results (STATUS step B1, 2026-12-09)
 
-**Verdict: measured, not adopted for now.** It helps a little where it is safe and does not close the LED gap. Val has only 60 LEDs from about 15 drawings, so differences of two or three LEDs are noise.
+**Verdict: measured, not adopted for now.** The 0.75 dev target is met only at the loosest setting, at the price of about four times as many false LED calls. At safe settings it does not close the LED gap. Val has only 60 LEDs from about 15 drawings, so differences of two or three LEDs are noise.
 
 ## What was built
 - `training/second_look_crops.py`: full-resolution crops (96 px square, 25% padding) from the upright original CGHD photos, with the same drafter split as the detector. Test crops were written but never read.
@@ -23,7 +23,7 @@
 | 0.05 | ±0.15 | 40 | 6 | 3 | 11 | 48 + 11 = 59 |
 
 ## Reading
-1. **LEDs right-or-asked** goes from 0.53 (detector) to 0.57 at gate 0.45 and 0.67 at gate 0.15. That is below the 0.75 target in ADR-0013.
+1. **LEDs right-or-asked** goes from 0.53 (detector) to 0.57 at gate 0.45, 0.62 at 0.25, 0.67 at 0.15 and **0.77 at 0.05**. Only the 0.05 setting meets the 0.75 target in ADR-0013, and it does so with 59 false LED calls (the detector alone: about 15) and 82 questions on false boxes, which would put phantom components into netlists.
 2. **Precision does not improve for free.** At gate 0.45 false LED calls are about the same as the detector alone (16 vs about 15). Each step down in gate buys a few LEDs and costs many false ones, which become phantom components (a netlist error).
 3. **The "none" class helps only a little.** It rejects part of the false boxes, but many survive with a confident LED or diode call.
 4. **Ceiling.** Even at the lowest gate 11–12 LEDs get no LED/diode proposal: 6 circled LEDs called `other` with score 0.8–0.9, 4 with no box at all, 2 others. So the second look alone cannot exceed about 0.80, and not with usable precision.

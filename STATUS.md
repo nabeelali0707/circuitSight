@@ -51,7 +51,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [x] **A5.** Week-1 numbers in the devlog (see the 2026-12-09 week-1 summary entry)
 
 ### Phase B: make it correct on real drawings (days 8–14)
-- [x] **B1.** Second look built and measured: [second-look-results.md](docs/research/second-look-results.md). A 0.42 M-parameter CPU classifier reads LED vs diode well on exact boxes (56/60 LEDs right), but on the detector's own boxes LEDs right-or-asked only reach 0.57 (gate 0.45) to 0.67 (gate 0.15) against 0.53 for the detector alone, and lower gates add many false LED calls (15 → 41). It cannot recover the 11–18 LEDs with no proposal. **Not wired into the pipeline.** The target of 0.75 was not met.
+- [x] **B1.** Second look built and measured: [second-look-results.md](docs/research/second-look-results.md). A 0.42 M-parameter CPU classifier reads LED vs diode well on exact boxes (56/60 LEDs right), but on the detector's own boxes LEDs right-or-asked reach 0.57 (gate 0.45), 0.67 (gate 0.15) and 0.77 (gate 0.05) against 0.53 for the detector alone, but the false LED calls rise 16 → 41 → 59. The 0.75 target is met only at the loosest gate, with about four times the false LEDs. It cannot recover the 11–18 LEDs with no proposal. **Not wired into the pipeline.**
 - [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
 - [ ] **B3.** Learned polarity predictor from CGHD rotation labels (A2: labels exist); export crops + angles from train, handle `mirror`, compare with the current geometry votes on the same crops
 - [ ] **B4a.** Use detected crossover boxes in the wire tracer (erase box, pair stubs straight through, ask if a dot or blob conflicts); golden tests for hump and X crossovers
@@ -115,7 +115,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 | 2026-12-08 | LED threshold 0.45, diode stays 0.35 |
 | 2026-12-09 | Circled-LED copies tried, not adopted (ADR-0012); active model stays `0e5f260a` |
 | 2026-12-09 | Gate G1 failed on LED: hybrid second look on look-alike families, local classifier → VLM → ask (ADR-0013) |
-| 2026-12-09 | Local second-look classifier measured and NOT adopted: 0.57–0.67 LEDs right-or-asked at 15–41 false LED calls (ADR-0013 outcome note) |
+| 2026-12-09 | Local second-look classifier measured and NOT adopted: 0.57–0.77 LEDs right-or-asked at 16–59 false LED calls; the 0.75 target only at the loosest setting (ADR-0013 outcome note) |
 
 ---
 
