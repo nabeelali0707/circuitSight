@@ -1,6 +1,6 @@
 # CircuitSight: live status and roadmap
 
-**Last updated:** 2026-12-09, after A1 and A2 (day 5 of 30) · **Tests:** 324 passing · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
+**Last updated:** 2026-12-09, after A3 (day 5 of 30) · **Tests:** 324 passing · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
 
 Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]` in progress, `[ ]` not started, `[!]` blocked (the blocker is written next to it). The detailed story is in [docs/devlog.md](docs/devlog.md), the original plan in [docs/12-roadmap-30-days.md](docs/12-roadmap-30-days.md).
 
@@ -8,8 +8,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. A1 and A2 are done.
-- **Next up:** A3 (compare `wires.py` with the related-work wire ideas), then A4 (related-work note) and A5 (week-1 devlog numbers).
+- **Doing:** nothing running. A1, A2 and A3 are done.
+- **Next up:** A4 (related-work note) and A5 (week-1 devlog numbers), then Phase B. The first wire fixes are ready to build (B4a, B4b).
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
 ---
@@ -46,7 +46,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 ### Phase A: close out week 1 (days 5–7)
 - [x] **A1.** G1 decision written: [ADR-0013](docs/adr/0013-g1-fallback-hybrid-second-look.md), hybrid path with a second look at look-alike symbols
 - [x] **A2.** Rotation labels: present in the raw CGHD XML for most polarity parts (LED 92%, diode 89%, battery 97%, polarized cap 88%, DC source 59%) and checked by eye to track the symbol's direction; our converter drops them today. **B3 is feasible.**
-- [ ] **A3.** Compare our `wires.py` with the ideas found: crossover straight-through pairing, port-count repair, ruled-paper filtering. List what we lack.
+- [x] **A3.** Wire tracer compared: [wires-vs-related-work.md](docs/research/wires-vs-related-work.md). Main finding: detected crossover boxes are thrown away, so **hump crossovers (about 1 in 8 CGHD crossovers) short two nets together**. Also no ruled/grid-paper filter, and gap bridges can jump across a component.
 - [ ] **A4.** Write `docs/research/related-work.md` (sources, licence flags, what we adopt and skip)
 - [ ] **A5.** Put the week-1 numbers in the devlog
 
@@ -54,7 +54,9 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [ ] **B1.** Second look: a small classifier on full-resolution crops for LED vs diode, polarized vs plain capacitor, battery vs capacitor; abstain and ask the student when unsure; VLM crop reader as fallback. Success = fewer wrong answers at a reasonable number of questions.
 - [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
 - [ ] **B3.** Learned polarity predictor from CGHD rotation labels (A2: labels exist); export crops + angles from train, handle `mirror`, compare with the current geometry votes on the same crops
-- [ ] **B4.** Wire changes chosen in A3
+- [ ] **B4a.** Use detected crossover boxes in the wire tracer (erase box, pair stubs straight through, ask if a dot or blob conflicts); golden tests for hump and X crossovers
+- [ ] **B4b.** Reject gap bridges that cross a component box; golden test
+- [ ] **B4c.** Decide after B6: attach every wire touching a component box, scale pixel thresholds by stroke width, long collinear gaps
 - [ ] **B5.** Evaluation ground truth: a dev set of photos with reference netlists, terminal-pair graph labels, a second annotator on a sample
 - [ ] **B6.** Measure netlist exact-match on the dev set (gate G2)
 
@@ -99,6 +101,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 | 8 | Pipeline never run on real phone photos | open, step C5 |
 | 9 | Retrains are slow (about 4 h) and the Kaggle GPU queue is unpredictable | accepted, retrain only with evidence |
 | 10 | Nothing pushed to a remote; no backup | open, your call |
+| 11 | Hump (bridge) crossovers are read as connections, shorting two nets; detected crossover boxes are ignored | open, step B4a |
+| 12 | Grid and lined paper lines may be read as wires (no thin-line filter) | open, step B2 |
 
 ---
 
@@ -132,5 +136,6 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-09:** A3 done: wire tracer gaps listed; crossover boxes unused (hump crossovers become shorts) is the top one; B4 split into B4a–B4c.
 - **2026-12-09:** A1 done (ADR-0013, G1 fallback); A2 done (CGHD rotation labels exist and track direction, so B3 is feasible).
 - **2026-12-09:** created this file; rewrote the roadmap with the related-work items; circled-copies result recorded; weak-class numbers measured.
