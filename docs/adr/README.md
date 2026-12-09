@@ -15,4 +15,4 @@ Format: Context → Decision → Consequences → Status. Create new ones with `
 | [0009](0009-tutor-as-state-machine.md) | The tutor loop is a plain state machine, not a second LangGraph graph | Proposed |
 | [0010](0010-colab-gpu-training.md) | Detector training may run on a free Colab T4 GPU; inference stays CPU/ONNX | Proposed |
 | [0011](0011-optocoupler-leds-are-other.md) | LEDs drawn inside an optocoupler or IC are labelled `other` | Accepted |
-| [0012](0012-synthetic-circled-led-diode-copies.md) | Synthetic circled LED/diode copies in the training split | Accepted |
+| [0012](0012-synthetic-circled-led-diode-copies.md) | Synthetic circled LED/diode copies in the training split | Tried, not adopted |

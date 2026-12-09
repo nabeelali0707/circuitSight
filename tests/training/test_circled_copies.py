@@ -40,14 +40,17 @@ def _dataset(root: Path) -> None:
             (root / "labels" / split / f"{stem}.txt").write_text(text)
 
 
-def test_class_map_rule_loads() -> None:
-    rule = cc.load_circled_copies(CLASS_MAP)
+def test_circled_copies_off_in_shipped_map_and_loads_when_enabled(tmp_path: Path) -> None:
+    assert cc.load_circled_copies(CLASS_MAP) is None  # ADR-0012: tried, not adopted
     classes, _ = load_class_map()
-    assert (
-        rule is not None
-        and rule.every_image_with == "led"
-        and set(rule.circle_classes) <= set(classes)
+    on = tmp_path / "map.yaml"
+    on.write_text(
+        f"v1_classes: {classes}\n"
+        "circled_copies: {every_image_with: led, plus_images_with: diode, plus_count: 5, "
+        "circle_classes: [led, diode], p_circle: 0.5}\n"
     )
+    rule = cc.load_circled_copies(on)
+    assert rule is not None and rule.every_image_with == "led" and rule.plus_count == 5
 
 
 def test_bad_rule_is_rejected(tmp_path: Path) -> None:
