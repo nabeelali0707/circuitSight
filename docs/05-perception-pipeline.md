@@ -61,6 +61,8 @@ Keeping an `other` class is recommended: it lets the system say "unsupported com
 2. Otherwise → **hybrid**: YOLO proposes boxes and a VLM classifies each crop (structured output). This costs more per sketch but needs no training.
 3. Last resort → VLM detection on a tiled image, with boxes returned as JSON. This is the least reliable; it is a documented fallback that must be evaluated, not assumed.
 
+> **G1 outcome (2026-12-09, ADR-0013):** G1 failed on LED recall only, so step 2 applies, in a narrower form: a second look only at look-alike family proposals (led/diode, capacitor_polarized/capacitor, battery/capacitor), on crops of the original photo. A local crop classifier judges first, then the VLM crop reader if it is unsure, then a question to the student. The detector stays `0e5f260a`.
+
 ### 2.4 Confidence calibration
 Fit temperature scaling or isotonic regression of detection confidence against correctness on the dev split, so thresholds mean something. Store the parameters in `config/calibration.json`.
 

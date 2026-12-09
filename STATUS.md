@@ -1,6 +1,6 @@
 # CircuitSight: live status and roadmap
 
-**Last updated:** 2026-12-09 (day 5 of 30) · **Tests:** 324 passing · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
+**Last updated:** 2026-12-09, after A1 and A2 (day 5 of 30) · **Tests:** 324 passing · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
 
 Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]` in progress, `[ ]` not started, `[!]` blocked (the blocker is written next to it). The detailed story is in [docs/devlog.md](docs/devlog.md), the original plan in [docs/12-roadmap-30-days.md](docs/12-roadmap-30-days.md).
 
@@ -8,8 +8,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** rewriting the roadmap (this file) after the related-work comparison.
-- **Next up:** step A1 (take the G1 fallback decision) and A2 (check for CGHD rotation labels).
+- **Doing:** nothing running. A1 and A2 are done.
+- **Next up:** A3 (compare `wires.py` with the related-work wire ideas), then A4 (related-work note) and A5 (week-1 devlog numbers).
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
 ---
@@ -18,7 +18,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 | Gate | Needs | State | Detail |
 |---|---|---|---|
-| **G1** detector (day 7) | mAP@0.5 excl. `other` ≥ 0.60; LED and diode recall ≥ 0.75 | **FAIL on LED only** | mAP 0.676 ✔, diode recall 0.776 ✔, LED recall 0.55 ✘. Roadmap fallback = hybrid path (YOLO proposes, a full-resolution crop check decides, ask the student if unsure). |
+| **G1** detector (day 7) | mAP@0.5 excl. `other` ≥ 0.60; LED and diode recall ≥ 0.75 | **FAIL on LED only → hybrid path taken (ADR-0013)** | mAP 0.676 ✔, diode recall 0.776 ✔, LED recall 0.55 ✘. New dev target for the hybrid system: in-scope LEDs correct-or-asked ≥ 0.75. |
 | **G2** netlist (day 14) | netlist exact-match ≥ 50% on clean dev sketches | not measured | needs a dev set of photos with reference netlists (step B5) |
 | **G3** product (day 21) | real phone photo to result within the latency budget, no manual steps | not started | frontend only checked against a stub API |
 | **G4** feature freeze (day 26) | freeze features | not started | |
@@ -44,8 +44,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [x] Related-work comparison of four open-source projects (summary in section 7)
 
 ### Phase A: close out week 1 (days 5–7)
-- [ ] **A1.** Write the G1 decision (ADR): continue on the hybrid path, with the second look and ask-the-student
-- [ ] **A2.** Check whether our converted CGHD data keeps each part's rotation label (decides step B3)
+- [x] **A1.** G1 decision written: [ADR-0013](docs/adr/0013-g1-fallback-hybrid-second-look.md), hybrid path with a second look at look-alike symbols
+- [x] **A2.** Rotation labels: present in the raw CGHD XML for most polarity parts (LED 92%, diode 89%, battery 97%, polarized cap 88%, DC source 59%) and checked by eye to track the symbol's direction; our converter drops them today. **B3 is feasible.**
 - [ ] **A3.** Compare our `wires.py` with the ideas found: crossover straight-through pairing, port-count repair, ruled-paper filtering. List what we lack.
 - [ ] **A4.** Write `docs/research/related-work.md` (sources, licence flags, what we adopt and skip)
 - [ ] **A5.** Put the week-1 numbers in the devlog
@@ -53,7 +53,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 ### Phase B: make it correct on real drawings (days 8–14)
 - [ ] **B1.** Second look: a small classifier on full-resolution crops for LED vs diode, polarized vs plain capacitor, battery vs capacitor; abstain and ask the student when unsure; VLM crop reader as fallback. Success = fewer wrong answers at a reasonable number of questions.
 - [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
-- [ ] **B3.** Learned polarity predictor (only if A2 finds the labels); compare with the current geometry votes on the same crops
+- [ ] **B3.** Learned polarity predictor from CGHD rotation labels (A2: labels exist); export crops + angles from train, handle `mirror`, compare with the current geometry votes on the same crops
 - [ ] **B4.** Wire changes chosen in A3
 - [ ] **B5.** Evaluation ground truth: a dev set of photos with reference netlists, terminal-pair graph labels, a second annotator on a sample
 - [ ] **B6.** Measure netlist exact-match on the dev set (gate G2)
@@ -110,7 +110,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 | 2026-12-08 | Train and run at 1024 px (CPU p50 148 ms) |
 | 2026-12-08 | LED threshold 0.45, diode stays 0.35 |
 | 2026-12-09 | Circled-LED copies tried, not adopted (ADR-0012); active model stays `0e5f260a` |
-| 2026-12-09 | Gate G1 fallback = hybrid second look (to be written down in A1) |
+| 2026-12-09 | Gate G1 failed on LED: hybrid second look on look-alike families, local classifier → VLM → ask (ADR-0013) |
 
 ---
 
@@ -132,4 +132,5 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-09:** A1 done (ADR-0013, G1 fallback); A2 done (CGHD rotation labels exist and track direction, so B3 is feasible).
 - **2026-12-09:** created this file; rewrote the roadmap with the related-work items; circled-copies result recorded; weak-class numbers measured.
