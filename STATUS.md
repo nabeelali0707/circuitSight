@@ -1,6 +1,6 @@
 # CircuitSight: live status and roadmap
 
-**Last updated:** 2026-12-09, after A3 (day 5 of 30) · **Tests:** 324 passing · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
+**Last updated:** 2026-12-09, after B1 (day 5 of 30) · **Tests:** 324 passing · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
 
 Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]` in progress, `[ ]` not started, `[!]` blocked (the blocker is written next to it). The detailed story is in [docs/devlog.md](docs/devlog.md), the original plan in [docs/12-roadmap-30-days.md](docs/12-roadmap-30-days.md).
 
@@ -8,8 +8,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** B1, second look for LED/diode. First result (2-class classifier, 16 epochs, 24 min on CPU): on exact val crops it gets 56/60 LEDs right at a plain 0.5 cut-off, and with an ask band of 0.3–0.7 it gets 53 right, 7 asked, 0 wrong, but 22 of 740 diodes are called LED. On the detector's own boxes, it reaches 39/60 LEDs right-or-asked (0.65; detector alone 0.53), but the low floor brings about 200 false proposals, and 12–18 LEDs have no proposal at all (6 circled ones called `other`, 4 with no box). So the second look alone will not reach 0.75. Now training a 3-class version (LED / diode / none) to reject false proposals, 12 epochs, about 45 min.
-- **Next up:** A4 (related-work note) and A5 (week-1 devlog numbers), then Phase B. The first wire fixes are ready to build (B4a, B4b).
+- **Doing:** nothing running. A1–A5 and B1 are done (B1 measured, not adopted).
+- **Next up:** B4a and B4b (use crossover boxes in the wire tracer; stop gap bridges crossing a component), then B3 (learned polarity) and B2 (grid-paper test).
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
 ---
@@ -47,11 +47,11 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [x] **A1.** G1 decision written: [ADR-0013](docs/adr/0013-g1-fallback-hybrid-second-look.md), hybrid path with a second look at look-alike symbols
 - [x] **A2.** Rotation labels: present in the raw CGHD XML for most polarity parts (LED 92%, diode 89%, battery 97%, polarized cap 88%, DC source 59%) and checked by eye to track the symbol's direction; our converter drops them today. **B3 is feasible.**
 - [x] **A3.** Wire tracer compared: [wires-vs-related-work.md](docs/research/wires-vs-related-work.md). Main finding: detected crossover boxes are thrown away, so **hump crossovers (about 1 in 8 CGHD crossovers) short two nets together**. Also no ruled/grid-paper filter, and gap bridges can jump across a component.
-- [ ] **A4.** Write `docs/research/related-work.md` (sources, licence flags, what we adopt and skip)
-- [ ] **A5.** Put the week-1 numbers in the devlog
+- [x] **A4.** [related-work.md](docs/research/related-work.md): sources, licences, what we took and skipped
+- [x] **A5.** Week-1 numbers in the devlog (see the 2026-12-09 week-1 summary entry)
 
 ### Phase B: make it correct on real drawings (days 8–14)
-- [~] **B1.** Second look: a small classifier on full-resolution crops for LED vs diode, polarized vs plain capacitor, battery vs capacitor; abstain and ask the student when unsure; VLM crop reader as fallback. Success = fewer wrong answers at a reasonable number of questions.
+- [x] **B1.** Second look built and measured: [second-look-results.md](docs/research/second-look-results.md). A 0.42 M-parameter CPU classifier reads LED vs diode well on exact boxes (56/60 LEDs right), but on the detector's own boxes LEDs right-or-asked only reach 0.57 (gate 0.45) to 0.67 (gate 0.15) against 0.53 for the detector alone, and lower gates add many false LED calls (15 → 41). It cannot recover the 11–18 LEDs with no proposal. **Not wired into the pipeline.** The target of 0.75 was not met.
 - [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
 - [ ] **B3.** Learned polarity predictor from CGHD rotation labels (A2: labels exist); export crops + angles from train, handle `mirror`, compare with the current geometry votes on the same crops
 - [ ] **B4a.** Use detected crossover boxes in the wire tracer (erase box, pair stubs straight through, ask if a dot or blob conflicts); golden tests for hump and X crossovers
@@ -91,7 +91,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 | # | Problem | State |
 |---|---|---|
-| 1 | LED recall 0.55 against the 0.75 gate (arrows too small, 752 training LEDs) | open, steps A1 and B1 |
+| 1 | LED recall 0.55 against the 0.75 gate. Second look tried (B1): reads LED vs diode well but cannot find LEDs the detector never proposes (circled, no box). Needs real student-style LED data (D1) | open, not solved by B1 |
 | 2 | Weak classes: DC source 8% found, switch 42%, lamp 47%, battery 57%, polarized cap 61% | open, backlog |
 | 3 | Circled symbols read as `other` | open, synthetic fix failed |
 | 4 | Val is thin (60 LEDs from about 15 drawings) | open, step B5 |
@@ -115,6 +115,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 | 2026-12-08 | LED threshold 0.45, diode stays 0.35 |
 | 2026-12-09 | Circled-LED copies tried, not adopted (ADR-0012); active model stays `0e5f260a` |
 | 2026-12-09 | Gate G1 failed on LED: hybrid second look on look-alike families, local classifier → VLM → ask (ADR-0013) |
+| 2026-12-09 | Local second-look classifier measured and NOT adopted: 0.57–0.67 LEDs right-or-asked at 15–41 false LED calls (ADR-0013 outcome note) |
 
 ---
 
@@ -136,6 +137,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-09:** B1 done (measured, not adopted); A4 and A5 done; related-work note and second-look results written; scripts added under `training/second_look_*`.
 - **2026-12-09:** A3 done: wire tracer gaps listed; crossover boxes unused (hump crossovers become shorts) is the top one; B4 split into B4a–B4c.
 - **2026-12-09:** A1 done (ADR-0013, G1 fallback); A2 done (CGHD rotation labels exist and track direction, so B3 is feasible).
 - **2026-12-09:** created this file; rewrote the roadmap with the related-work items; circled-copies result recorded; weak-class numbers measured.
