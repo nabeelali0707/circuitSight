@@ -54,5 +54,5 @@ The roadmap rule says: if G1 fails, take the hybrid path (YOLO proposals plus a 
 **Alternatives considered:**
 - VLM on every crop (the original §2.3 wording): highest cost and latency, depends on the network, and is hard to evaluate deterministically.
 - Merge LED into diode and decide LED later: loses the LED checks (forward voltage, current limit) that v1 needs.
-- Keep retraining: each run costs about 4 h of GPU time; the last one went backwards; val cannot separate small gains.
+- Keep retraining: each run took 3 h 18 min on Kaggle (measured, 1024 px, 80 epochs) plus a queue wait we never measured; the last one went backwards; val cannot separate small gains.
 - VLM detection on tiles (§2.3 step 3): least reliable; kept as a documented last resort.
