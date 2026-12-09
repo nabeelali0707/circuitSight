@@ -140,6 +140,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-09:** Pushed 5 commits to origin (up to `e61e13c`) after the owner's yes.
 - **2026-12-09:** B1b done: second look is in the pipeline (ONNX classifier, ask/accept/drop, `none` answer). 338 tests pass. B1e added for the full re-score.
 - **2026-12-09:** B1c done (explicit drafter split, ADR-0014). B1d code done and tested (41 training tests pass); notebook imported and **Version 3 queued on Kaggle**.
 - **2026-12-09:** LED research: web, Ultralytics docs, CGHD record, ChatGPT and DeepSeek; tiling and other-box tests on val. Plan written; steps B1c and B1d added.
