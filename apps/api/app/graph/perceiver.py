@@ -20,6 +20,7 @@ from app.perception.netlist import PerceptionError
 from app.perception.polarity import CropVoter, assign_terminals
 from app.perception.preprocess import Preprocessed
 from app.perception.readers import ValueReading, assign_labels, crop_box, decide_value
+from app.perception.second_look import SecondLook
 from app.perception.wires import trace_wires
 from app.schemas import Ambiguity, Component, ComponentKind
 
@@ -95,6 +96,54 @@ def components_from_detections(dets: list[Detection]) -> tuple[list[Component], 
             )
         )
     return comps, texts
+
+
+def apply_second_look(
+    dets: list[Detection], rgb: np.ndarray, sl: SecondLook
+) -> tuple[list[Detection], set[tuple[float, float, float, float]]]:
+    """Second look at every LED/diode box (ADR-0013). Returns (detections, boxes to ask about).
+
+    Dropped proposals disappear; confident calls overwrite the class (and clear the runner-up,
+    so no tie question follows); everything else keeps the best guess and is asked.
+    """
+    idx = [i for i, d in enumerate(dets) if d.cls in ("led", "diode")]
+    looks = sl.look(rgb, [dets[i].bbox for i in idx], [dets[i].conf for i in idx])
+    out = list(dets)
+    ask: set[tuple[float, float, float, float]] = set()
+    drop: set[int] = set()
+    for i, look in zip(idx, looks, strict=True):
+        d = dets[i]
+        if look.call == "drop":
+            drop.add(i)
+        elif look.call in ("led", "diode"):
+            out[i] = Detection(look.call, d.conf, d.bbox, None)
+        else:
+            guess = "led" if look.p_led > look.p_diode else "diode"
+            out[i] = Detection(guess, d.conf, d.bbox, d.alt)
+            ask.add(d.bbox)
+    return [d for i, d in enumerate(out) if i not in drop], ask
+
+
+def second_look_ambiguities(
+    comps: list[Component], ask: set[tuple[float, float, float, float]]
+) -> list[Ambiguity]:
+    impact = float(thresholds()["impact"].get("led_vs_diode", 0.8))
+    return [
+        Ambiguity(
+            id=f"class:{c.id}",
+            kind="component_class",
+            region=c.bbox,
+            question=(
+                f"I couldn't read the symbol at {c.id} clearly. Is it an LED, a plain diode, "
+                "or neither?"
+            ),
+            options=["led", "diode", "none"],
+            impact=impact,
+            component=c.id,
+        )
+        for c in comps
+        if c.bbox in ask
+    ]
 
 
 def led_diode_ambiguities(comps: list[Component], dets: list[Detection]) -> list[Ambiguity]:
@@ -222,8 +271,10 @@ class PipelinePerceiver:
         switch_reader: SwitchReader | None = None,
         value_reader: ValueReader | None = None,
         mirror_vote: bool = True,
+        second_look: SecondLook | None = None,
     ) -> None:
         self._detector = detector
+        self.second_look = second_look
         self.voter = voter
         self.switch_reader = switch_reader
         self.value_reader = value_reader
@@ -241,6 +292,11 @@ class PipelinePerceiver:
         r = VLMReaders(client)
         return cls(voter=r.polarity, switch_reader=r.switch, value_reader=r.value)
 
+    def _get_second_look(self) -> SecondLook | None:
+        if self.second_look is None and thresholds().get("second_look", {}).get("enabled"):
+            self.second_look = SecondLook.load()  # None when the model file is not installed
+        return self.second_look
+
     def _get_detector(self) -> DetectorLike:
         if self._detector is None:
             from app.perception.detect import Detector  # heavy import (onnxruntime) on demand
@@ -253,9 +309,18 @@ class PipelinePerceiver:
 
     def perceive(self, pp: Preprocessed) -> PerceptionOutput:
         detector = self._get_detector()
-        dets = detector.detect(pp.rgb)
+        sl = self._get_second_look()
+        propose = getattr(detector, "detect_proposals", None)
+        ask: set[tuple[float, float, float, float]] = set()
+        if sl is not None and propose is not None:
+            floor = float(thresholds()["second_look"]["proposal_floor"])
+            dets, ask = apply_second_look(propose(pp.rgb, floor), pp.rgb, sl)
+        else:
+            dets = detector.detect(pp.rgb)
         comps, texts = components_from_detections(dets)
-        class_ambs = led_diode_ambiguities(comps, dets)
+        class_ambs = second_look_ambiguities(comps, ask)
+        asked = {a.component for a in class_ambs}
+        class_ambs += [a for a in led_diode_ambiguities(comps, dets) if a.component not in asked]
         n_real = len([c for c in comps if c.kind not in ("ground", "junction")])
         if n_real < int(thresholds()["detect"]["min_components"]):
             raise PerceptionError("I found fewer than two components")
@@ -274,6 +339,7 @@ class PipelinePerceiver:
             issues=issues,
             versions={
                 "detector": getattr(detector, "weights_hash", "unknown"),
+                "second_look": self.second_look.tag if self.second_look else "none",
                 "polarity": "geo-v1" + ("+vlm" if self.voter else ""),
                 "values": "vlm-v1" if self.value_reader else "none",
                 "wires": "skeleton-v1",

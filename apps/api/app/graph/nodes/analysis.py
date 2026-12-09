@@ -311,6 +311,11 @@ def _apply_confirmations(state: AnalysisState) -> tuple[list[Component], list[se
                 ],
                 nets=[],
             )
+        if amb.kind == "component_class" and amb.component and answer == "none":
+            gone = amb.component  # the student says it is not an LED or diode: remove the symbol
+            nl = Netlist(components=[c for c in nl.components if c.id != gone], nets=[])
+            groups = [g - {t for t in g if t.startswith(f"{gone}.")} for g in groups]
+            groups = [g for g in groups if g]
         if amb.kind == "value_unreadable" and amb.component:
             comp = nl.component(amb.component)
             si = try_parse_si(answer, unit_for_kind(comp.kind)) if comp else None

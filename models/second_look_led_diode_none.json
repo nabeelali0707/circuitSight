@@ -1,0 +1,12 @@
+{
+ "classes": [
+  "diode",
+  "led",
+  "none"
+ ],
+ "size": 96,
+ "pad": 0.25,
+ "max_abs_err": 3.5762786865234375e-07,
+ "sha256": "87aa49f53e81c0a597ec6ac85f3ef36c417277b3adcce61136b0d62b45a1e191",
+ "weights_sha256": "60f4b27ee92a36ec70215648325263cb41075e3ff8fcb90ca5d31c352f75d3d9"
+}

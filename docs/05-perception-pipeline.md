@@ -62,6 +62,8 @@ Keeping an `other` class is recommended: it lets the system say "unsupported com
 3. Last resort → VLM detection on a tiled image, with boxes returned as JSON. This is the least reliable; it is a documented fallback that must be evaluated, not assumed.
 
 > **G1 outcome (2026-12-09, ADR-0013):** G1 failed on LED recall only, so step 2 applies, in a narrower form: a second look only at look-alike family proposals (led/diode, capacitor_polarized/capacitor, battery/capacitor), on crops of the original photo. A local crop classifier judges first, then the VLM crop reader if it is unsure, then a question to the student. The detector stays `0e5f260a`.
+>
+> **Wired in (B1b, 2026-12-09):** `app/perception/second_look.py`. The detector now proposes LED/diode boxes down to score 0.05 (`second_look.proposal_floor`); a 96 px crop classifier says diode / led / none. Drop if p(none) >= 0.5; accept the classifier's label only if the detector score is >= 0.45 and the classifier's winner is above 0.65; otherwise ask "LED, diode or neither?" (answer `none` removes the symbol). The local-then-VLM step is not built: the local classifier plus a question to the student is the whole second look for now. Without `models/second_look_led_diode_none.onnx` the perceiver behaves as before.
 
 ### 2.4 Confidence calibration
 Fit temperature scaling or isotonic regression of detection confidence against correctness on the dev split, so thresholds mean something. Store the parameters in `config/calibration.json`.

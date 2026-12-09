@@ -170,17 +170,24 @@ class Detector:
         )
         return cls(sess, classes, imgsz, hashlib.sha256(p.read_bytes()).hexdigest()[:12])
 
-    def detect(self, rgb: npt.NDArray[np.uint8]) -> list[Detection]:
+    def detect_proposals(self, rgb: npt.NDArray[np.uint8], family_floor: float) -> list[Detection]:
+        """Like `detect`, but LED/diode boxes are kept down to `family_floor` (second look)."""
+        return self.detect(rgb, family_floor=family_floor)
+
+    def detect(
+        self, rgb: npt.NDArray[np.uint8], family_floor: float | None = None
+    ) -> list[Detection]:
         th = thresholds()["detect"]
+        fam = {c for f in th.get("class_families", []) for c in f} if family_floor else set()
         blob, r, (left, top) = _letterbox(rgb, self.imgsz)
         out = self.session.run(None, {self.session.get_inputs()[0].name: blob})[0]
         default = float(th["default_conf"])
         per_class = {k: float(v) for k, v in (th.get("per_class_conf") or {}).items()}
-        floor = min([default, *per_class.values()])  # a class threshold may sit below default
+        floor = min([default, *per_class.values(), *([family_floor] if family_floor else [])])
         dets = []
         for ci, score, box, ai, ascore in decode(out, self.classes, floor, float(th["nms_iou"])):
             name = self.classes[ci] if ci < len(self.classes) else "other"
-            if score < per_class.get(name, default):
+            if score < (family_floor or 0.0 if name in fam else per_class.get(name, default)):
                 continue
             x1, y1, x2, y2 = ((box - np.array([left, top, left, top])) / r).tolist()
             alt = (self.classes[ai], round(ascore, 4)) if 0 <= ai < len(self.classes) else None

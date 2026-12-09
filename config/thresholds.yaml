@@ -28,6 +28,15 @@ detect:
   # ask the student when the runner-up LED/diode score is at least this share of the winner's
   led_diode_tie_ratio: 0.5
 
+# --- second look at LED/diode proposals (ADR-0013, ask-only policy; tuned on val 2026-12-09) ---
+second_look:
+  enabled: true
+  # the detector proposes LED/diode boxes down to this score; the crop classifier decides
+  proposal_floor: 0.05
+  accept_score: 0.45        # auto-accept only if the detector score is at least this ...
+  confident_band: 0.15      # ... and the classifier's winning probability is above 0.5 + this
+  none_threshold: 0.5       # classifier says "not an LED or diode" -> drop the proposal
+
 # --- polarity ---
 polarity_accept: 0.8
 polarity_geometry_only_accept: 0.9   # no VLM configured: one strong geometry vote (ADR-0008)

@@ -8,8 +8,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. LED research done: [led-recall-plan.md](docs/research/led-recall-plan.md).
-- **Next up:** B1b (ship the ask-when-unsure second look). Waiting on you for B1c (new drafter split) and B1d (one Kaggle retrain).
+- **Doing:** Kaggle retrain (ADR-0014 recipe) is queued as notebook Version 3 (T4 x2, started 2026-12-09). Meanwhile B1b (second look in the pipeline) is done.
+- **Next up:** read the Kaggle Version 3 results (B1d), then compare old and new model on the shared checks (B1e).
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
 ---
@@ -52,9 +52,10 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ### Phase B: make it correct on real drawings (days 8–14)
 - [x] **B1a.** Second look built and measured: [second-look-results.md](docs/research/second-look-results.md). A 0.42 M-parameter CPU classifier reads LED vs diode well on exact boxes (56/60 LEDs right), but on the detector's own boxes LEDs right-or-asked reach 0.57 (gate 0.45), 0.67 (gate 0.15) and 0.77 (gate 0.05) against 0.53 for the detector alone, but the false LED calls rise 16 → 41 → 59. The 0.75 target is met only at the loosest gate, with about four times the false LEDs. It cannot recover the 11–18 LEDs with no proposal. **Re-read the same day as an ask-only policy** (accept only confident calls, ask about the rest): at floor 0.05 it reaches 0.78 right-or-asked with no more auto-accepted false LEDs than the detector alone (16 vs about 15), at 0.52 questions per photo. **Adopt; wiring is the next B1 step (B1b).**
-- [ ] **B1b.** Wire the second look into the pipeline as ask-only: export the 3-class classifier to ONNX, crop the original photo for each family candidate down to floor 0.05, accept only confident calls, ask about the rest, drop `none`; tune the diode accept threshold to cut diode questions; tests
-- [ ] **B1c.** New drafter split: val LEDs from about 4 people instead of 2; train gets the other people, including the 244 unused test-split LEDs. Changes D-DET in the draft preregistration, so it needs an ADR `[!]` needs your OK
-- [ ] **B1d.** One Kaggle retrain: new split + LED and diode merged into one class + LED images repeated 2× + `cls_pw` 0.25, at 1024 px `[!]` needs your OK and one Kaggle click
+- [x] **B1b.** Second look wired in as ask-only (ADR-0013): `app/perception/second_look.py`, ONNX classifier `models/second_look_led_diode_none.onnx` (1.7 MB, matches PyTorch to 4e-7), thresholds in `config/thresholds.yaml`, a new question "LED, diode or neither?" and a `none` answer that removes the symbol. 10 new tests, full suite 338 pass, lint and types clean. On 40 real val photos it adds 6 ms per photo (detector 183 ms) and asks 0.12 questions per photo. **Not done:** a full 480-photo re-score of the wired pipeline, and a separate accept threshold for diodes (0.45 is used for both).
+- [ ] **B1e.** Re-score the wired pipeline on the full val split and tune the diode accept threshold (needs the Kaggle result first, so old and new detector are compared on the same photos)
+- [x] **B1c.** New drafter split: val LEDs from about 4 people instead of 2; train gets the other people, including the 244 unused test-split LEDs. Changes D-DET in the draft preregistration, so it needs an ADR (done, ADR-0014: val now 164 LEDs from 4 drafters, train 2,021 images, test unchanged)
+- [ ] **B1d.** One Kaggle retrain: new split + LED images repeated 2× + `cls_pw` 0.25, at 1024 px (merging LED and diode into one class was left out on purpose, see ADR-0014) (code and notebook ready; **running on Kaggle as Version 3**, not done until its results are read)
 - [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
 - [ ] **B3.** Learned polarity predictor from CGHD rotation labels (A2: labels exist); export crops + angles from train, handle `mirror`, compare with the current geometry votes on the same crops
 - [ ] **B4a.** Use detected crossover boxes in the wire tracer (erase box, pair stubs straight through, ask if a dot or blob conflicts); golden tests for hump and X crossovers
@@ -139,6 +140,8 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-09:** B1b done: second look is in the pipeline (ONNX classifier, ask/accept/drop, `none` answer). 338 tests pass. B1e added for the full re-score.
+- **2026-12-09:** B1c done (explicit drafter split, ADR-0014). B1d code done and tested (41 training tests pass); notebook imported and **Version 3 queued on Kaggle**.
 - **2026-12-09:** LED research: web, Ultralytics docs, CGHD record, ChatGPT and DeepSeek; tiling and other-box tests on val. Plan written; steps B1c and B1d added.
 - **2026-12-09:** B1 done (measured, not adopted); A4 and A5 done; related-work note and second-look results written; scripts added under `training/second_look_*`.
 - **2026-12-09:** A3 done: wire tracer gaps listed; crossover boxes unused (hump crossovers become shorts) is the top one; B4 split into B4a–B4c.
