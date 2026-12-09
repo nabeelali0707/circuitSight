@@ -8,7 +8,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** B1 started. Full-resolution LED/diode crops exported (train 752 LED / 2,475 diode, val 60 / 740; same drafter split as the detector). A small CPU classifier (0.42 M parameters, about 100 s per epoch) is training now, 16 epochs. After 2 epochs it already finds about half the val LEDs. Not yet scored with abstain.
+- **Doing:** B1, second look for LED/diode. First result (2-class classifier, 16 epochs, 24 min on CPU): on exact val crops it gets 56/60 LEDs right at a plain 0.5 cut-off, and with an ask band of 0.3–0.7 it gets 53 right, 7 asked, 0 wrong, but 22 of 740 diodes are called LED. On the detector's own boxes, it reaches 39/60 LEDs right-or-asked (0.65; detector alone 0.53), but the low floor brings about 200 false proposals, and 12–18 LEDs have no proposal at all (6 circled ones called `other`, 4 with no box). So the second look alone will not reach 0.75. Now training a 3-class version (LED / diode / none) to reject false proposals, 12 epochs, about 45 min.
 - **Next up:** A4 (related-work note) and A5 (week-1 devlog numbers), then Phase B. The first wire fixes are ready to build (B4a, B4b).
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 

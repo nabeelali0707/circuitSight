@@ -37,7 +37,13 @@ FAMILIES: dict[str, list[str]] = {
     "led_diode": ["led", "diode"],
     "cap_pol": ["capacitor", "capacitor_polarized"],
     "battery_cap": ["battery", "capacitor"],
+    # LED / diode / none: `none` is a seeded sample of crops of other symbols, so the classifier
+    # can reject false proposals (junction, text and crossover boxes are not sampled).
+    "led_diode_none": ["led", "diode"],
 }
+NONE_FROM = {"resistor", "dc_source", "battery", "switch", "lamp", "capacitor",
+             "capacitor_polarized", "ground", "other"}
+NONE_KEEP = {"train": 0.10, "val": 0.10, "test": 0.0}
 
 
 def rotations(xml: Path) -> list[float]:
@@ -64,21 +70,28 @@ def square_crop(img: Image.Image, box: tuple[float, float, float, float], pad: f
 
 
 def export(
-    src: Path, out: Path, classes_wanted: list[str], size: int = 96, pad: float = 0.25
+    src: Path, out: Path, classes_wanted: list[str], size: int = 96, pad: float = 0.25,
+    with_none: bool = False, seed: int = 1234,
 ) -> dict[str, dict[str, int]]:
     classes, cmap = load_class_map(CLASS_MAP)
     rules = load_contained_remaps(CLASS_MAP)
     items, _ = collect(src)
     splits, _ = assign_splits(items, global_seed())
+    rng = np.random.default_rng(seed)
     data: dict[str, dict[str, list]] = {
         s: {"x": [], "y": [], "key": [], "drafter": [], "rot": [], "box": []} for s in SPLITS
     }
     for it in items:
         ov = contained_overrides(it, rules)
+        def v1(i: int) -> str:
+            return ov.get(i) or cmap.get(it.boxes[i].name, "other")
+
+        sp = splits[it.key]
         picks = [
             i
-            for i, b in enumerate(it.boxes)
-            if (ov.get(i) or cmap.get(b.name, "other")) in classes_wanted
+            for i in range(len(it.boxes))
+            if v1(i) in classes_wanted
+            or (with_none and v1(i) in NONE_FROM and rng.random() < NONE_KEEP[sp])
         ]
         if not picks:
             continue
@@ -92,7 +105,7 @@ def export(
                 continue
             d = data[splits[it.key]]
             d["x"].append(square_crop(img, box, pad, size))
-            d["y"].append(ov.get(i) or cmap.get(b.name, "other"))
+            d["y"].append(v1(i) if v1(i) in classes_wanted else "none")
             d["key"].append(it.key)
             d["drafter"].append(it.drafter or "")
             d["rot"].append(rots[i] if i < len(rots) else float("nan"))
@@ -110,7 +123,7 @@ def export(
             rot=np.array(d["rot"], dtype=np.float32),
             box=np.array(d["box"], dtype=np.float32),
         )
-        counts[s] = {c: d["y"].count(c) for c in classes_wanted}
+        counts[s] = {c: d["y"].count(c) for c in [*classes_wanted, "none"]}
     return counts
 
 
@@ -122,7 +135,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--size", type=int, default=96)
     a = ap.parse_args(argv)
     out = a.out or ROOT / "data" / f"second_look_{a.family}"
-    print(export(a.src, out, FAMILIES[a.family], a.size))
+    print(export(a.src, out, FAMILIES[a.family], a.size, with_none=a.family == "led_diode_none"))
 
 
 if __name__ == "__main__":
