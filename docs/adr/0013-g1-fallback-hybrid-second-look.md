@@ -1,6 +1,6 @@
 # ADR-0013: Gate G1 failed on LED recall: take the hybrid path with a second look at look-alike symbols
 
-**Status:** Accepted (2026-12-09). **Outcome (same day): the local classifier was built and measured; it does not reach the dev target. See `docs/research/second-look-results.md`. It is not wired into the pipeline.** This is the G1 fallback that `docs/12-roadmap-30-days.md` defines in advance. The project owner asked for it to be recorded (STATUS.md step A1).
+**Status:** Accepted (2026-12-09). **Outcome (same day): the local classifier was built and measured. Auto-accepting low-score calls does not work, but the ask-only policy decided here reaches 0.78 LEDs right-or-asked at 0.52 questions per photo on val (optimistic: thresholds chosen on val). See `docs/research/second-look-results.md`. Wiring it in is STATUS step B1b.** This is the G1 fallback that `docs/12-roadmap-30-days.md` defines in advance. The project owner asked for it to be recorded (STATUS.md step A1).
 
 **Context:** Gate G1 needs mAP@0.5 excluding `other` ≥ 0.60 and LED and diode recall ≥ 0.75. The best detector (`0e5f260a`, 1024 px; devlog 2026-12-08) reaches mAP 0.676 and diode recall 0.803 (Ultralytics) / 0.776 (our decoder). LED recall is 0.567 (Ultralytics) / 0.533 (our decoder at LED 0.45). G1 fails on LED only.
 

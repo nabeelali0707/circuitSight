@@ -8,8 +8,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. A1–A5 and B1 are done (B1 measured, not adopted).
-- **Next up:** B4a and B4b (use crossover boxes in the wire tracer; stop gap bridges crossing a component), then B3 (learned polarity) and B2 (grid-paper test).
+- **Doing:** nothing running. A1–A5 and B1a are done; B1a re-read as ask-only and adopted.
+- **Next up:** B1b (wire the ask-only second look in), then B4a and B4b (use crossover boxes in the wire tracer; stop gap bridges crossing a component), then B3 (learned polarity) and B2 (grid-paper test).
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
 ---
@@ -52,6 +52,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ### Phase B: make it correct on real drawings (days 8–14)
 - [x] **B1a.** Second look built and measured: [second-look-results.md](docs/research/second-look-results.md). A 0.42 M-parameter CPU classifier reads LED vs diode well on exact boxes (56/60 LEDs right), but on the detector's own boxes LEDs right-or-asked reach 0.57 (gate 0.45), 0.67 (gate 0.15) and 0.77 (gate 0.05) against 0.53 for the detector alone, but the false LED calls rise 16 → 41 → 59. The 0.75 target is met only at the loosest gate, with about four times the false LEDs. It cannot recover the 11–18 LEDs with no proposal. **Re-read the same day as an ask-only policy** (accept only confident calls, ask about the rest): at floor 0.05 it reaches 0.78 right-or-asked with no more auto-accepted false LEDs than the detector alone (16 vs about 15), at 0.52 questions per photo. **Adopt; wiring is the next B1 step (B1b).**
+- [ ] **B1b.** Wire the second look into the pipeline as ask-only: export the 3-class classifier to ONNX, crop the original photo for each family candidate down to floor 0.05, accept only confident calls, ask about the rest, drop `none`; tune the diode accept threshold to cut diode questions; tests
 - [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
 - [ ] **B3.** Learned polarity predictor from CGHD rotation labels (A2: labels exist); export crops + angles from train, handle `mirror`, compare with the current geometry votes on the same crops
 - [ ] **B4a.** Use detected crossover boxes in the wire tracer (erase box, pair stubs straight through, ask if a dot or blob conflicts); golden tests for hump and X crossovers
@@ -115,7 +116,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 | 2026-12-08 | LED threshold 0.45, diode stays 0.35 |
 | 2026-12-09 | Circled-LED copies tried, not adopted (ADR-0012); active model stays `0e5f260a` |
 | 2026-12-09 | Gate G1 failed on LED: hybrid second look on look-alike families, local classifier → VLM → ask (ADR-0013) |
-| 2026-12-09 | Local second-look classifier measured and NOT adopted: 0.57–0.77 LEDs right-or-asked at 16–59 false LED calls; the 0.75 target only at the loosest setting (ADR-0013 outcome note) |
+| 2026-12-09 | Local second-look classifier: auto-accepting low-score calls is unusable (0.77 at 59 false LEDs), but as an ask-only policy it reaches 0.78 right-or-asked with 16 false auto-accepted LEDs and 0.52 questions per photo. Decision: adopt ask-only, wire it in (B1b) (see ADR-0013 outcome note) |
 
 ---
 
