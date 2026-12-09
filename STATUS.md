@@ -8,8 +8,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. A1–A5 and B1a are done; B1a re-read as ask-only and adopted.
-- **Next up:** B1b (wire the ask-only second look in), then B4a and B4b (use crossover boxes in the wire tracer; stop gap bridges crossing a component), then B3 (learned polarity) and B2 (grid-paper test).
+- **Doing:** nothing running. LED research done: [led-recall-plan.md](docs/research/led-recall-plan.md).
+- **Next up:** B1b (ship the ask-when-unsure second look). Waiting on you for B1c (new drafter split) and B1d (one Kaggle retrain).
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
 ---
@@ -53,6 +53,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 ### Phase B: make it correct on real drawings (days 8–14)
 - [x] **B1a.** Second look built and measured: [second-look-results.md](docs/research/second-look-results.md). A 0.42 M-parameter CPU classifier reads LED vs diode well on exact boxes (56/60 LEDs right), but on the detector's own boxes LEDs right-or-asked reach 0.57 (gate 0.45), 0.67 (gate 0.15) and 0.77 (gate 0.05) against 0.53 for the detector alone, but the false LED calls rise 16 → 41 → 59. The 0.75 target is met only at the loosest gate, with about four times the false LEDs. It cannot recover the 11–18 LEDs with no proposal. **Re-read the same day as an ask-only policy** (accept only confident calls, ask about the rest): at floor 0.05 it reaches 0.78 right-or-asked with no more auto-accepted false LEDs than the detector alone (16 vs about 15), at 0.52 questions per photo. **Adopt; wiring is the next B1 step (B1b).**
 - [ ] **B1b.** Wire the second look into the pipeline as ask-only: export the 3-class classifier to ONNX, crop the original photo for each family candidate down to floor 0.05, accept only confident calls, ask about the rest, drop `none`; tune the diode accept threshold to cut diode questions; tests
+- [ ] **B1c.** New drafter split: val LEDs from about 4 people instead of 2; train gets the other people, including the 244 unused test-split LEDs. Changes D-DET in the draft preregistration, so it needs an ADR `[!]` needs your OK
+- [ ] **B1d.** One Kaggle retrain: new split + LED and diode merged into one class + LED images repeated 2× + `cls_pw` 0.25, at 1024 px `[!]` needs your OK and one Kaggle click
 - [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
 - [ ] **B3.** Learned polarity predictor from CGHD rotation labels (A2: labels exist); export crops + angles from train, handle `mirror`, compare with the current geometry votes on the same crops
 - [ ] **B4a.** Use detected crossover boxes in the wire tracer (erase box, pair stubs straight through, ask if a dot or blob conflicts); golden tests for hump and X crossovers
@@ -95,7 +97,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 | 1 | LED recall 0.55 against the 0.75 gate. Second look tried (B1): reads LED vs diode well but cannot find LEDs the detector never proposes (circled, no box). Needs real student-style LED data (D1) | open, not solved by B1 |
 | 2 | Weak classes: DC source 8% found, switch 42%, lamp 47%, battery 57%, polarized cap 61% | open, backlog |
 | 3 | Circled symbols read as `other` | open, synthetic fix failed |
-| 4 | Val is thin (60 LEDs from about 15 drawings) | open, step B5 |
+| 4 | Val is thin: all 60 val LEDs come from only 2 people (drafters 21 and 22) | open, step B1c |
 | 5 | Detector trained only on CGHD, never measured on student phone photos | open, step D1 |
 | 6 | ngspice not installed locally | open, step C3 |
 | 7 | LLM and VLM parts not run end to end (no `.env`) | open, step C1 |
@@ -137,6 +139,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-09:** LED research: web, Ultralytics docs, CGHD record, ChatGPT and DeepSeek; tiling and other-box tests on val. Plan written; steps B1c and B1d added.
 - **2026-12-09:** B1 done (measured, not adopted); A4 and A5 done; related-work note and second-look results written; scripts added under `training/second_look_*`.
 - **2026-12-09:** A3 done: wire tracer gaps listed; crossover boxes unused (hump crossovers become shorts) is the top one; B4 split into B4a–B4c.
 - **2026-12-09:** A1 done (ADR-0013, G1 fallback); A2 done (CGHD rotation labels exist and track direction, so B3 is feasible).
