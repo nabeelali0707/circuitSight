@@ -100,7 +100,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 | 7 | LLM and VLM parts not run end to end (no `.env`) | open, step C1 |
 | 8 | Pipeline never run on real phone photos | open, step C5 |
 | 9 | Retrains are slow (the 1024 px run took 3 h 18 min measured, plus a queue wait that was never measured) and the Kaggle GPU queue is unpredictable | accepted, retrain only with evidence |
-| 10 | Nothing pushed to a remote; no backup | open, your call |
+| 10 | Nothing pushed to a remote; no backup | **fixed 2026-12-09**: pushed `main` to `origin` (github.com/nabeelali0707/circuitSight) |
 | 11 | Hump (bridge) crossovers are read as connections, shorting two nets; detected crossover boxes are ignored | open, step B4a |
 | 12 | Grid and lined paper lines may be read as wires (no thin-line filter) | open, step B2 |
 
@@ -123,7 +123,6 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 - Put API keys in `.env` (I never type keys)
 - Sign in to Kaggle and Chrome when asked
-- Decide whether to push the code to a remote
 - Provide real hand-drawn photos for the test set; arrange the pilot and consent for minors
 - Install ngspice if you want the real simulator path tested
 
