@@ -38,6 +38,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:  # run as a script: `python training/convert_cghd.py`
     sys.path.insert(0, str(ROOT))
 from training.circled_copies import add_circled_copies, load_circled_copies  # noqa: E402
+from training.oversample import add_oversampled_copies, load_oversample  # noqa: E402
 
 CLASS_MAP = ROOT / "training" / "class_map.yaml"
 SEEDS = ROOT / "config" / "seeds.yaml"
@@ -290,10 +291,36 @@ def yolo_lines(
     return lines, degenerate
 
 
+def load_split_drafters(path: Path = CLASS_MAP) -> dict[str, list[str]] | None:
+    """Explicit `split_drafters` (val and test drafter lists) from class_map.yaml, or None."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    raw = data.get("split_drafters")
+    if not raw:
+        return None
+    out = {k: [str(d) for d in raw.get(k, [])] for k in ("val", "test")}
+    if set(out["val"]) & set(out["test"]):
+        raise ValueError("a drafter is listed in both val and test")
+    return out
+
+
 def assign_splits(
-    items: list[Item], seed: int, val: float = 0.15, test: float = 0.15
+    items: list[Item],
+    seed: int,
+    val: float = 0.15,
+    test: float = 0.15,
+    explicit: dict[str, list[str]] | None = None,
 ) -> tuple[dict[str, str], str]:
-    """item.key -> split. Grouped by drafter if every item has one, else by image."""
+    """item.key -> split. Grouped by drafter if every item has one, else by image.
+
+    `explicit` (ADR-0014) names the val and test drafters; every other drafter is train.
+    """
+    if explicit:
+        known = {str(it.drafter) for it in items}
+        missing = (set(explicit["val"]) | set(explicit["test"])) - known
+        if missing:
+            raise ValueError(f"split_drafters names drafters not in the data: {sorted(missing)}")
+        where = {d: "val" for d in explicit["val"]} | {d: "test" for d in explicit["test"]}
+        return {it.key: where.get(str(it.drafter), "train") for it in items}, "drafter"
     by_drafter = all(it.drafter for it in items) and len({it.drafter for it in items}) >= 3
     groups: dict[str, list[Item]] = defaultdict(list)
     for it in items:
@@ -360,7 +387,7 @@ def convert(
         for s in SPLITS:
             (out / kind / s).mkdir(parents=True, exist_ok=True)
 
-    splits, split_by = assign_splits(items, seed, val, test)
+    splits, split_by = assign_splits(items, seed, val, test, load_split_drafters(class_map))
     seen_names: Counter[str] = Counter(b.name for it in items for b in it.boxes)
     unmapped = {n: c for n, c in sorted(seen_names.items()) if n not in cmap}
     per_split: dict[str, int] = Counter()
@@ -396,6 +423,13 @@ def convert(
         else {"images": 0, "boxes_circled": {}}
     )
 
+    oversample_rule = load_oversample(class_map)  # ADR-0014, train split only
+    oversampled = (
+        add_oversampled_copies(out, classes, oversample_rule)
+        if oversample_rule
+        else {"images": 0, "boxes_extra": {}}
+    )
+
     write_data_yaml(out / "data.yaml", ".", classes)
     if local_yaml is not None:
         write_data_yaml(local_yaml, out.resolve().as_posix(), classes)
@@ -416,6 +450,8 @@ def convert(
         "xml_size_corrected": sum(it.size_corrected for it in items),
         "contained_remapped": {s: dict(c) for s, c in remapped.items()},
         "circled_copies": circled,  # extra train images, not in images_per_split
+        "oversampled_copies": oversampled,  # extra train images (ADR-0014), not in images_per_split
+        "split_drafters": load_split_drafters(class_map),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     if make_zip:
@@ -457,6 +493,8 @@ def main(argv: list[str] | None = None) -> None:
             print(f"  {name}\t{count}")
     if any(m["contained_remapped"].values()):
         print("contained_remap (ADR-0011):", m["contained_remapped"])
+    if m["oversampled_copies"]["images"]:
+        print("oversampled train copies (ADR-0014):", m["oversampled_copies"])
     if m["circled_copies"]["images"]:
         print("circled train copies (ADR-0012):", m["circled_copies"])
     if m["skipped"]:

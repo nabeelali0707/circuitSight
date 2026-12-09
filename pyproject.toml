@@ -72,6 +72,11 @@ extend-exclude = ["apps/web", "*.md", "*.ipynb"]  # spec docs keep their hand-fo
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# one-off research scripts for the second-look experiment (docs/research/second-look-results.md)
+"training/second_look_eval/*" = ["E501", "E402", "B905", "B023", "SIM"]
+"training/second_look_*.py" = ["E501", "B905", "B023"]
+
 [tool.ruff.lint.flake8-bugbear]
 # FastAPI dependency markers are meant to be called in defaults
 extend-immutable-calls = ["fastapi.File", "fastapi.Form", "fastapi.Depends", "fastapi.Query"]

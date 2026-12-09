@@ -89,13 +89,16 @@ def build_train_args(
     name: str = "yolo26n_circuits",
     seed: int | None = None,
     save_period: int = 5,
+    cls_pw: float = 0.0,
 ) -> dict[str, Any]:
     """Keyword arguments for `YOLO.train` (pure, unit-tested). Augmentations are added later."""
     if device not in ("cpu", "cuda") and not device.isdigit():
         raise ValueError(f"--device must be cpu, cuda or a GPU index, got {device!r}")
     if not 1 <= epochs <= 300:
         raise ValueError("epochs out of range")
-    return {
+    if not 0.0 <= cls_pw <= 1.0:
+        raise ValueError("cls_pw must be between 0 and 1")
+    args: dict[str, Any] = {
         "data": str(data),
         "device": "0" if device == "cuda" else device,
         "epochs": epochs,
@@ -125,6 +128,9 @@ def build_train_args(
         "close_mosaic": 10,
         "plots": True,
     }
+    if cls_pw > 0:  # ADR-0014: partial inverse-frequency class weighting (Ultralytics cls_pw)
+        args["cls_pw"] = cls_pw
+    return args
 
 
 def gate_report(
@@ -204,6 +210,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--model", default=MODEL, help="pretrained weights to start from")
     ap.add_argument("--resume", action="store_true", help="continue from <project>/<name>/last.pt")
     ap.add_argument("--summary-json", type=Path, default=None, help="write val metrics here")
+    ap.add_argument(
+        "--cls-pw", type=float, default=0.0, help="class-weight power, 0 = off (ADR-0014)"
+    )
     args = ap.parse_args(argv)
 
     from ultralytics import YOLO  # AGPL: train group only, never at API import time
@@ -230,6 +239,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             workers=args.workers,
             project=args.project,
             name=args.name,
+            cls_pw=args.cls_pw,
         )
         train_args["augmentations"] = albumentations_list()
         model = YOLO(args.model)

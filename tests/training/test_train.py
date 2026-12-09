@@ -93,3 +93,10 @@ def test_resume_without_checkpoint_fails_cleanly(tmp_path: Path, monkeypatch) ->
     monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=object))
     rc = train.main(["--resume", "--project", str(tmp_path), "--name", "x"])
     assert rc == 2
+
+
+def test_cls_pw_is_off_by_default_and_validated() -> None:
+    assert "cls_pw" not in train.build_train_args(Path("d.yaml"), device="cuda")
+    assert train.build_train_args(Path("d.yaml"), device="cuda", cls_pw=0.25)["cls_pw"] == 0.25
+    with pytest.raises(ValueError, match="cls_pw"):
+        train.build_train_args(Path("d.yaml"), device="cuda", cls_pw=1.5)

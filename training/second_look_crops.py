@@ -41,8 +41,17 @@ FAMILIES: dict[str, list[str]] = {
     # can reject false proposals (junction, text and crossover boxes are not sampled).
     "led_diode_none": ["led", "diode"],
 }
-NONE_FROM = {"resistor", "dc_source", "battery", "switch", "lamp", "capacitor",
-             "capacitor_polarized", "ground", "other"}
+NONE_FROM = {
+    "resistor",
+    "dc_source",
+    "battery",
+    "switch",
+    "lamp",
+    "capacitor",
+    "capacitor_polarized",
+    "ground",
+    "other",
+}
 NONE_KEEP = {"train": 0.10, "val": 0.10, "test": 0.0}
 
 
@@ -65,13 +74,20 @@ def square_crop(img: Image.Image, box: tuple[float, float, float, float], pad: f
     side = max(x2 - x1, y2 - y1) * (1 + 2 * pad)
     cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
     half = max(side / 2, 8.0)
-    c = img.crop((int(round(cx - half)), int(round(cy - half)), int(round(cx + half)), int(round(cy + half))))
+    c = img.crop(
+        (int(round(cx - half)), int(round(cy - half)), int(round(cx + half)), int(round(cy + half)))
+    )
     return np.asarray(c.resize((size, size), Image.Resampling.LANCZOS), dtype=np.uint8)
 
 
 def export(
-    src: Path, out: Path, classes_wanted: list[str], size: int = 96, pad: float = 0.25,
-    with_none: bool = False, seed: int = 1234,
+    src: Path,
+    out: Path,
+    classes_wanted: list[str],
+    size: int = 96,
+    pad: float = 0.25,
+    with_none: bool = False,
+    seed: int = 1234,
 ) -> dict[str, dict[str, int]]:
     classes, cmap = load_class_map(CLASS_MAP)
     rules = load_contained_remaps(CLASS_MAP)
@@ -83,6 +99,7 @@ def export(
     }
     for it in items:
         ov = contained_overrides(it, rules)
+
         def v1(i: int) -> str:
             return ov.get(i) or cmap.get(it.boxes[i].name, "other")
 
@@ -100,7 +117,12 @@ def export(
             img = ImageOps.exif_transpose(raw).convert("RGB")
         for i in picks:
             b = it.boxes[i]
-            box = (max(0.0, b.x1), max(0.0, b.y1), min(float(img.width), b.x2), min(float(img.height), b.y2))
+            box = (
+                max(0.0, b.x1),
+                max(0.0, b.y1),
+                min(float(img.width), b.x2),
+                min(float(img.height), b.y2),
+            )
             if box[2] - box[0] < 4 or box[3] - box[1] < 4:
                 continue
             d = data[splits[it.key]]

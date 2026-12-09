@@ -3,7 +3,7 @@
 # Everything else becomes `other`, e.g. terminal, vss, transistor.*, inductor, integrated_circuit.
 # vss (negative-supply symbol) stays `other`, not ground: decided by the project owner 2026-12-06.
 # Changing v1_classes order requires retraining.
-version: 3  # 3: circled_copies off by default (ADR-0012: tried, worse)
+version: 4  # 4: explicit drafter split + LED oversampling (ADR-0014); 3: circled_copies off (ADR-0012)
 v1_classes:
   - resistor
   - dc_source
@@ -50,3 +50,13 @@ contained_remap:
 #   plus_count: 150
 #   circle_classes: [led, diode]
 #   p_circle: 0.5
+# ADR-0014: explicit drafter split. val gets LED-rich drafters 9 and 24 (val LEDs: 60 from 2 drafters
+# -> 164 from 4); test is unchanged (5 drafters, 244 LEDs, never trained on, used once at the end);
+# every other drafter is train. Remove this block to fall back to the seeded random drafter split.
+split_drafters:
+  val: ['5', '12', '21', '22', '29', '9', '24']
+  test: ['3', '11', '13', '15', '20']
+# ADR-0014: every train image with an LED is written twice in total (train split only).
+oversample:
+  classes: [led]
+  extra_copies: 1

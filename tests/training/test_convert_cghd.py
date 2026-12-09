@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 import pytest
 import yaml
+from PIL import Image
 
 from training import convert_cghd as cc
 
@@ -42,6 +43,16 @@ def make_cghd(root: Path, drafters: int = 4, per: int = 3, with_drafter: bool = 
             (base / "annotations" / f"C{d}_D{i}_P1.xml").write_text(
                 VOC.format(fn=fn, objects="".join(objs))
             )
+
+
+def plain_map(tmp_path) -> Path:
+    """The shipped class map minus the explicit drafter split and oversampling (ADR-0014)."""
+    data = yaml.safe_load(cc.CLASS_MAP.read_text(encoding="utf-8"))
+    data.pop("split_drafters", None)
+    data.pop("oversample", None)
+    out = tmp_path / "plain_class_map.yaml"
+    out.write_text(yaml.safe_dump(data), encoding="utf-8")
+    return out
 
 
 def test_class_map_and_seed_load() -> None:
@@ -78,7 +89,7 @@ def test_convert_by_drafter_end_to_end(tmp_path) -> None:
     make_cghd(src, drafters=6, per=2)
     out = tmp_path / "out" / "cghd_yolo"
     local_yaml = tmp_path / "data.yaml"
-    m = cc.convert(src, out, seed=1234, local_yaml=local_yaml)
+    m = cc.convert(src, out, seed=1234, class_map=plain_map(tmp_path), local_yaml=local_yaml)
 
     assert m["split_by"] == "drafter"
     assert sum(m["images_per_split"].values()) == 12
@@ -205,7 +216,10 @@ def test_manifest_counts_corrected_sizes(tmp_path) -> None:
             "<width>200</width><height>100</height>", "<width>1000</width><height>1000</height>"
         )
     )
-    m = cc.convert(src, tmp_path / "out" / "y", seed=1, local_yaml=None, make_zip=False)
+    cmap = plain_map(tmp_path)
+    m = cc.convert(
+        src, tmp_path / "out" / "y", seed=1, class_map=cmap, local_yaml=None, make_zip=False
+    )
     assert m["xml_size_corrected"] == 1
 
 
@@ -250,7 +264,10 @@ def test_manifest_counts_contained_remaps(tmp_path) -> None:
         n="diode.light_emitting", a=20, b=30, c=50, d=60
     )
     (base / "annotations" / "C1_D1_P1.xml").write_text(VOC.format(fn="C1_D1_P1.jpg", objects=objs))
-    m = cc.convert(tmp_path / "cghd", tmp_path / "out", 1, local_yaml=None, make_zip=False)
+    cmap = plain_map(tmp_path)
+    m = cc.convert(
+        tmp_path / "cghd", tmp_path / "out", 1, class_map=cmap, local_yaml=None, make_zip=False
+    )
     remapped = {k: v for s in m["contained_remapped"].values() for k, v in s.items()}
     assert remapped == {"diode.light_emitting->other": 1}
     assert sum(c.get("led", 0) for c in m["boxes_per_class"].values()) == 0
@@ -267,3 +284,65 @@ def test_bad_contained_remap_is_rejected(tmp_path) -> None:
     bad.write_text(yaml.safe_dump(data))
     with pytest.raises(ValueError):
         cc.load_contained_remaps(bad)
+
+
+# ---- ADR-0014: explicit drafter split and LED oversampling
+
+
+def test_shipped_map_has_explicit_split_and_oversampling() -> None:
+    split = cc.load_split_drafters(cc.CLASS_MAP)
+    assert split is not None
+    assert not set(split["val"]) & set(split["test"])
+    assert {"9", "24"} <= set(split["val"])  # LED-rich drafters moved to val
+    assert split["test"] == ["3", "11", "13", "15", "20"]  # the test drafters did not change
+    from training.oversample import load_oversample
+
+    rule = load_oversample(cc.CLASS_MAP)
+    assert rule is not None and rule.classes == ("led",) and rule.extra_copies == 1
+
+
+def test_explicit_split_names_drafters_and_rejects_unknown(tmp_path) -> None:
+    src = tmp_path / "cghd"
+    make_cghd(src, drafters=6, per=2)
+    items, _ = cc.collect(src)
+    ds = sorted({it.drafter for it in items if it.drafter})
+    got, how = cc.assign_splits(items, 1, explicit={"val": [ds[0]], "test": [ds[1]]})
+    assert how == "drafter"
+    for it in items:
+        assert got[it.key] == {ds[0]: "val", ds[1]: "test"}.get(it.drafter, "train")
+    with pytest.raises(ValueError, match="not in the data"):
+        cc.assign_splits(items, 1, explicit={"val": ["999"], "test": []})
+    with pytest.raises(ValueError, match="both val and test"):
+        bad = tmp_path / "bad.yaml"
+        data = yaml.safe_load(cc.CLASS_MAP.read_text(encoding="utf-8"))
+        data["split_drafters"] = {"val": ["1"], "test": ["1"]}
+        bad.write_text(yaml.safe_dump(data), encoding="utf-8")
+        cc.load_split_drafters(bad)
+
+
+def test_oversample_copies_only_train_images_with_the_class(tmp_path) -> None:
+    from training.oversample import Oversample, add_oversampled_copies
+
+    classes = ["resistor", "led", "diode"]
+    for split in ("train", "val"):
+        (tmp_path / "images" / split).mkdir(parents=True)
+        (tmp_path / "labels" / split).mkdir(parents=True)
+        two_boxes = "1 0.5 0.5 0.1 0.1\n0 0.2 0.2 0.1 0.1\n"
+        rows = (("a", two_boxes), ("b", "2 0.5 0.5 0.1 0.1\n"))
+        for stem, label in rows:
+            Image.new("RGB", (20, 20), "white").save(tmp_path / "images" / split / f"{stem}.png")
+            (tmp_path / "labels" / split / f"{stem}.txt").write_text(label)
+    res = add_oversampled_copies(tmp_path, classes, Oversample(("led",), 2))
+    assert res["images"] == 2 and res["boxes_extra"] == {"led": 2, "resistor": 2}
+    assert sorted(p.name for p in (tmp_path / "labels" / "train").iterdir()) == [
+        "a.txt",
+        "a_dup1.txt",
+        "a_dup2.txt",
+        "b.txt",
+    ]
+    assert len(list((tmp_path / "labels" / "val").iterdir())) == 2  # val untouched
+    assert (tmp_path / "labels" / "train" / "a_dup1.txt").read_text() == (
+        tmp_path / "labels" / "train" / "a.txt"
+    ).read_text()
+    # a second run copies the originals again but never the copies themselves
+    assert add_oversampled_copies(tmp_path, classes, Oversample(("led",), 1))["images"] == 1
