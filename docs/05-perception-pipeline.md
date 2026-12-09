@@ -142,3 +142,5 @@ v1 doesn't need auto-layout. Render clean SVG symbols at the **detected componen
   - **netlist exact match** (graph isomorphism with component labels, via `networkx.is_isomorphic` with node/edge match functions)
   - net-level F1 (pairs of terminals correctly same-net or different-net)
 - CI fails if the golden-set exact-match drops by more than 1 fixture compared with `main`.
+
+> **Wire tracer update (B4a/B4b, 2026-12-10):** detected `crossover` boxes are now passed to `trace_wires`. The ink inside is erased and the four stubs that end at the box are paired straight through; a junction dot or filled blob inside the box adds a `junction_vs_crossover` question instead of a silent choice. Gap bridges that would run through a component box are rejected. Thresholds: `wires.crossover_pad_px`, `wires.crossover_stub_tol_px`.

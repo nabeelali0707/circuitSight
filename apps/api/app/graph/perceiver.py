@@ -329,7 +329,8 @@ class PipelinePerceiver:
         pol = assign_terminals(comps, ink, pp.rgb, self.voter, mirror=self.mirror_vote)
         comps, sw_ambs = _switch_ambiguities(pol.components, pp, self.switch_reader)
         comps, val_ambs, val_issues = _read_values(comps, texts, pp, self.value_reader)
-        wires = trace_wires(ink, comps)
+        crossovers = [d.bbox for d in dets if d.cls == "crossover"]
+        wires = trace_wires(ink, comps, crossovers)
 
         issues = [f"unattached terminal {t}" for t in wires.unattached] + val_issues
         return PerceptionOutput(

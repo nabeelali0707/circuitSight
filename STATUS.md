@@ -58,8 +58,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [ ] **B1d.** One Kaggle retrain: new split + LED images repeated 2× + `cls_pw` 0.25, at 1024 px (merging LED and diode into one class was left out on purpose, see ADR-0014) (code and notebook ready; **Version 3 failed at the dataset check (my count error, fixed); Version 4 running**; not done until results are read)
 - [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
 - [ ] **B3.** Learned polarity predictor from CGHD rotation labels (A2: labels exist); export crops + angles from train, handle `mirror`, compare with the current geometry votes on the same crops
-- [ ] **B4a.** Use detected crossover boxes in the wire tracer (erase box, pair stubs straight through, ask if a dot or blob conflicts); golden tests for hump and X crossovers
-- [ ] **B4b.** Reject gap bridges that cross a component box; golden test
+- [x] **B4a.** Detected crossover boxes are used in the wire tracer: ink inside the box is erased, the stubs that end at it are paired straight through (left-right, top-bottom), and a junction dot or blob inside the box adds a "connect or just cross?" question. Golden tests: a tight 10 px hump that the old tracer shorted (all 4 terminals joined) is now two nets; plain crossing; dot conflict; box with no clear stubs. **Only tested on synthetic drawings so far**, not yet on real photos (needs B6 or a netlist-labelled set).
+- [x] **B4b.** A gap bridge is rejected if the straight line passes through a component box (`segment_hits_box`); unit-tested on the geometry and on a drawing with a resistor between two wire ends. Real-photo effect not measured yet.
 - [ ] **B4c.** Decide after B6: attach every wire touching a component box, scale pixel thresholds by stroke width, long collinear gaps
 - [ ] **B5.** Evaluation ground truth: a dev set of photos with reference netlists, terminal-pair graph labels, a second annotator on a sample
 - [ ] **B6.** Measure netlist exact-match on the dev set (gate G2)
@@ -105,7 +105,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 | 8 | Pipeline never run on real phone photos | open, step C5 |
 | 9 | Retrains are slow (the 1024 px run took 3 h 18 min measured, plus a queue wait that was never measured) and the Kaggle GPU queue is unpredictable | accepted, retrain only with evidence |
 | 10 | Nothing pushed to a remote; no backup | **fixed 2026-12-09**: pushed `main` to `origin` (github.com/nabeelali0707/circuitSight) |
-| 11 | Hump (bridge) crossovers are read as connections, shorting two nets; detected crossover boxes are ignored | open, step B4a |
+| 11 | Hump (bridge) crossovers are read as connections, shorting two nets; detected crossover boxes are ignored | fixed in code (B4a) on synthetic drawings; real-photo check still open |
 | 12 | Grid and lined paper lines may be read as wires (no thin-line filter) | open, step B2 |
 
 ---
@@ -140,6 +140,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-10:** B4a and B4b done in `wires.py`: crossover boxes pair stubs straight through (with a question when a dot conflicts), and bridges can no longer run through a component box. 6 new golden tests, whole suite 344 pass. Synthetic drawings only so far.
 - **2026-12-10:** Kaggle Version 3 failed after 883 s at my own dataset check: the notebook counts image files (train 2,416 = 2,021 + 395 LED copies), I had expected 2,021. Data itself was fine (all other checks matched). Notebook fixed, re-imported, **Version 4 started**.
 - **2026-12-09:** Pushed 5 commits to origin (up to `e61e13c`) after the owner's yes.
 - **2026-12-09:** B1b done: second look is in the pipeline (ONNX classifier, ask/accept/drop, `none` answer). 338 tests pass. B1e added for the full re-score.

@@ -170,3 +170,91 @@ def test_pairing_and_fill_helpers() -> None:
     thin = np.zeros((50, 50), bool)
     cv2.line(thin.view(np.uint8), (0, 25), (49, 25), 1, 5)
     assert blob_ratio(thin, (25.0, 25.0), 12, sw) < 2.0
+
+
+# ---- B4a / B4b: detected crossover boxes and bridges through components
+
+
+def hump_crossing(hump: bool = True, rx: int = 30, ry: int = 28):
+    """R1 -- V1 on one wire at y=300, V2 -- R2 on another at x=400; the horizontal one hops over."""
+    img = canvas()
+    v1 = comp("V1", "battery", (60, 280, 100, 320), roles=("pos", "neg"))
+    r1 = comp("R1", "resistor", (700, 280, 740, 320))
+    v2 = comp("V2", "battery", (380, 60, 420, 100), roles=("pos", "neg"), axis="v")
+    r2 = comp("R2", "resistor", (380, 500, 420, 540), axis="v")
+    for c in (v1, r1, v2, r2):
+        draw_box(img, c)
+    line(img, (400, 103), (400, 497))  # vertical wire V2.neg -> R2.a
+    line(img, (103, 300), (400 - rx, 300))  # horizontal wire, left half
+    line(img, (400 + rx, 300), (697, 300))  # right half
+    if hump:
+        cv2.ellipse(img, (400, 300), (rx, ry), 0, 180, 360, 1, 3)  # hump over the vertical wire
+    else:
+        line(img, (400 - rx, 300), (400 + rx, 300))  # plain crossing
+    box = (400.0 - rx - 8, 300.0 - ry - 10, 400.0 + rx + 8, 312.0)
+    return img.astype(bool), [v1, r1, v2, r2], box
+
+
+def test_hump_crossover_box_keeps_the_nets_apart() -> None:
+    ink, comps, box = hump_crossing()
+    res = trace_wires(ink, comps, crossovers=[box])
+    nets = as_sets(res.groups)
+    assert frozenset({"V1.neg", "R1.a"}) in nets  # left and right halves joined through the hump
+    assert frozenset({"V2.neg", "R2.a"}) in nets  # vertical wire not shorted into it
+    assert not [a for a in res.ambiguities if a.kind == "junction_vs_crossover"]
+    assert res.debug["crossovers"][0]["decision"] == "paired"
+
+
+def test_tight_hump_shorts_the_nets_without_the_box_and_not_with_it() -> None:
+    """A 10 px wide hump merges with the vertical wire into one blob: the old tracer joined all
+    four terminals. The detected crossover box fixes it (docs/research/wires-vs-related-work.md)."""
+    ink, comps, box = hump_crossing(rx=5, ry=10)
+    old = as_sets(trace_wires(ink, comps).groups)
+    assert frozenset({"V1.neg", "R1.a", "V2.neg", "R2.a"}) in old  # the bug being fixed
+    new = as_sets(trace_wires(ink, comps, crossovers=[box]).groups)
+    assert new == {frozenset({"V1.neg", "R1.a"}), frozenset({"V2.neg", "R2.a"})}
+
+
+def test_plain_crossover_box_pairs_straight_through() -> None:
+    ink, comps, box = hump_crossing(hump=False)
+    res = trace_wires(ink, comps, crossovers=[box])
+    nets = as_sets(res.groups)
+    assert frozenset({"V1.neg", "R1.a"}) in nets and frozenset({"V2.neg", "R2.a"}) in nets
+
+
+def test_dot_inside_crossover_box_asks_instead_of_guessing() -> None:
+    ink, comps, box = hump_crossing(hump=False)
+    ink = ink.copy()
+    cv2.circle(ink.view(np.uint8), (400, 300), 9, 1, -1)  # a drawn dot at the crossing
+    dot = Component(id="J1", kind="junction", bbox=(392.0, 292.0, 408.0, 308.0))
+    res = trace_wires(ink, [*comps, dot], crossovers=[box])
+    assert res.debug["crossovers"][0]["decision"] == "ambiguous"
+    asks = [a for a in res.ambiguities if a.kind == "junction_vs_crossover"]
+    assert len(asks) == 1 and set(asks[0].terminals) == {"V1.neg", "R1.a", "V2.neg", "R2.a"}
+    assert as_sets(res.groups) >= {frozenset({"V1.neg", "R1.a"}), frozenset({"V2.neg", "R2.a"})}
+
+
+def test_crossover_box_with_no_clear_stubs_changes_nothing() -> None:
+    ink, comps, _ = hump_crossing(hump=False)
+    far = (600.0, 450.0, 660.0, 480.0)  # a box on empty paper
+    res = trace_wires(ink, comps, crossovers=[far])
+    assert res.debug["crossovers"][0]["decision"] == "skipped"
+
+
+def test_bridge_never_runs_through_a_component_box() -> None:
+    from app.perception.wires import segment_hits_box
+
+    assert segment_hits_box((0, 5), (20, 5), (8, 0, 12, 10))
+    assert not segment_hits_box((0, 20), (20, 20), (8, 0, 12, 10))
+    assert not segment_hits_box((0, 5), (6, 5), (8, 0, 12, 10))  # stops short
+    img = canvas()
+    a = comp("R1", "resistor", (300, 280, 340, 320))  # a resistor sitting between two wire ends
+    b = comp("R2", "resistor", (100, 50, 140, 90))
+    draw_box(img, a)
+    draw_box(img, b)
+    line(img, (200, 300), (292, 300))  # wire ending just left of R1's masked box ...
+    line(img, (350, 300), (500, 300))  # ... and a different wire starting just right of it
+    res = trace_wires(img.astype(bool), [a, b])
+    # the two wire pieces are 58 px apart (> gap_px) so they are not bridged either way; what
+    # matters is that no bridge was recorded across the resistor
+    assert not res.debug["bridges"]

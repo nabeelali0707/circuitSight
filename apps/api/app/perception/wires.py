@@ -7,8 +7,12 @@
 5. Junction vs crossover at nodes with >= 4 segments: a detected junction dot or a filled ink
    blob means connected; a thin crossing means crossover (pair the straightest continuations);
    in between -> Ambiguity(junction_vs_crossover). Degree-3 (T) nodes are connected.
+5b. Detected crossover boxes (hump or plain crossings): the ink inside is erased, the four stubs
+   that end at the box are paired straight through (left-right, top-bottom). A junction dot or a
+   filled blob inside the box conflicts with "just crossing" -> Ambiguity(junction_vs_crossover).
 6. Gap bridging: an endpoint whose outward direction points at another endpoint or at a wire
-   within `gap_px` is joined to it (KD-tree search, angle test).
+   within `gap_px` is joined to it (KD-tree search, angle test). A bridge may not pass through a
+   component box.
 7. Terminal attachment: nearest skeleton pixel within `attach_px`. Nothing nearby ->
    Ambiguity(dangling_wire). A wire that touches only one terminal is also flagged.
 
@@ -74,6 +78,39 @@ def mask_components(ink: BoolImg, components: list[Component], pad: int) -> Bool
         c1, c2 = max(0, int(x1) - pad), min(w, int(math.ceil(x2)) + pad)
         wires[r1:r2, c1:c2] = False
     return wires
+
+
+def mask_boxes(ink: BoolImg, boxes: list[tuple[float, float, float, float]], pad: int) -> BoolImg:
+    out = ink.copy()
+    h, w = ink.shape
+    for x1, y1, x2, y2 in boxes:
+        out[
+            max(0, int(y1) - pad) : min(h, int(math.ceil(y2)) + pad),
+            max(0, int(x1) - pad) : min(w, int(math.ceil(x2)) + pad),
+        ] = False
+    return out
+
+
+def segment_hits_box(
+    p: tuple[float, float], q: tuple[float, float], box: tuple[float, float, float, float]
+) -> bool:
+    """True if the straight segment p-q passes through the box (Liang-Barsky clipping)."""
+    x1, y1, x2, y2 = box
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    t0, t1 = 0.0, 1.0
+    for pk, qk in ((-dx, p[0] - x1), (dx, x2 - p[0]), (-dy, p[1] - y1), (dy, y2 - p[1])):
+        if pk == 0:
+            if qk < 0:
+                return False
+            continue
+        t = qk / pk
+        if pk < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return True
 
 
 def _neighbours(skel: BoolImg, p: Pixel) -> list[Pixel]:
@@ -251,10 +288,17 @@ def _pairing(dirs: list[tuple[float, float]]) -> list[tuple[int, int]]:
 # ------------------------------------------------------------------ main entry
 
 
-def trace_wires(ink: BoolImg, components: list[Component]) -> WireResult:
+def trace_wires(
+    ink: BoolImg,
+    components: list[Component],
+    crossovers: list[tuple[float, float, float, float]] | None = None,
+) -> WireResult:
     cfg = thresholds()["wires"]
     imp = thresholds()["impact"]
+    crossovers = crossovers or []
     wires = mask_components(ink, components, int(cfg["component_pad_px"]))
+    wires = mask_boxes(wires, crossovers, int(cfg.get("crossover_pad_px", 4)))
+    solid = [c.bbox for c in components if c.kind != "junction"]
     skel: BoolImg = skeletonize(wires).astype(bool)  # type: ignore[no-untyped-call]
     nodes, segments, labels = build_segment_graph(skel, int(cfg["dir_sample_px"]))
 
@@ -345,6 +389,14 @@ def trace_wires(ink: BoolImg, components: list[Component]) -> WireResult:
     for nid in nodes:  # isolated nodes (no segments) still exist
         uf.add(f"n{nid}")
 
+    # ---- detected crossovers: pair the stubs that end at the box straight through
+    crossing_log: list[dict[str, Any]] = []
+    for box in crossovers:
+        decision = _pair_crossover_stubs(
+            box, incident, nodes, end_key, uf, ink, sw, dots, cfg, pending_junctions
+        )
+        crossing_log.append({"box": box, "decision": decision})
+
     # ---- gap bridging: endpoint nodes (one incident segment)
     bridges: list[dict[str, Any]] = []
     gap = float(cfg["gap_px"])
@@ -375,6 +427,8 @@ def trace_wires(ink: BoolImg, components: list[Component]) -> WireResult:
                 continue
             if (vx * out_dir[0] + vy * out_dir[1]) / dist < cos_max:
                 continue
+            if any(segment_hits_box(xy, (px, py), b) for b in solid):
+                continue  # a bridge never runs through a component
             if best is None or dist < best[0]:
                 best = (dist, target)
         if best is not None:
@@ -463,11 +517,68 @@ def trace_wires(ink: BoolImg, components: list[Component]) -> WireResult:
         skeleton=skel,
         debug={
             "junctions": junction_log,
+            "crossovers": crossing_log,
             "bridges": bridges,
             "stroke_width": round(sw, 2),
             "n_segments": len(segments),
         },
     )
+
+
+def _pair_crossover_stubs(
+    box: tuple[float, float, float, float],
+    incident: dict[int, list[tuple[int, int]]],
+    nodes: dict[int, list[Pixel]],
+    end_key: dict[tuple[int, int], str],
+    uf: UnionFind,
+    ink: BoolImg,
+    sw: float,
+    dots: list[tuple[float, float]],
+    cfg: dict[str, Any],
+    pending: list[tuple[str, str, tuple[float, float]]],
+) -> str:
+    """Join the wire stubs that end at a crossover box: left-right and top-bottom.
+
+    Returns what was decided: "paired", "ambiguous" (a dot or blob conflicts with crossing) or
+    "skipped" (no side has exactly one stub, so nothing is guessed). Wires are always paired
+    straight through; "ambiguous" only adds the question whether the two wires also connect.
+    """
+    x1, y1, x2, y2 = box
+    pad = float(cfg.get("crossover_pad_px", 4)) + float(cfg.get("crossover_stub_tol_px", 14))
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+    hw, hh = max(1.0, (x2 - x1) / 2), max(1.0, (y2 - y1) / 2)
+    sides: dict[str, list[str]] = {"left": [], "right": [], "top": [], "bottom": []}
+    for nid, ends in incident.items():
+        if len(ends) != 1:
+            continue
+        x, y = _node_center(nodes[nid])
+        if not (x1 - pad <= x <= x2 + pad and y1 - pad <= y <= y2 + pad):
+            continue
+        nx, ny = (x - cx) / hw, (y - cy) / hh
+        side = (
+            ("right" if nx > 0 else "left")
+            if abs(nx) >= abs(ny)
+            else ("bottom" if ny > 0 else "top")
+        )
+        sides[side].append(end_key[ends[0]])
+    pairs = [
+        (a[0], b[0])
+        for a, b in ((sides["left"], sides["right"]), (sides["top"], sides["bottom"]))
+        if len(a) == 1 and len(b) == 1
+    ]
+    if not pairs:
+        return "skipped"
+    radius = float(cfg["junction_radius_strokes"]) * sw
+    center = (cx, cy)
+    has_dot = any(x1 <= dx <= x2 and y1 <= dy <= y2 for dx, dy in dots)
+    blob = blob_ratio(ink, center, radius, sw) >= float(cfg["junction_blob_ratio"])
+    for a, b in pairs:
+        uf.union(a, b)
+    if len(pairs) == 2 and (has_dot or blob):
+        # a drawn dot says the wires may connect after all: keep them apart, ask the student
+        pending.append((pairs[0][0], pairs[1][0], center))
+        return "ambiguous"
+    return "paired"
 
 
 def _pixel_key(
@@ -499,6 +610,8 @@ def _terminal_regions(components: list[Component]) -> dict[str, tuple[float, flo
 
 __all__ = [
     "WireResult",
+    "mask_boxes",
+    "segment_hits_box",
     "trace_wires",
     "build_segment_graph",
     "fill_ratio",

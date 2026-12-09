@@ -55,6 +55,8 @@ wires:
   junction_fill_lo: 0.40    # below -> crossover; between -> ask the student
   junction_blob_ratio: 2.2   # thickest ink >= 2.2x stroke width -> drawn dot (X crossing ~1.4)
   junction_radius_strokes: 3.0
+  crossover_pad_px: 4       # ink inside a detected crossover box (plus this) is erased
+  crossover_stub_tol_px: 14 # wire ends this close to the box are its stubs
   junction_dot_dist_px: 12  # detected junction box centre within this of the node
 
 # --- HITL / abstain (docs/04 §4) ---
