@@ -44,8 +44,29 @@ def run(thr, gate, ask):
         out[gt_ids[(name, gi)]][["led","diode","ask","none"].index(call)] += 1
     for k in out: out[k][4] = gt_total[k] - sum(out[k][:4])
     return out, fl
-print("GT led -> [led, diode, ask, rejected, no proposal]; false proposals kept as led/diode/ask")
-for gate in (0.05, 0.15, 0.25, 0.45):
-    for thr, ask in ((0.5, 0.0), (0.5, 0.15), (0.7, 0.15)):
-        o, fl = run(thr, gate, ask)
-        print(f"gate {gate} none>={thr} ask+-{ask}: LED {o['led']} | diode->led {o['diode'][0]} ask {o['diode'][2]} rej {o['diode'][3]} | false {fl}")
+
+def policy(hi_gate, floor, band=0.15, none_thr=0.5):
+    """Accept only detector-confident, classifier-confident calls; ask about the rest; drop 'none'."""
+    led = {"accepted_led": 0, "asked": 0, "accepted_diode": 0, "dropped": 0}
+    dio = {"accepted_led": 0, "asked": 0, "accepted_diode": 0, "dropped": 0}
+    false_acc_led = false_asks = 0
+    for name, fs, p, gi in props_all:
+        if fs < floor: continue
+        pd, pl, pn = p
+        if pn >= none_thr: call = "dropped"
+        elif fs >= hi_gate and pl >= 0.5 + band and pl > pd: call = "accepted_led"
+        elif fs >= hi_gate and pd >= 0.5 + band and pd > pl: call = "accepted_diode"
+        else: call = "asked"
+        if gi is None:
+            if call == "accepted_led": false_acc_led += 1
+            if call == "asked": false_asks += 1
+            continue
+        (led if gt_ids[(name, gi)] == "led" else dio)[call] += 1
+    return led, dio, false_acc_led, false_asks
+n_img = len(raw)
+print(f"images {n_img}; GT LED 60, GT diode 740")
+for hi_gate, floor in ((0.45, 0.45), (0.45, 0.25), (0.45, 0.15), (0.45, 0.05)):
+    led, dio, fa, fk = policy(hi_gate, floor)
+    right = led["accepted_led"] + led["asked"]
+    q = led["asked"] + dio["asked"] + fk
+    print(f"accept>={hi_gate} floor {floor}: LED {led} -> right-or-asked {right}/60 = {right/60:.2f} | diode asked {dio['asked']} accepted_as_led {dio['accepted_led']} | false accepted LED {fa}+{dio['accepted_led']} | questions {q} = {q/n_img:.2f}/photo")
