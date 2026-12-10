@@ -8,7 +8,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** waiting on the owner's OK to download the new ONNX for B1e. Kaggle retrain (ADR-0014 recipe): Version 3 stopped after 15 minutes on a wrong expected image count in my notebook check (2,021 instead of 2,416 files); fixed and rerun as Version 4, which finished in 3 h 23 min (see B1d). Meanwhile B1b (second look in the pipeline) is done.
+- **Doing:** B1e: old vs new detector on the same val photos (new ONNX downloaded with the owner's OK, sha256 matches Kaggle's `d2a96f50…`, stored in `models/`, git-ignored). Kaggle retrain (ADR-0014 recipe): Version 3 stopped after 15 minutes on a wrong expected image count in my notebook check (2,021 instead of 2,416 files); fixed and rerun as Version 4, which finished in 3 h 23 min (see B1d). Meanwhile B1b (second look in the pipeline) is done.
 - **Next up:** read the Kaggle Version 3 results (B1d), then compare old and new model on the shared checks (B1e).
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
