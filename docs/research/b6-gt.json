@@ -1,0 +1,774 @@
+[
+ {
+  "photo": "d10_C109_D1_P1",
+  "drawing": "d10_C109_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 0,
+  "n_questions": 0,
+  "question_kinds": [],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.46
+ },
+ {
+  "photo": "d10_C109_D1_P3",
+  "drawing": "d10_C109_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 0,
+  "n_questions": 0,
+  "question_kinds": [],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.27
+ },
+ {
+  "photo": "d10_C113_D1_P1",
+  "drawing": "d10_C113_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 0,
+  "n_questions": 0,
+  "question_kinds": [],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.39
+ },
+ {
+  "photo": "d10_C113_D1_P3",
+  "drawing": "d10_C113_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 2,
+  "question_kinds": [
+   "dangling_wire"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.8,
+  "unattached": 0,
+  "seconds": 0.32
+ },
+ {
+  "photo": "d12_C136_D1_P1",
+  "drawing": "d12_C136_D1",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "component_class"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.77
+ },
+ {
+  "photo": "d12_C136_D1_P2",
+  "drawing": "d12_C136_D1",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "component_class"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.35
+ },
+ {
+  "photo": "d12_C136_D1_P3",
+  "drawing": "d12_C136_D1",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 5,
+  "question_kinds": [
+   "component_class",
+   "dangling_wire"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.5,
+  "unattached": 2,
+  "seconds": 0.28
+ },
+ {
+  "photo": "d12_C136_D1_P4",
+  "drawing": "d12_C136_D1",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "component_class"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.4
+ },
+ {
+  "photo": "d12_C136_D2_P1",
+  "drawing": "d12_C136_D2",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "component_class"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.26
+ },
+ {
+  "photo": "d12_C136_D2_P2",
+  "drawing": "d12_C136_D2",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "component_class"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.32
+ },
+ {
+  "photo": "d12_C136_D2_P3",
+  "drawing": "d12_C136_D2",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "component_class"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.27
+ },
+ {
+  "photo": "d12_C136_D2_P4",
+  "drawing": "d12_C136_D2",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "component_class"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.44
+ },
+ {
+  "photo": "d12_C137_D1_P1",
+  "drawing": "d12_C137_D1",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.29
+ },
+ {
+  "photo": "d12_C137_D1_P2",
+  "drawing": "d12_C137_D1",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.3
+ },
+ {
+  "photo": "d12_C137_D1_P3",
+  "drawing": "d12_C137_D1",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 2,
+  "question_kinds": [
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.9231,
+  "unattached": 1,
+  "seconds": 0.28
+ },
+ {
+  "photo": "d12_C137_D1_P4",
+  "drawing": "d12_C137_D1",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.41
+ },
+ {
+  "photo": "d12_C137_D2_P1",
+  "drawing": "d12_C137_D2",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 2,
+  "question_kinds": [
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.9231,
+  "unattached": 0,
+  "seconds": 0.29
+ },
+ {
+  "photo": "d12_C137_D2_P2",
+  "drawing": "d12_C137_D2",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 2,
+  "question_kinds": [
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.9231,
+  "unattached": 0,
+  "seconds": 1.52
+ },
+ {
+  "photo": "d12_C137_D2_P3",
+  "drawing": "d12_C137_D2",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 2,
+  "question_kinds": [
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.9231,
+  "unattached": 1,
+  "seconds": 0.28
+ },
+ {
+  "photo": "d12_C137_D2_P4",
+  "drawing": "d12_C137_D2",
+  "tier": "dev",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 2,
+  "question_kinds": [
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.9231,
+  "unattached": 0,
+  "seconds": 0.41
+ },
+ {
+  "photo": "d1_C3_D1_P1",
+  "drawing": "d1_C3_D1",
+  "tier": "tracer",
+  "paper": "ruled",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 3,
+  "question_kinds": [
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.8,
+  "unattached": 0,
+  "seconds": 0.79
+ },
+ {
+  "photo": "d1_C3_D1_P2",
+  "drawing": "d1_C3_D1",
+  "tier": "tracer",
+  "paper": "ruled",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 2.32
+ },
+ {
+  "photo": "d1_C3_D1_P3",
+  "drawing": "d1_C3_D1",
+  "tier": "tracer",
+  "paper": "ruled",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 1.32
+ },
+ {
+  "photo": "d1_C3_D1_P4",
+  "drawing": "d1_C3_D1",
+  "tier": "tracer",
+  "paper": "ruled",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 1.69
+ },
+ {
+  "photo": "d1_C4_D1_P1",
+  "drawing": "d1_C4_D1",
+  "tier": "tracer",
+  "paper": "ruled",
+  "status": "ok",
+  "n_pred": 4,
+  "n_gold": 4,
+  "asked": 1,
+  "n_questions": 3,
+  "question_kinds": [
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.8,
+  "unattached": 1,
+  "seconds": 0.29
+ },
+ {
+  "photo": "d1_C4_D1_P2",
+  "drawing": "d1_C4_D1",
+  "tier": "tracer",
+  "paper": "ruled",
+  "status": "ok",
+  "n_pred": 4,
+  "n_gold": 4,
+  "asked": 1,
+  "n_questions": 3,
+  "question_kinds": [
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.8,
+  "unattached": 1,
+  "seconds": 2.38
+ },
+ {
+  "photo": "d1_C4_D1_P3",
+  "drawing": "d1_C4_D1",
+  "tier": "tracer",
+  "paper": "ruled",
+  "status": "ok",
+  "n_pred": 4,
+  "n_gold": 4,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.46
+ },
+ {
+  "photo": "d1_C4_D1_P4",
+  "drawing": "d1_C4_D1",
+  "tier": "tracer",
+  "paper": "ruled",
+  "status": "ok",
+  "n_pred": 4,
+  "n_gold": 4,
+  "asked": 1,
+  "n_questions": 4,
+  "question_kinds": [
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.5,
+  "unattached": 1,
+  "seconds": 1.61
+ },
+ {
+  "photo": "d1_C5_D1_P1",
+  "drawing": "d1_C5_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.25
+ },
+ {
+  "photo": "d1_C5_D1_P2",
+  "drawing": "d1_C5_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.56
+ },
+ {
+  "photo": "d1_C5_D1_P3",
+  "drawing": "d1_C5_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.62
+ },
+ {
+  "photo": "d1_C5_D1_P4",
+  "drawing": "d1_C5_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 3,
+  "n_gold": 3,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.61
+ },
+ {
+  "photo": "d1_C9_D1_P1",
+  "drawing": "d1_C9_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.78
+ },
+ {
+  "photo": "d1_C9_D1_P2",
+  "drawing": "d1_C9_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 2.36
+ },
+ {
+  "photo": "d1_C9_D1_P3",
+  "drawing": "d1_C9_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 1.87
+ },
+ {
+  "photo": "d1_C9_D1_P4",
+  "drawing": "d1_C9_D1",
+  "tier": "tracer",
+  "paper": "plain",
+  "status": "ok",
+  "n_pred": 5,
+  "n_gold": 5,
+  "asked": 1,
+  "n_questions": 1,
+  "question_kinds": [
+   "polarity"
+  ],
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.48
+ },
+ {
+  "photo": "d2_C16_D1_P1",
+  "drawing": "d2_C16_D1",
+  "tier": "tracer",
+  "paper": "grid",
+  "status": "ok",
+  "n_pred": 6,
+  "n_gold": 6,
+  "asked": 1,
+  "n_questions": 5,
+  "question_kinds": [
+   "component_class",
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.8,
+  "unattached": 0,
+  "seconds": 10.72
+ },
+ {
+  "photo": "d2_C16_D1_P2",
+  "drawing": "d2_C16_D1",
+  "tier": "tracer",
+  "paper": "grid",
+  "status": "ok",
+  "n_pred": 6,
+  "n_gold": 6,
+  "asked": 1,
+  "n_questions": 7,
+  "question_kinds": [
+   "component_class",
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.7143,
+  "unattached": 1,
+  "seconds": 13.12
+ },
+ {
+  "photo": "d2_C16_D1_P3",
+  "drawing": "d2_C16_D1",
+  "tier": "tracer",
+  "paper": "grid",
+  "status": "ok",
+  "n_pred": 6,
+  "n_gold": 6,
+  "asked": 1,
+  "n_questions": 5,
+  "question_kinds": [
+   "component_class",
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.8,
+  "unattached": 0,
+  "seconds": 11.33
+ },
+ {
+  "photo": "d2_C16_D1_P4",
+  "drawing": "d2_C16_D1",
+  "tier": "tracer",
+  "paper": "grid",
+  "status": "ok",
+  "n_pred": 6,
+  "n_gold": 6,
+  "asked": 1,
+  "n_questions": 5,
+  "question_kinds": [
+   "component_class",
+   "dangling_wire",
+   "polarity"
+  ],
+  "exact": 0,
+  "relaxed": 0,
+  "pairs": 0.8,
+  "unattached": 1,
+  "seconds": 13.65
+ }
+]

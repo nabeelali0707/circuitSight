@@ -8,8 +8,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. B5a done (draft reference netlists, one AI annotator); B2 and B3 are pushed.
-- **Next up:** B6 (score the pipeline against these netlists, gate G2). B5b needs you.
+- **Doing:** nothing running. B6 done: first real-photo netlist number (57.5%, draft labels). B5a pushed; B5b (second annotator) needs you.
+- **Next up:** B4c (fix the wire failures that B6 listed), polarity for DC sources. B5b needs you.
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
 ---
@@ -19,7 +19,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 | Gate | Needs | State | Detail |
 |---|---|---|---|
 | **G1** detector (day 7) | mAP@0.5 excl. `other` ≥ 0.60; LED and diode recall ≥ 0.75 | **FAIL on LED only → hybrid path taken (ADR-0013)** | mAP 0.676 ✔, diode recall 0.776 ✔, LED recall 0.55 ✘. New dev target for the hybrid system: in-scope LEDs correct-or-asked ≥ 0.75. |
-| **G2** netlist (day 14) | netlist exact-match ≥ 50% on clean dev sketches | not measured | needs a dev set of photos with reference netlists (step B5) |
+| **G2** netlist (day 14) | netlist exact-match ≥ 50% on clean dev sketches | point estimate met: 57.5% (CI 42 to 71) on 40 draft-labelled photos | not an established pass: draft labels, easy set, CI reaches 42% (B6); confirm on D-CS photos (D1) |
 | **G3** product (day 21) | real phone photo to result within the latency budget, no manual steps | not started | frontend only checked against a stub API |
 | **G4** feature freeze (day 26) | freeze features | not started | |
 
@@ -63,7 +63,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [ ] **B4c.** Decide after B6: attach every wire touching a component box, scale pixel thresholds by stroke width, long collinear gaps
 - [x] **B5a.** Draft reference netlists for real photos ([b5-dev-set.md](docs/research/b5-dev-set.md)): 40 CGHD photos, 11 drawings, 9 circuits in `eval/datasets/dev/` (16 photos from dev drafters, 24 from train drafters for wire tracing only; 28 plain, 8 ruled, 4 grid), terminal-pair labels via `devset.pairs`, tools and 11 tests. **Small, easy and labelled by one AI annotator**; the dataset's rotation labels confirm my reading of all 3 diodes/LEDs.
 - [ ] **B5b.** A human second annotator checks a sample of the drafts and the agreement is recorded `[!]` needs you (about 20 minutes with the overlays)
-- [ ] **B6.** Measure netlist exact-match on the dev set (gate G2)
+- [x] **B6.** Netlist exact-match measured on the 40-photo draft dev set ([b6-real-dev-results.md](docs/research/b6-real-dev-results.md), `eval/real_dev.py`): **full pipeline 23/40 = 57.5% (95% CI 42 to 71)**, relaxed 65%, pair F1 0.91; with ground-truth boxes 25/40 = 62.5%. All GT-mode failures are wire-structure errors (none polarity) and every one raised a "dangling wire" question. Plain paper 20/28, ruled 3/8, grid 0/4 (confounded by circuit). Labels are one annotator's draft, so this is not a verified result.
 
 ### Phase C: make it a product (days 15–21)
 - [ ] **C1.** Real LLM run of the verbalizer and tutor; confirm the validator rejects invented mistakes and numbers `[!]` needs API keys in `.env` from you
@@ -141,6 +141,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-10:** B6 done: real-photo netlist exact-match 23/40 = 57.5% (CI 42 to 71) full pipeline, 25/40 with ground-truth boxes; labels are a single-annotator draft. Failures are all wire structure and were all flagged by a question. Scorer `eval/real_dev.py` plus 9 tests.
 - **2026-12-10:** B5a: draft reference netlists for 40 real photos (11 drawings) with numbered-box overlay tooling and 11 tests. Only 2 pure-DC circuits exist among the dev drafters, so 24 photos come from train drafters and are for wire tracing only. Second annotator (B5b) still to do.
 - **2026-12-10:** B2 done, negative result: grid paper costs about a third of synthetic matches (grid 57/90, ruled 84/90) but the filters that fix it on synthetic drawings (stroke width, pen level) delete thin wires on real photos, so none is adopted. Harness kept in `training/grid_eval/`.
 - **2026-12-10:** B3 done: learned polarity CNN from CGHD rotation labels (ADR-0015). Test drafters: 90% answered, 0 of 1,496 wrong vs geometry 34% answered, 43 wrong. Wired in; 11 new tests. Wrong-axis risk estimated at about 0.5% of symbols, not yet measured end to end.
