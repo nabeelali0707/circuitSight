@@ -18,3 +18,4 @@ Format: Context → Decision → Consequences → Status. Create new ones with `
 | [0012](0012-synthetic-circled-led-diode-copies.md) | Synthetic circled LED/diode copies in the training split | Tried, not adopted |
 | [0013](0013-g1-fallback-hybrid-second-look.md) | Gate G1 failed on LED: hybrid path with a second look at look-alike symbols | Accepted |
 | [0014](0014-led-recall-recipe-and-wider-val.md) | LED recall recipe: wider val split, LED images repeated, light class weighting | Accepted |
+| [0015](0015-learned-polarity-vote.md) | Learned polarity vote from CGHD rotation labels | Accepted |

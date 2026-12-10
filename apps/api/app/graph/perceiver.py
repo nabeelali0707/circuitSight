@@ -16,6 +16,7 @@ import numpy as np
 
 from app.config import thresholds
 from app.perception.detect import Detection
+from app.perception.learned_polarity import LearnedPolarity
 from app.perception.netlist import PerceptionError
 from app.perception.polarity import CropVoter, assign_terminals
 from app.perception.preprocess import Preprocessed
@@ -272,9 +273,13 @@ class PipelinePerceiver:
         value_reader: ValueReader | None = None,
         mirror_vote: bool = True,
         second_look: SecondLook | None = None,
+        learned_polarity: LearnedPolarity | None = None,
+        use_learned_polarity: bool = True,
     ) -> None:
         self._detector = detector
         self.second_look = second_look
+        self._learned = learned_polarity
+        self._use_learned = use_learned_polarity
         self.voter = voter
         self.switch_reader = switch_reader
         self.value_reader = value_reader
@@ -291,6 +296,11 @@ class PipelinePerceiver:
             return cls()
         r = VLMReaders(client)
         return cls(voter=r.polarity, switch_reader=r.switch, value_reader=r.value)
+
+    def _get_learned(self) -> LearnedPolarity | None:
+        if self._learned is None and self._use_learned:
+            self._learned = LearnedPolarity.load()  # None when the model file is not installed
+        return self._learned
 
     def _get_second_look(self) -> SecondLook | None:
         if self.second_look is None and thresholds().get("second_look", {}).get("enabled"):
@@ -326,7 +336,9 @@ class PipelinePerceiver:
             raise PerceptionError("I found fewer than two components")
 
         ink = _mask_boxes(pp.ink, [t.bbox for t in texts])  # value labels are not wires
-        pol = assign_terminals(comps, ink, pp.rgb, self.voter, mirror=self.mirror_vote)
+        pol = assign_terminals(
+            comps, ink, pp.rgb, self.voter, mirror=self.mirror_vote, learned=self._get_learned()
+        )
         comps, sw_ambs = _switch_ambiguities(pol.components, pp, self.switch_reader)
         comps, val_ambs, val_issues = _read_values(comps, texts, pp, self.value_reader)
         crossovers = [d.bbox for d in dets if d.cls == "crossover"]
@@ -341,7 +353,9 @@ class PipelinePerceiver:
             versions={
                 "detector": getattr(detector, "weights_hash", "unknown"),
                 "second_look": self.second_look.tag if self.second_look else "none",
-                "polarity": "geo-v1" + ("+vlm" if self.voter else ""),
+                "polarity": "geo-v1"
+                + ("+cnn-" + self._learned.tag if self._learned else "")
+                + ("+vlm" if self.voter else ""),
                 "values": "vlm-v1" if self.value_reader else "none",
                 "wires": "skeleton-v1",
             },

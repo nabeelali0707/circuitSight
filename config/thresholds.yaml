@@ -39,6 +39,7 @@ second_look:
 
 # --- polarity ---
 polarity_accept: 0.8
+polarity_learned_accept: 0.9         # learned polarity CNN decides alone at this confidence (ADR-0015)
 polarity_geometry_only_accept: 0.9   # no VLM configured: one strong geometry vote (ADR-0008)
 polarity_terminal_band_px: 12
 value_read_accept: 0.7             # VLM label reading below this -> ask the student         # search band outside the bbox for terminal snapping

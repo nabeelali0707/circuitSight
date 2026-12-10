@@ -1,0 +1,11 @@
+{
+ "classes": [
+  "left",
+  "right"
+ ],
+ "size": 64,
+ "pad": 0.2,
+ "max_abs_err": 5.960464477539062e-07,
+ "sha256": "65389cf54dbe2acb57e96323c7f581155897cdfc23b946616e3cc1901b8edafd",
+ "weights_sha256": "f68c319d5cba1e6d5e2d14a4074cd93c0122fd6fa5fb3fd3a81e42ce60249b1b"
+}

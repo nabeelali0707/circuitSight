@@ -40,9 +40,16 @@ Side = Literal["left", "right", "unsure"]  # cathode / negative side in the axis
 Axis = Literal["horizontal", "vertical"]
 
 
+LEARNED_KINDS = ("led", "diode", "battery")
+
+
+class LearnedLike(Protocol):
+    def read(self, crop: U8) -> tuple[str, float]: ...
+
+
 @dataclass(frozen=True)
 class Vote:
-    source: str  # "geometry" | "vlm_a" | "vlm_b"
+    source: str  # "geometry" | "vlm_a" | "vlm_b" | "learned"
     cathode_side: Side
     confidence: float
 
@@ -282,8 +289,31 @@ def geometry_vote(kind: str, crop: BoolImg) -> Vote:
 # ------------------------------------------------------------------ decision rule
 
 
-def decide(votes: list[Vote], accept: float, geometry_only_accept: float) -> tuple[Side, float]:
-    """Combine votes (docs/05 §3.2). Returns ("unsure", c) when the evidence is not enough."""
+def decide(
+    votes: list[Vote],
+    accept: float,
+    geometry_only_accept: float,
+    learned_accept: float = 0.9,
+) -> tuple[Side, float]:
+    """Combine votes (docs/05 §3.2). Returns ("unsure", c) when the evidence is not enough.
+
+    A "learned" vote (B3, ADR-0015) decides on its own when its confidence is at least
+    `learned_accept`, unless another vote that is itself accepted says the opposite: two readers
+    that disagree is a question for the student, never a silent pick.
+    """
+    learned = next((v for v in votes if v.source == "learned"), None)
+    rest = [v for v in votes if v.source != "learned"]
+    base_side, base_conf = _decide_votes(rest, accept, geometry_only_accept)
+    if learned is None or learned.cathode_side == "unsure" or learned.confidence < learned_accept:
+        return base_side, base_conf
+    if base_side != "unsure" and base_side != learned.cathode_side:
+        return "unsure", 0.0
+    return learned.cathode_side, learned.confidence
+
+
+def _decide_votes(
+    votes: list[Vote], accept: float, geometry_only_accept: float
+) -> tuple[Side, float]:
     vlm = {v.source: v for v in votes if v.source.startswith("vlm")}
     a, b = vlm.get("vlm_a"), vlm.get("vlm_b")
     if (
@@ -330,12 +360,14 @@ def assign_terminals(
     rgb: U8 | None = None,
     voter: CropVoter | None = None,
     mirror: bool = True,
+    learned: LearnedLike | None = None,
 ) -> PolarityResult:
     """Fill axis, terminals and polarity for every component; collect polarity ambiguities."""
     th = thresholds()
     band = int(th["polarity_terminal_band_px"])
     accept = float(th["polarity_accept"])
     geo_accept = float(th["polarity_geometry_only_accept"])
+    learned_accept = float(th.get("polarity_learned_accept", 0.9))
     impact = float(th["impact"]["polarity"])
 
     out: list[Component] = []
@@ -369,8 +401,15 @@ def assign_terminals(
             continue
 
         votes = [geometry_vote(c.kind, normalized_crop(ink, c.bbox, axis))]
-        if voter is not None and rgb is not None:
-            crop = normalized_rgb_crop(rgb, c.bbox, axis)
+        crop = normalized_rgb_crop(rgb, c.bbox, axis) if rgb is not None else None
+        if (
+            learned is not None
+            and crop is not None
+            and (c.kind in LEARNED_KINDS or (c.kind == "capacitor" and c.polarized))
+        ):
+            lside, lconf = learned.read(crop)
+            votes.append(Vote("learned", lside, lconf))  # type: ignore[arg-type]
+        if voter is not None and crop is not None:
             side_a, conf_a = voter(crop, c.kind)
             votes.append(Vote("vlm_a", side_a, conf_a))
             if mirror:  # vote B: the mirrored crop, answer mapped back (position-bias check)
@@ -378,7 +417,7 @@ def assign_terminals(
                 mapped_b: Side = {"left": "right", "right": "left"}.get(side_b, "unsure")  # type: ignore[assignment]
                 votes.append(Vote("vlm_b", mapped_b, conf_b))
         all_votes[c.id] = votes
-        side, conf = decide(votes, accept, geo_accept)
+        side, conf = decide(votes, accept, geo_accept, learned_accept)
 
         # roles[0] is the anode / "+" side; the cathode / "-" side is roles[1]
         guess: Side = side if side != "unsure" else _best_guess(votes)

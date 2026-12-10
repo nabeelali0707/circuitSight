@@ -55,13 +55,19 @@ def run(model: str, sl: SecondLook | None) -> dict:
         H, W = rgb.shape[:2]
         gts = [g for g in gts_of(img, det.classes, W, H) if g[0] in FAM]
         std = [d for d in det.detect(rgb) if d.cls in FAM]
-        rec = {"img": img.name, "group": "old_val" if img.name.split("_")[0] in OLD_VAL else "new_only",
-               "gts": [[c, list(b)] for c, b in gts],
-               "std": [[d.cls, d.conf, list(d.bbox)] for d in std], "sl": None}
+        rec = {
+            "img": img.name,
+            "group": "old_val" if img.name.split("_")[0] in OLD_VAL else "new_only",
+            "gts": [[c, list(b)] for c, b in gts],
+            "std": [[d.cls, d.conf, list(d.bbox)] for d in std],
+            "sl": None,
+        }
         if sl is not None:
             props = [d for d in det.detect_proposals(rgb, floor) if d.cls in FAM]
             looks = sl.look(rgb, [d.bbox for d in props], [d.conf for d in props])
-            rec["sl"] = [[d.cls, d.conf, list(d.bbox), k.call] for d, k in zip(props, looks, strict=True)]
+            rec["sl"] = [
+                [d.cls, d.conf, list(d.bbox), k.call] for d, k in zip(props, looks, strict=True)
+            ]
         rows.append(rec)
         if n % 100 == 0:
             print(model, n, flush=True)
@@ -72,14 +78,22 @@ def score(rows: list[dict]) -> dict:
     n = len(rows)
     n_led = n_dio = led_found = led_as_dio = dio_found = 0
     n_pred_led = tp_led = 0
-    sl = {"led_right_or_asked": 0, "accepted_led": 0, "asked": 0, "false_led_accepted": 0, "questions": 0}
+    sl = {
+        "led_right_or_asked": 0,
+        "accepted_led": 0,
+        "asked": 0,
+        "false_led_accepted": 0,
+        "questions": 0,
+    }
     for r in rows:
         for c, b in r["gts"]:
             hit = [p for p in r["std"] if iou(p[2], b) >= 0.5]
             if c == "led":
                 n_led += 1
                 led_found += any(p[0] == "led" for p in hit)
-                led_as_dio += (not any(p[0] == "led" for p in hit)) and any(p[0] == "diode" for p in hit)
+                led_as_dio += (not any(p[0] == "led" for p in hit)) and any(
+                    p[0] == "diode" for p in hit
+                )
             else:
                 n_dio += 1
                 dio_found += any(p[0] == "diode" for p in hit)
@@ -103,11 +117,18 @@ def score(rows: list[dict]) -> dict:
                 sl["asked"] += 1
     sl["questions_per_photo"] = round(sl["asked"] / max(n, 1), 3)
     return {
-        "photos": n, "gt_led": n_led, "gt_diode": n_dio,
-        "led_recall": round(led_found / max(n_led, 1), 3), "led_as_diode": led_as_dio,
-        "led_precision": round(tp_led / max(n_pred_led, 1), 3), "false_leds": n_pred_led - tp_led,
+        "photos": n,
+        "gt_led": n_led,
+        "gt_diode": n_dio,
+        "led_recall": round(led_found / max(n_led, 1), 3),
+        "led_as_diode": led_as_dio,
+        "led_precision": round(tp_led / max(n_pred_led, 1), 3),
+        "false_leds": n_pred_led - tp_led,
         "diode_recall": round(dio_found / max(n_dio, 1), 3),
-        "second_look": {**sl, "led_right_or_asked_rate": round(sl["led_right_or_asked"] / max(n_led, 1), 3)},
+        "second_look": {
+            **sl,
+            "led_right_or_asked_rate": round(sl["led_right_or_asked"] / max(n_led, 1), 3),
+        },
     }
 
 
