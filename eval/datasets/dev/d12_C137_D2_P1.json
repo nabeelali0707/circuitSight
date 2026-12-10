@@ -1,0 +1,55 @@
+{
+ "photo": "d12_C137_D2_P1",
+ "drawing": "d12_C137_D2",
+ "drafter": "12",
+ "tier": "dev",
+ "paper": "plain",
+ "annotator": "claude-draft",
+ "status": "draft",
+ "components": {
+  "R1": {
+   "kind": "resistor",
+   "box": 14
+  },
+  "C1": {
+   "kind": "capacitor_polarized",
+   "box": 15
+  },
+  "V1": {
+   "kind": "battery",
+   "box": 17
+  },
+  "R2": {
+   "kind": "resistor",
+   "box": 6
+  },
+  "R3": {
+   "kind": "resistor",
+   "box": 13
+  }
+ },
+ "nets": [
+  [
+   "V1.pos",
+   "R1.a"
+  ],
+  [
+   "R1.b",
+   "C1.a"
+  ],
+  [
+   "C1.b",
+   "R2.a",
+   "R3.a"
+  ],
+  [
+   "R2.b",
+   "R3.b",
+   "V1.neg"
+  ]
+ ],
+ "open": [],
+ "id_match_margin": 9.0,
+ "note": "battery - R1 - C1(+ on the R1 side) - node feeding R2 and R3 in parallel back to battery",
+ "review": ""
+}

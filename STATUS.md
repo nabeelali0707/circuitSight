@@ -8,8 +8,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. B2 finished with a negative result (no paper-line filter is safe on real photos). B3 (learned polarity) is pushed.
-- **Next up:** B5 (reference netlists for a dev set of photos), then B6 (measure exact-match, gate G2).
+- **Doing:** nothing running. B5a done (draft reference netlists, one AI annotator); B2 and B3 are pushed.
+- **Next up:** B6 (score the pipeline against these netlists, gate G2). B5b needs you.
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
 ---
@@ -61,7 +61,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [x] **B4a.** Detected crossover boxes are used in the wire tracer: ink inside the box is erased, the stubs that end at it are paired straight through (left-right, top-bottom), and a junction dot or blob inside the box adds a "connect or just cross?" question. Golden tests: a tight 10 px hump that the old tracer shorted (all 4 terminals joined) is now two nets; plain crossing; dot conflict; box with no clear stubs. **Only tested on synthetic drawings so far**, not yet on real photos (needs B6 or a netlist-labelled set).
 - [x] **B4b.** A gap bridge is rejected if the straight line passes through a component box (`segment_hits_box`); unit-tested on the geometry and on a drawing with a resistor between two wire ends. Real-photo effect not measured yet.
 - [ ] **B4c.** Decide after B6: attach every wire touching a component box, scale pixel thresholds by stroke width, long collinear gaps
-- [ ] **B5.** Evaluation ground truth: a dev set of photos with reference netlists, terminal-pair graph labels, a second annotator on a sample
+- [x] **B5a.** Draft reference netlists for real photos ([b5-dev-set.md](docs/research/b5-dev-set.md)): 40 CGHD photos, 11 drawings, 9 circuits in `eval/datasets/dev/` (16 photos from dev drafters, 24 from train drafters for wire tracing only; 28 plain, 8 ruled, 4 grid), terminal-pair labels via `devset.pairs`, tools and 11 tests. **Small, easy and labelled by one AI annotator**; the dataset's rotation labels confirm my reading of all 3 diodes/LEDs.
+- [ ] **B5b.** A human second annotator checks a sample of the drafts and the agreement is recorded `[!]` needs you (about 20 minutes with the overlays)
 - [ ] **B6.** Measure netlist exact-match on the dev set (gate G2)
 
 ### Phase C: make it a product (days 15–21)
@@ -140,6 +141,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-10:** B5a: draft reference netlists for 40 real photos (11 drawings) with numbered-box overlay tooling and 11 tests. Only 2 pure-DC circuits exist among the dev drafters, so 24 photos come from train drafters and are for wire tracing only. Second annotator (B5b) still to do.
 - **2026-12-10:** B2 done, negative result: grid paper costs about a third of synthetic matches (grid 57/90, ruled 84/90) but the filters that fix it on synthetic drawings (stroke width, pen level) delete thin wires on real photos, so none is adopted. Harness kept in `training/grid_eval/`.
 - **2026-12-10:** B3 done: learned polarity CNN from CGHD rotation labels (ADR-0015). Test drafters: 90% answered, 0 of 1,496 wrong vs geometry 34% answered, 43 wrong. Wired in; 11 new tests. Wrong-axis risk estimated at about 0.5% of symbols, not yet measured end to end.
 - **2026-12-10:** B1e done. New Kaggle model is not better than the old one on the same photos (false LEDs doubled, diode recall down), so the old detector stays. Kaggle's higher LED recall came from the added easy drafters d9 and d24. Wired second look on the fair group: 0.72 LEDs right-or-asked at 0.46 questions per photo.

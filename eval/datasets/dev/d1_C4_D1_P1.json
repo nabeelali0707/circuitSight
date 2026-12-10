@@ -1,0 +1,45 @@
+{
+ "photo": "d1_C4_D1_P1",
+ "drawing": "d1_C4_D1",
+ "drafter": "1",
+ "tier": "tracer",
+ "paper": "ruled",
+ "annotator": "claude-draft",
+ "status": "draft",
+ "components": {
+  "V1": {
+   "kind": "dc_source",
+   "box": 0
+  },
+  "R1": {
+   "kind": "resistor",
+   "box": 1
+  },
+  "R2": {
+   "kind": "resistor",
+   "box": 2
+  },
+  "R3": {
+   "kind": "resistor",
+   "box": 3
+  }
+ },
+ "nets": [
+  [
+   "V1.pos",
+   "R1.a",
+   "R2.a",
+   "R3.a"
+  ],
+  [
+   "V1.neg",
+   "R1.b",
+   "R2.b",
+   "R3.b"
+  ]
+ ],
+ "open": [],
+ "id_match_margin": 9.0,
+ "note": "dc source with three resistors in parallel, on lined paper",
+ "review": ""
+}

@@ -1,0 +1,61 @@
+# B5 draft reference netlists, one entry per hand drawing (CGHD "C<circuit>_D<draft>"), read off
+# the first photo (P1) by Claude from the numbered-box overlay (`python -m eval.datasets.devset
+# overlay`). STATUS: DRAFT, unreviewed by a human; a second annotator is still to do (STATUS.md B5).
+# Terminal roles: resistor/switch/lamp/capacitor a,b (a = the end nearer the "+" / first in reading
+# order); battery and dc_source pos,neg; diode/LED anode,cathode; polarized capacitor a = "+" plate.
+# `tier`: dev = drafters never used for training or tuning (clean for every stage);
+#         tracer = drafters the detector and polarity model trained on: wire tracing and netlist
+#         logic only, never a detector or polarity result.
+# Left out on purpose: d24_C277 (two-way staircase switches have 3 terminals, not in the v1 model),
+# d-1_C-17 (open-terminal rails with several external terminals), and every drawing with
+# transistors, ICs or other out-of-scope symbols.
+drawings:
+  d12_C136_D1: &c136
+    tier: dev
+    paper: plain
+    note: series loop, battery - switch - resistor
+    nets: [[V1.pos, S1.a], [S1.b, R1.a], [R1.b, V1.neg]]
+  d12_C136_D2:
+    <<: *c136
+  d12_C137_D1: &c137
+    tier: dev
+    paper: plain
+    note: battery - R1 - C1(+ on the R1 side) - node feeding R2 and R3 in parallel back to battery
+    nets: [[V1.pos, R1.a], [R1.b, C1.a], [C1.b, R2.a, R3.a], [R2.b, R3.b, V1.neg]]
+  d12_C137_D2:
+    <<: *c137
+  d10_C109_D1: &c109
+    tier: tracer
+    paper: plain
+    note: battery - diode (points away from + ) - resistor, series loop
+    nets: [[V1.pos, D1.anode], [D1.cathode, R1.a], [R1.b, V1.neg]]
+  d10_C113_D1: &c113
+    tier: tracer
+    paper: plain
+    note: battery - resistor - capacitor, series loop
+    nets: [[V1.pos, R1.a], [R1.b, C1.a], [C1.b, V1.neg]]
+  d1_C3_D1: &c3
+    tier: tracer
+    paper: ruled
+    note: dc source - resistor - capacitor, series loop, on lined paper
+    nets: [[V1.pos, R1.a], [R1.b, C1.a], [C1.b, V1.neg]]
+  d1_C4_D1: &c4
+    tier: tracer
+    paper: ruled
+    note: dc source with three resistors in parallel, on lined paper
+    nets: [[V1.pos, R1.a, R2.a, R3.a], [V1.neg, R1.b, R2.b, R3.b]]
+  d1_C5_D1: &c5
+    tier: tracer
+    paper: plain
+    note: dc source with two resistors in series (R1 above R2)
+    nets: [[V1.pos, R1.a], [R1.b, R2.a], [R2.b, V1.neg]]
+  d1_C9_D1: &c9
+    tier: tracer
+    paper: plain
+    note: source - R1 - node(C1 down, R2 - LED down to the bottom rail)
+    nets: [[V1.pos, R1.a], [R1.b, C1.a, R2.a], [R2.b, D1.anode], [C1.b, D1.cathode, V1.neg]]
+  d2_C16_D1: &c16
+    tier: tracer
+    paper: grid
+    note: source - R2 - switch - node(C1 down, R1 - LED back along the bottom), on grid paper
+    nets: [[V1.pos, R2.a], [R2.b, S1.a], [S1.b, R1.a, C1.a], [R1.b, D1.anode], [D1.cathode, C1.b, V1.neg]]

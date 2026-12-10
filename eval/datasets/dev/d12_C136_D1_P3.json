@@ -1,0 +1,42 @@
+{
+ "photo": "d12_C136_D1_P3",
+ "drawing": "d12_C136_D1",
+ "drafter": "12",
+ "tier": "dev",
+ "paper": "plain",
+ "annotator": "claude-draft",
+ "status": "draft",
+ "components": {
+  "S1": {
+   "kind": "switch",
+   "box": 9
+  },
+  "V1": {
+   "kind": "battery",
+   "box": 10
+  },
+  "R1": {
+   "kind": "resistor",
+   "box": 7
+  }
+ },
+ "nets": [
+  [
+   "V1.pos",
+   "S1.a"
+  ],
+  [
+   "S1.b",
+   "R1.a"
+  ],
+  [
+   "R1.b",
+   "V1.neg"
+  ]
+ ],
+ "open": [],
+ "id_match_margin": 8.977,
+ "note": "series loop, battery - switch - resistor",
+ "review": "",
+ "mapped_from": "d12_C136_D1_P1"
+}

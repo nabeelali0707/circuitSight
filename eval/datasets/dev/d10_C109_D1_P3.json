@@ -1,0 +1,42 @@
+{
+ "photo": "d10_C109_D1_P3",
+ "drawing": "d10_C109_D1",
+ "drafter": "10",
+ "tier": "tracer",
+ "paper": "plain",
+ "annotator": "claude-draft",
+ "status": "draft",
+ "components": {
+  "D1": {
+   "kind": "diode",
+   "box": 8
+  },
+  "V1": {
+   "kind": "battery",
+   "box": 9
+  },
+  "R1": {
+   "kind": "resistor",
+   "box": 5
+  }
+ },
+ "nets": [
+  [
+   "V1.pos",
+   "D1.anode"
+  ],
+  [
+   "D1.cathode",
+   "R1.a"
+  ],
+  [
+   "R1.b",
+   "V1.neg"
+  ]
+ ],
+ "open": [],
+ "id_match_margin": 8.848,
+ "note": "battery - diode (points away from + ) - resistor, series loop",
+ "review": "",
+ "mapped_from": "d10_C109_D1_P1"
+}

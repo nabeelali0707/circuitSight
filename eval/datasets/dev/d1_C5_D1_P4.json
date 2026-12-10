@@ -1,0 +1,42 @@
+{
+ "photo": "d1_C5_D1_P4",
+ "drawing": "d1_C5_D1",
+ "drafter": "1",
+ "tier": "tracer",
+ "paper": "plain",
+ "annotator": "claude-draft",
+ "status": "draft",
+ "components": {
+  "V1": {
+   "kind": "dc_source",
+   "box": 0
+  },
+  "R1": {
+   "kind": "resistor",
+   "box": 1
+  },
+  "R2": {
+   "kind": "resistor",
+   "box": 2
+  }
+ },
+ "nets": [
+  [
+   "V1.pos",
+   "R1.a"
+  ],
+  [
+   "R1.b",
+   "R2.a"
+  ],
+  [
+   "R2.b",
+   "V1.neg"
+  ]
+ ],
+ "open": [],
+ "id_match_margin": 0.963,
+ "note": "dc source with two resistors in series (R1 above R2)",
+ "review": "",
+ "mapped_from": "d1_C5_D1_P1"
+}

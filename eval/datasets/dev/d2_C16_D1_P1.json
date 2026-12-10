@@ -1,0 +1,63 @@
+{
+ "photo": "d2_C16_D1_P1",
+ "drawing": "d2_C16_D1",
+ "drafter": "2",
+ "tier": "tracer",
+ "paper": "grid",
+ "annotator": "claude-draft",
+ "status": "draft",
+ "components": {
+  "S1": {
+   "kind": "switch",
+   "box": 7
+  },
+  "R1": {
+   "kind": "resistor",
+   "box": 6
+  },
+  "R2": {
+   "kind": "resistor",
+   "box": 5
+  },
+  "C1": {
+   "kind": "capacitor_polarized",
+   "box": 8
+  },
+  "V1": {
+   "kind": "dc_source",
+   "box": 4
+  },
+  "D1": {
+   "kind": "led",
+   "box": 14
+  }
+ },
+ "nets": [
+  [
+   "V1.pos",
+   "R2.a"
+  ],
+  [
+   "R2.b",
+   "S1.a"
+  ],
+  [
+   "S1.b",
+   "R1.a",
+   "C1.a"
+  ],
+  [
+   "R1.b",
+   "D1.anode"
+  ],
+  [
+   "D1.cathode",
+   "C1.b",
+   "V1.neg"
+  ]
+ ],
+ "open": [],
+ "id_match_margin": 9.0,
+ "note": "source - R2 - switch - node(C1 down, R1 - LED back along the bottom), on grid paper",
+ "review": ""
+}

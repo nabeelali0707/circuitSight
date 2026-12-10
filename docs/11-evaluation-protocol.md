@@ -86,3 +86,5 @@ Multiple comparisons: H1–H3 are the confirmatory family; apply Holm–Bonferro
 - **Baseline prompt sensitivity:** use 2 prompt variants for B0 and report the best (a conservative comparison).
 - **Builder as rater (H5):** blind the raters and include a second rater.
 - **Model drift:** API models change. Record model IDs and dates.
+
+> **Interim real-photo dev set (B5a, 2026-12-10):** until D-CS photos exist, `eval/datasets/dev/` holds draft reference netlists for 40 CGHD photos (tier `dev` and tier `tracer`), see `docs/research/b5-dev-set.md`. It is not D-CS and not a test set.

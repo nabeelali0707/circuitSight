@@ -1,0 +1,56 @@
+{
+ "photo": "d1_C9_D1_P2",
+ "drawing": "d1_C9_D1",
+ "drafter": "1",
+ "tier": "tracer",
+ "paper": "plain",
+ "annotator": "claude-draft",
+ "status": "draft",
+ "components": {
+  "R1": {
+   "kind": "resistor",
+   "box": 1
+  },
+  "R2": {
+   "kind": "resistor",
+   "box": 3
+  },
+  "V1": {
+   "kind": "dc_source",
+   "box": 0
+  },
+  "C1": {
+   "kind": "capacitor",
+   "box": 2
+  },
+  "D1": {
+   "kind": "led",
+   "box": 4
+  }
+ },
+ "nets": [
+  [
+   "V1.pos",
+   "R1.a"
+  ],
+  [
+   "R1.b",
+   "C1.a",
+   "R2.a"
+  ],
+  [
+   "R2.b",
+   "D1.anode"
+  ],
+  [
+   "C1.b",
+   "D1.cathode",
+   "V1.neg"
+  ]
+ ],
+ "open": [],
+ "id_match_margin": 0.651,
+ "note": "source - R1 - node(C1 down, R2 - LED down to the bottom rail)",
+ "review": "",
+ "mapped_from": "d1_C9_D1_P1"
+}
