@@ -8,7 +8,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** Kaggle retrain (ADR-0014 recipe): Version 3 stopped after 15 minutes on a wrong expected image count in my notebook check (2,021 instead of 2,416 files); fixed and rerun as **Version 4, running since 2026-12-10**. Meanwhile B1b (second look in the pipeline) is done.
+- **Doing:** waiting on the owner's OK to download the new ONNX for B1e. Kaggle retrain (ADR-0014 recipe): Version 3 stopped after 15 minutes on a wrong expected image count in my notebook check (2,021 instead of 2,416 files); fixed and rerun as Version 4, which finished in 3 h 23 min (see B1d). Meanwhile B1b (second look in the pipeline) is done.
 - **Next up:** read the Kaggle Version 3 results (B1d), then compare old and new model on the shared checks (B1e).
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
@@ -55,7 +55,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [x] **B1b.** Second look wired in as ask-only (ADR-0013): `app/perception/second_look.py`, ONNX classifier `models/second_look_led_diode_none.onnx` (1.7 MB, matches PyTorch to 4e-7), thresholds in `config/thresholds.yaml`, a new question "LED, diode or neither?" and a `none` answer that removes the symbol. 10 new tests, full suite 338 pass, lint and types clean. On 40 real val photos it adds 6 ms per photo (detector 183 ms) and asks 0.12 questions per photo. **Not done:** a full 480-photo re-score of the wired pipeline, and a separate accept threshold for diodes (0.45 is used for both).
 - [ ] **B1e.** Re-score the wired pipeline on the full val split and tune the diode accept threshold (needs the Kaggle result first, so old and new detector are compared on the same photos)
 - [x] **B1c.** New drafter split: val LEDs from about 4 people instead of 2; train gets the other people, including the 244 unused test-split LEDs. Changes D-DET in the draft preregistration, so it needs an ADR (done, ADR-0014: val now 164 LEDs from 4 drafters, train 2,021 images, test unchanged)
-- [ ] **B1d.** One Kaggle retrain: new split + LED images repeated 2× + `cls_pw` 0.25, at 1024 px (merging LED and diode into one class was left out on purpose, see ADR-0014) (code and notebook ready; **Version 3 failed at the dataset check (my count error, fixed); Version 4 running**; not done until results are read)
+- [ ] **B1d.** One Kaggle retrain: new split + LED images repeated 2× + `cls_pw` 0.25, at 1024 px (merging LED and diode into one class was left out on purpose, see ADR-0014) (code and notebook ready; **Version 4 finished (Version 3 failed on my count error). Kaggle's own numbers on the NEW val: mAP@0.5 0.698, excluding `other` 0.699, LED recall 0.738, diode recall 0.692, Gate G1 still FAIL (needs LED and diode 0.75). These are not comparable with the old model (0.676 / LED 0.567 / diode 0.803), which was scored on a different val set. The fair comparison is B1e and needs the new ONNX file (10.13 MB, sha256 `d2a96f50…`), not downloaded yet**; not done until results are read)
 - [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
 - [ ] **B3.** Learned polarity predictor from CGHD rotation labels (A2: labels exist); export crops + angles from train, handle `mirror`, compare with the current geometry votes on the same crops
 - [x] **B4a.** Detected crossover boxes are used in the wire tracer: ink inside the box is erased, the stubs that end at it are paired straight through (left-right, top-bottom), and a junction dot or blob inside the box adds a "connect or just cross?" question. Golden tests: a tight 10 px hump that the old tracer shorted (all 4 terminals joined) is now two nets; plain crossing; dot conflict; box with no clear stubs. **Only tested on synthetic drawings so far**, not yet on real photos (needs B6 or a netlist-labelled set).
@@ -140,6 +140,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-10:** Kaggle Version 4 done (3 h 23 min). New val: mAP 0.698, LED recall 0.738, diode recall 0.692, G1 still FAIL. Not comparable with the old model until both run on the same photos (B1e); needs the owner's OK to download the new ONNX. Also pushed 4 commits up to `0335688`.
 - **2026-12-10:** B4a and B4b done in `wires.py`: crossover boxes pair stubs straight through (with a question when a dot conflicts), and bridges can no longer run through a component box. 6 new golden tests, whole suite 344 pass. Synthetic drawings only so far.
 - **2026-12-10:** Kaggle Version 3 failed after 883 s at my own dataset check: the notebook counts image files (train 2,416 = 2,021 + 395 LED copies), I had expected 2,021. Data itself was fine (all other checks matched). Notebook fixed, re-imported, **Version 4 started**.
 - **2026-12-09:** Pushed 5 commits to origin (up to `e61e13c`) after the owner's yes.
