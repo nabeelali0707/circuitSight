@@ -25,3 +25,21 @@
 - Train on the 244 test LEDs: more data, but nothing independent left to measure.
 - Keep the old val: simple, but every LED decision would still rest on 2 people.
 - Merge LED and diode now: larger code change than the expected gain justifies before the cheap levers are tried.
+
+## Outcome (B1e, 2026-12-10): the recipe did not beat the old model, so the active detector stays `0e5f260a`
+
+Both models scored on the same 480 photos from drafters d5, d12, d21, d22, d29 (neither model trained on them; 60 LEDs, 740 diodes), with the app's decoder. Raw numbers: `docs/research/b1e-compare.json`, script `training/second_look_eval/compare_detectors.py`. The old model reproduces the earlier numbers (LED recall 0.533, precision 0.681, 15 false LEDs).
+
+| Fair group (480 photos) | Old `0e5f260a` | New v4 `d2a96f50` |
+|---|---|---|
+| LED recall (decoder) | 0.533 (32/60) | 0.550 (33/60) |
+| LED precision / false LEDs | 0.681 / 15 | 0.516 / 31 |
+| Diode recall | 0.778 | 0.746 |
+| With the second look: LEDs right or asked | 0.717 (43/60) | 0.667 (40/60) |
+| Second look: questions per photo | 0.46 | 0.45 |
+
+The new model finds one more LED, makes twice as many false LEDs, and is worse on diodes and with the second look. Kaggle's own report (LED recall 0.738) was on the new val, which includes drafters d9 and d24: the old model scores 0.856 LED recall on those two drafters, so the higher number came from easier photos, not a better model. The d9/d24 comparison is unfair to the old model (it trained on them) and is not used.
+
+Probable reasons (not tested): moving d9 and d24 out of train removed 104 LEDs (752 to 648), about what the repeated images added back; the repeated images and `cls_pw` may have raised false LED calls. One run cannot separate these.
+
+Consequence: no change to the active model. The second look (B1b) is still the LED fix. The new split stays (it gives a better val), but the next detector attempt should change one thing at a time.

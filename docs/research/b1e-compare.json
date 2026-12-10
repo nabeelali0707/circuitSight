@@ -1,0 +1,122 @@
+{
+ "old": {
+  "hash": "0e5f260ae078",
+  "old_val": {
+   "photos": 480,
+   "gt_led": 60,
+   "gt_diode": 740,
+   "led_recall": 0.533,
+   "led_as_diode": 5,
+   "led_precision": 0.681,
+   "false_leds": 15,
+   "diode_recall": 0.778,
+   "second_look": {
+    "led_right_or_asked": 43,
+    "accepted_led": 46,
+    "asked": 222,
+    "false_led_accepted": 16,
+    "questions": 0,
+    "questions_per_photo": 0.463,
+    "led_right_or_asked_rate": 0.717
+   }
+  },
+  "new_only": {
+   "photos": 192,
+   "gt_led": 104,
+   "gt_diode": 216,
+   "led_recall": 0.856,
+   "led_as_diode": 6,
+   "led_precision": 0.978,
+   "false_leds": 2,
+   "diode_recall": 0.87,
+   "second_look": {
+    "led_right_or_asked": 102,
+    "accepted_led": 96,
+    "asked": 57,
+    "false_led_accepted": 3,
+    "questions": 0,
+    "questions_per_photo": 0.297,
+    "led_right_or_asked_rate": 0.981
+   }
+  },
+  "all": {
+   "photos": 672,
+   "gt_led": 164,
+   "gt_diode": 956,
+   "led_recall": 0.738,
+   "led_as_diode": 11,
+   "led_precision": 0.877,
+   "false_leds": 17,
+   "diode_recall": 0.799,
+   "second_look": {
+    "led_right_or_asked": 145,
+    "accepted_led": 142,
+    "asked": 279,
+    "false_led_accepted": 19,
+    "questions": 0,
+    "questions_per_photo": 0.415,
+    "led_right_or_asked_rate": 0.884
+   }
+  }
+ },
+ "new": {
+  "hash": "d2a96f509675",
+  "old_val": {
+   "photos": 480,
+   "gt_led": 60,
+   "gt_diode": 740,
+   "led_recall": 0.55,
+   "led_as_diode": 3,
+   "led_precision": 0.516,
+   "false_leds": 31,
+   "diode_recall": 0.746,
+   "second_look": {
+    "led_right_or_asked": 40,
+    "accepted_led": 45,
+    "asked": 216,
+    "false_led_accepted": 15,
+    "questions": 0,
+    "questions_per_photo": 0.45,
+    "led_right_or_asked_rate": 0.667
+   }
+  },
+  "new_only": {
+   "photos": 192,
+   "gt_led": 104,
+   "gt_diode": 216,
+   "led_recall": 0.731,
+   "led_as_diode": 3,
+   "led_precision": 0.864,
+   "false_leds": 12,
+   "diode_recall": 0.491,
+   "second_look": {
+    "led_right_or_asked": 91,
+    "accepted_led": 79,
+    "asked": 101,
+    "false_led_accepted": 4,
+    "questions": 0,
+    "questions_per_photo": 0.526,
+    "led_right_or_asked_rate": 0.875
+   }
+  },
+  "all": {
+   "photos": 672,
+   "gt_led": 164,
+   "gt_diode": 956,
+   "led_recall": 0.665,
+   "led_as_diode": 6,
+   "led_precision": 0.717,
+   "false_leds": 43,
+   "diode_recall": 0.688,
+   "second_look": {
+    "led_right_or_asked": 131,
+    "accepted_led": 124,
+    "asked": 317,
+    "false_led_accepted": 19,
+    "questions": 0,
+    "questions_per_photo": 0.472,
+    "led_right_or_asked_rate": 0.799
+   }
+  }
+ }
+}
