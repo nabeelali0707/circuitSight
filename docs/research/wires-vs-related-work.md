@@ -42,7 +42,7 @@ Nothing was built in this step. The results feed steps B2 and B4 in STATUS.md.
   - Then dilate back.
   - Fall back to the unfiltered mask if more than 85% of the ink would be removed.
 - MLEE's own small test: exact-match netlists 0.250 (CLAHE + adaptive threshold), then 0.281 (flat-field + Otsu), then 0.333 (plus the thickness filter). Treat these as a hint only.
-- **This is step B2.** Test the filter on CGHD val photos on lined or grid paper, measuring how often a wire touches a grid line and how often the netlist matches, before switching it on.
+- **Measured in B2 (2026-12-10, `b2-grid-paper.md`): grid paper costs about a third of synthetic matches, but the stroke-width filter deletes thin wires on real photos, so it is not switched on.** Original plan:  Test the filter on CGHD val photos on lined or grid paper, measuring how often a wire touches a grid line and how often the netlist matches, before switching it on.
 
 ### G3. Gap bridges may jump across a component (medium)
 - A bridge is accepted on distance and angle alone. Nothing checks whether the straight line between the two points passes through an erased component box. If it does, the bridge shorts that component out.

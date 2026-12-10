@@ -8,8 +8,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. B1e finished: the new Kaggle model is not better, the old detector stays. Kaggle retrain (ADR-0014 recipe): Version 3 stopped after 15 minutes on a wrong expected image count in my notebook check (2,021 instead of 2,416 files); fixed and rerun as Version 4, which finished in 3 h 23 min (see B1d). Meanwhile B1b (second look in the pipeline) is done.
-- **Next up:** read the Kaggle Version 3 results (B1d), then compare old and new model on the shared checks (B1e).
+- **Doing:** nothing running. B2 finished with a negative result (no paper-line filter is safe on real photos). B3 (learned polarity) is pushed.
+- **Next up:** B5 (reference netlists for a dev set of photos), then B6 (measure exact-match, gate G2).
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
 ---
@@ -56,7 +56,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [x] **B1e.** Old vs new detector on the same 480 photos (drafters neither trained on): LED recall 0.533 vs 0.550, false LEDs 15 vs 31, diode recall 0.778 vs 0.746, LEDs right-or-asked with the second look 0.717 vs 0.667. **The new model is not better; the old `0e5f260a` stays active.** Details in ADR-0014 and `docs/research/b1e-compare.json`. With the old model the wired second look gives 0.72 right-or-asked at 0.46 questions per photo on this fair group (the earlier 0.78 was measured on val photos that also set the thresholds). G1 is still not met by the detector alone; the diode accept threshold was not tuned separately.
 - [x] **B1c.** New drafter split: val LEDs from about 4 people instead of 2; train gets the other people, including the 244 unused test-split LEDs. Changes D-DET in the draft preregistration, so it needs an ADR (done, ADR-0014: val now 164 LEDs from 4 drafters, train 2,021 images, test unchanged)
 - [x] **B1d.** One Kaggle retrain: new split + LED images repeated 2× + `cls_pw` 0.25, at 1024 px (merging LED and diode into one class was left out on purpose, see ADR-0014) (code and notebook ready; **Version 4 finished (Version 3 failed on my count error). Kaggle's own numbers on the NEW val: mAP@0.5 0.698, excluding `other` 0.699, LED recall 0.738, diode recall 0.692, Gate G1 still FAIL (needs LED and diode 0.75). These are not comparable with the old model (0.676 / LED 0.567 / diode 0.803), which was scored on a different val set. The fair comparison is B1e and needs the new ONNX file (10.13 MB, sha256 `d2a96f50…`), not downloaded yet**; not done until results are read)
-- [ ] **B2.** Ruled-paper test: run the wire tracer on lined and grid paper with and without flat-field plus thick-stroke filtering, compare netlist matches
+- [x] **B2.** Ruled/grid-paper test done; **no filter adopted** ([b2-grid-paper.md](docs/research/b2-grid-paper.md)). Synthetic drawings with known nets on printed ruling (`training/grid_eval/`): plain paper 20/20 matches, ruled 84/90, grid 57/90. A stroke-width filter reached 89/90 and 65/90, a pen-level filter 84/90 and 66/90, but on 84 real val photos both delete most thin wires (median ink kept 0.52 to 0.72), so neither is switched on. Real-photo cost of grid paper stays unmeasured until B5/B6.
 - [x] **B3.** Learned polarity vote ([ADR-0015](docs/adr/0015-learned-polarity-vote.md), [polarity-learned.md](docs/research/polarity-learned.md)). Rotation labels give exact direction for 6,292 crops. On the 5 held-out test drafters (ground-truth boxes and axis): learned answers 90% with 0 wrong of 1,496, geometry answers 34% with 43 wrong; polarized capacitors, unreadable by geometry, are answered 80%. Wired into `assign_terminals`; on 40 val photos through the real detector and tracer, polarity questions fell 71 to 26 (12 ms per photo). **Caveat:** an estimated 0.5% of symbols could still get a confident wrong answer when the tracer picks the wrong axis; to be checked on real photos (B6).
 - [x] **B4a.** Detected crossover boxes are used in the wire tracer: ink inside the box is erased, the stubs that end at it are paired straight through (left-right, top-bottom), and a junction dot or blob inside the box adds a "connect or just cross?" question. Golden tests: a tight 10 px hump that the old tracer shorted (all 4 terminals joined) is now two nets; plain crossing; dot conflict; box with no clear stubs. **Only tested on synthetic drawings so far**, not yet on real photos (needs B6 or a netlist-labelled set).
 - [x] **B4b.** A gap bridge is rejected if the straight line passes through a component box (`segment_hits_box`); unit-tested on the geometry and on a drawing with a resistor between two wire ends. Real-photo effect not measured yet.
@@ -106,7 +106,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 | 9 | Retrains are slow (the 1024 px run took 3 h 18 min measured, plus a queue wait that was never measured) and the Kaggle GPU queue is unpredictable | accepted, retrain only with evidence |
 | 10 | Nothing pushed to a remote; no backup | **fixed 2026-12-09**: pushed `main` to `origin` (github.com/nabeelali0707/circuitSight) |
 | 11 | Hump (bridge) crossovers are read as connections, shorting two nets; detected crossover boxes are ignored | fixed in code (B4a) on synthetic drawings; real-photo check still open |
-| 12 | Grid and lined paper lines may be read as wires (no thin-line filter) | open, step B2 |
+| 12 | Grid and lined paper lines may be read as wires | measured on synthetic drawings (B2): costs about a third of matches on dense grid, little on ruled; no safe filter found; real-photo size unknown until B6 |
 
 ---
 
@@ -140,6 +140,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-10:** B2 done, negative result: grid paper costs about a third of synthetic matches (grid 57/90, ruled 84/90) but the filters that fix it on synthetic drawings (stroke width, pen level) delete thin wires on real photos, so none is adopted. Harness kept in `training/grid_eval/`.
 - **2026-12-10:** B3 done: learned polarity CNN from CGHD rotation labels (ADR-0015). Test drafters: 90% answered, 0 of 1,496 wrong vs geometry 34% answered, 43 wrong. Wired in; 11 new tests. Wrong-axis risk estimated at about 0.5% of symbols, not yet measured end to end.
 - **2026-12-10:** B1e done. New Kaggle model is not better than the old one on the same photos (false LEDs doubled, diode recall down), so the old detector stays. Kaggle's higher LED recall came from the added easy drafters d9 and d24. Wired second look on the fair group: 0.72 LEDs right-or-asked at 0.46 questions per photo.
 - **2026-12-10:** Kaggle Version 4 done (3 h 23 min). New val: mAP 0.698, LED recall 0.738, diode recall 0.692, G1 still FAIL. Not comparable with the old model until both run on the same photos (B1e); needs the owner's OK to download the new ONNX. Also pushed 4 commits up to `0335688`.

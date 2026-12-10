@@ -7,7 +7,7 @@ Perception is the highest-risk part of this project (see [16-risks-ethics-privac
 2. **Page detection:** convert to grayscale → Gaussian blur → Canny → largest 4-point contour (`cv2.approxPolyDP`). If found, perspective-warp to an upright page. If not found, use the full frame and set `page_found=False` (this is not fatal).
 3. **Illumination correction:** divide by a large-kernel morphological closing (background estimate), then apply CLAHE.
 4. **Binarization:** adaptive Gaussian or Sauvola threshold (scikit-image `threshold_sauvola`, window about 25–35 px; tune on dev). Produces `ink_mask`.
-5. **Ruled/grid line suppression (optional):** detect long, thin, regularly spaced lines with morphological opening using long horizontal and vertical kernels. Remove them only when they are **periodic** (hand-drawn wires are not), checked with an FFT peak or spacing regularity.
+5. **Ruled/grid line suppression (optional, NOT implemented; B2, 2026-12-10, `docs/research/b2-grid-paper.md`):** the stroke-width and pen-level variants help on synthetic drawings but delete thin wires on real photos, so none is switched on. detect long, thin, regularly spaced lines with morphological opening using long horizontal and vertical kernels. Remove them only when they are **periodic** (hand-drawn wires are not), checked with an FFT peak or spacing regularity.
 6. **Quality metrics:** variance of the Laplacian (blur), mean brightness, ink ratio. Thresholds live in `config/thresholds.yaml`.
 
 **Output:** `warped.png`, `ink_mask.png`, `quality{}`.
