@@ -48,6 +48,7 @@ value_read_accept: 0.7             # VLM label reading below this -> ask the stu
 wires:
   spur_len_px: 8
   gap_px: 18
+  touch_px: 8               # an endpoint this close to another wire joins it at any angle
   attach_px: 14
   bridge_max_angle_deg: 30
   component_pad_px: 4

@@ -17,7 +17,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.81
+  "seconds": 1.23
  },
  {
   "photo": "d10_C109_D1_P3",
@@ -37,7 +37,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.56
+  "seconds": 0.51
  },
  {
   "photo": "d10_C113_D1_P1",
@@ -57,7 +57,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.63
+  "seconds": 0.56
  },
  {
   "photo": "d10_C113_D1_P3",
@@ -79,7 +79,7 @@
   "wrong_kind": [],
   "pairs": 0.8,
   "unattached": 0,
-  "seconds": 0.53
+  "seconds": 0.51
  },
  {
   "photo": "d12_C136_D1_P1",
@@ -101,7 +101,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.05
+  "seconds": 0.98
  },
  {
   "photo": "d12_C136_D1_P2",
@@ -123,7 +123,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.57
+  "seconds": 0.53
  },
  {
   "photo": "d12_C136_D1_P3",
@@ -145,7 +145,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.52
+  "seconds": 0.47
  },
  {
   "photo": "d12_C136_D1_P4",
@@ -167,7 +167,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.65
+  "seconds": 0.6
  },
  {
   "photo": "d12_C136_D2_P1",
@@ -189,7 +189,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.5
+  "seconds": 0.47
  },
  {
   "photo": "d12_C136_D2_P2",
@@ -211,7 +211,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.57
+  "seconds": 0.51
  },
  {
   "photo": "d12_C136_D2_P3",
@@ -233,7 +233,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.5
+  "seconds": 0.51
  },
  {
   "photo": "d12_C136_D2_P4",
@@ -255,7 +255,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.7
+  "seconds": 0.62
  },
  {
   "photo": "d12_C137_D1_P1",
@@ -275,7 +275,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.54
+  "seconds": 0.49
  },
  {
   "photo": "d12_C137_D1_P2",
@@ -299,7 +299,7 @@
   "wrong_kind": [],
   "pairs": 0.7059,
   "unattached": 1,
-  "seconds": 0.54
+  "seconds": 0.5
  },
  {
   "photo": "d12_C137_D1_P3",
@@ -319,7 +319,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.53
+  "seconds": 0.47
  },
  {
   "photo": "d12_C137_D1_P4",
@@ -339,7 +339,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.67
+  "seconds": 0.61
  },
  {
   "photo": "d12_C137_D2_P1",
@@ -349,11 +349,9 @@
   "status": "ok",
   "n_pred": 6,
   "n_gold": 5,
-  "asked": 1,
-  "n_questions": 1,
-  "question_kinds": [
-   "dangling_wire"
-  ],
+  "asked": 0,
+  "n_questions": 0,
+  "question_kinds": [],
   "exact": 0,
   "relaxed": 0,
   "missed": [],
@@ -361,9 +359,9 @@
    "C1"
   ],
   "wrong_kind": [],
-  "pairs": 0.75,
+  "pairs": 0.7778,
   "unattached": 0,
-  "seconds": 0.54
+  "seconds": 0.48
  },
  {
   "photo": "d12_C137_D2_P2",
@@ -373,11 +371,9 @@
   "status": "ok",
   "n_pred": 6,
   "n_gold": 5,
-  "asked": 1,
-  "n_questions": 1,
-  "question_kinds": [
-   "dangling_wire"
-  ],
+  "asked": 0,
+  "n_questions": 0,
+  "question_kinds": [],
   "exact": 0,
   "relaxed": 0,
   "missed": [],
@@ -385,9 +381,9 @@
    "C2"
   ],
   "wrong_kind": [],
-  "pairs": 0.75,
+  "pairs": 0.7778,
   "unattached": 0,
-  "seconds": 1.74
+  "seconds": 1.65
  },
  {
   "photo": "d12_C137_D2_P3",
@@ -407,7 +403,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.53
+  "seconds": 0.49
  },
  {
   "photo": "d12_C137_D2_P4",
@@ -442,7 +438,7 @@
   "wrong_kind": [],
   "pairs": 0.8,
   "unattached": 0,
-  "seconds": 1.04
+  "seconds": 0.95
  },
  {
   "photo": "d1_C3_D1_P2",
@@ -464,7 +460,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.67
+  "seconds": 2.59
  },
  {
   "photo": "d1_C3_D1_P3",
@@ -486,7 +482,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.7
+  "seconds": 1.72
  },
  {
   "photo": "d1_C3_D1_P4",
@@ -509,7 +505,7 @@
   "wrong_kind": [],
   "pairs": 0.8,
   "unattached": 0,
-  "seconds": 2.09
+  "seconds": 1.95
  },
  {
   "photo": "d1_C4_D1_P1",
@@ -530,9 +526,9 @@
   "missed": [],
   "extra": [],
   "wrong_kind": [],
-  "pairs": 0.9412,
+  "pairs": 1.0,
   "unattached": 1,
-  "seconds": 0.49
+  "seconds": 0.43
  },
  {
   "photo": "d1_C4_D1_P2",
@@ -555,7 +551,7 @@
   "wrong_kind": [],
   "pairs": 0.7143,
   "unattached": 1,
-  "seconds": 2.67
+  "seconds": 2.57
  },
  {
   "photo": "d1_C4_D1_P3",
@@ -577,7 +573,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.76
+  "seconds": 0.7
  },
  {
   "photo": "d1_C4_D1_P4",
@@ -588,7 +584,7 @@
   "n_pred": 4,
   "n_gold": 4,
   "asked": 1,
-  "n_questions": 6,
+  "n_questions": 4,
   "question_kinds": [
    "dangling_wire",
    "polarity"
@@ -598,9 +594,9 @@
   "missed": [],
   "extra": [],
   "wrong_kind": [],
-  "pairs": 0.5,
+  "pairs": 0.6154,
   "unattached": 1,
-  "seconds": 1.85
+  "seconds": 1.81
  },
  {
   "photo": "d1_C5_D1_P1",
@@ -622,7 +618,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.47
+  "seconds": 0.44
  },
  {
   "photo": "d1_C5_D1_P2",
@@ -644,7 +640,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.93
+  "seconds": 0.85
  },
  {
   "photo": "d1_C5_D1_P3",
@@ -666,7 +662,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.03
+  "seconds": 0.94
  },
  {
   "photo": "d1_C5_D1_P4",
@@ -688,7 +684,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.03
+  "seconds": 0.96
  },
  {
   "photo": "d1_C9_D1_P1",
@@ -710,7 +706,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.21
+  "seconds": 1.12
  },
  {
   "photo": "d1_C9_D1_P2",
@@ -732,7 +728,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.71
+  "seconds": 2.58
  },
  {
   "photo": "d1_C9_D1_P3",
@@ -754,7 +750,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.17
+  "seconds": 2.08
  },
  {
   "photo": "d1_C9_D1_P4",
@@ -776,7 +772,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.79
+  "seconds": 0.75
  },
  {
   "photo": "d2_C16_D1_P1",
@@ -787,20 +783,19 @@
   "n_pred": 6,
   "n_gold": 6,
   "asked": 1,
-  "n_questions": 3,
+  "n_questions": 2,
   "question_kinds": [
    "component_class",
-   "dangling_wire",
    "polarity"
   ],
-  "exact": 0,
-  "relaxed": 0,
+  "exact": 1,
+  "relaxed": 1,
   "missed": [],
   "extra": [],
   "wrong_kind": [],
-  "pairs": 0.875,
+  "pairs": 1.0,
   "unattached": 0,
-  "seconds": 11.66
+  "seconds": 10.6
  },
  {
   "photo": "d2_C16_D1_P2",
@@ -824,7 +819,7 @@
   "wrong_kind": [],
   "pairs": 0.875,
   "unattached": 0,
-  "seconds": 13.38
+  "seconds": 12.95
  },
  {
   "photo": "d2_C16_D1_P3",
@@ -848,7 +843,7 @@
   "wrong_kind": [],
   "pairs": 0.875,
   "unattached": 0,
-  "seconds": 13.96
+  "seconds": 10.76
  },
  {
   "photo": "d2_C16_D1_P4",
@@ -872,6 +867,6 @@
   "wrong_kind": [],
   "pairs": 0.9412,
   "unattached": 0,
-  "seconds": 14.12
+  "seconds": 13.07
  }
 ]

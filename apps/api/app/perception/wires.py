@@ -400,6 +400,7 @@ def trace_wires(
     # ---- gap bridging: endpoint nodes (one incident segment)
     bridges: list[dict[str, Any]] = []
     gap = float(cfg["gap_px"])
+    touch = float(cfg.get("touch_px", 0))
     cos_max = math.cos(math.radians(float(cfg["bridge_max_angle_deg"])))
     endpoints = []
     for nid, ends in incident.items():
@@ -425,7 +426,9 @@ def trace_wires(
             target = _pixel_key(labels, pix_seg, end_key, (r, c))
             if target is None or uf.find(target) == uf.find(key):
                 continue
-            if (vx * out_dir[0] + vy * out_dir[1]) / dist < cos_max:
+            # a stroke that ends right beside another wire touches it, whatever its angle
+            # (a T or corner drawn in one pen stroke); farther gaps must continue straight
+            if dist > touch and (vx * out_dir[0] + vy * out_dir[1]) / dist < cos_max:
                 continue
             if any(segment_hits_box(xy, (px, py), b) for b in solid):
                 continue  # a bridge never runs through a component

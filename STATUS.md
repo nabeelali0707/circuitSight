@@ -8,8 +8,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. B6 done: first real-photo netlist number (57.5%, draft labels). B5a pushed; B5b (second annotator) needs you.
-- **Next up:** B4c (fix the wire failures that B6 listed), polarity for DC sources. B5b needs you.
+- **Doing:** nothing running. B4c done (wire near-touch fix); next ideas are a duplicate-box check and terminal placement.
+- **Next up:** duplicate-box check, polarity for DC sources and capacitors. B5b needs you.
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
 ---
@@ -60,7 +60,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [x] **B3.** Learned polarity vote ([ADR-0015](docs/adr/0015-learned-polarity-vote.md), [polarity-learned.md](docs/research/polarity-learned.md)). Rotation labels give exact direction for 6,292 crops. On the 5 held-out test drafters (ground-truth boxes and axis): learned answers 90% with 0 wrong of 1,496, geometry answers 34% with 43 wrong; polarized capacitors, unreadable by geometry, are answered 80%. Wired into `assign_terminals`; on 40 val photos through the real detector and tracer, polarity questions fell 71 to 26 (12 ms per photo). **Caveat:** an estimated 0.5% of symbols could still get a confident wrong answer when the tracer picks the wrong axis; to be checked on real photos (B6).
 - [x] **B4a.** Detected crossover boxes are used in the wire tracer: ink inside the box is erased, the stubs that end at it are paired straight through (left-right, top-bottom), and a junction dot or blob inside the box adds a "connect or just cross?" question. Golden tests: a tight 10 px hump that the old tracer shorted (all 4 terminals joined) is now two nets; plain crossing; dot conflict; box with no clear stubs. **Only tested on synthetic drawings so far**, not yet on real photos (needs B6 or a netlist-labelled set).
 - [x] **B4b.** A gap bridge is rejected if the straight line passes through a component box (`segment_hits_box`); unit-tested on the geometry and on a drawing with a resistor between two wire ends. Real-photo effect not measured yet.
-- [ ] **B4c.** Decide after B6: attach every wire touching a component box, scale pixel thresholds by stroke width, long collinear gaps
+- [x] **B4c.** Wire failures from B6 diagnosed and the main one fixed ([b4c-wire-failures.md](docs/research/b4c-wire-failures.md)): a stroke ending beside another wire now joins it (`touch_px`). Real-photo exact match **28/40 with ground-truth boxes (was 25), 24/40 full pipeline (was 23)**; optimistic because these were the photos studied. Faint-pen hysteresis tried and rejected.
 - [x] **B5a.** Draft reference netlists for real photos ([b5-dev-set.md](docs/research/b5-dev-set.md)): 40 CGHD photos, 11 drawings, 9 circuits in `eval/datasets/dev/` (16 photos from dev drafters, 24 from train drafters for wire tracing only; 28 plain, 8 ruled, 4 grid), terminal-pair labels via `devset.pairs`, tools and 11 tests. **Small, easy and labelled by one AI annotator**; the dataset's rotation labels confirm my reading of all 3 diodes/LEDs.
 - [ ] **B5b.** A human second annotator checks a sample of the drafts and the agreement is recorded `[!]` needs you (about 20 minutes with the overlays)
 - [x] **B6.** Netlist exact-match measured on the 40-photo draft dev set ([b6-real-dev-results.md](docs/research/b6-real-dev-results.md), `eval/real_dev.py`): **full pipeline 23/40 = 57.5% (95% CI 42 to 71)**, relaxed 65%, pair F1 0.91; with ground-truth boxes 25/40 = 62.5%. All GT-mode failures are wire-structure errors (none polarity) and every one raised a "dangling wire" question. Plain paper 20/28, ruled 3/8, grid 0/4 (confounded by circuit). Labels are one annotator's draft, so this is not a verified result.
@@ -141,6 +141,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-10:** B4c: found why wires failed on real photos; a stroke that ends beside another wire now joins it. Exact match on the 40-photo draft set: 28/40 with true boxes (was 25), 24/40 full pipeline (was 23). Hysteresis for faint pen rejected (hurts grid paper).
 - **2026-12-10:** B6 done: real-photo netlist exact-match 23/40 = 57.5% (CI 42 to 71) full pipeline, 25/40 with ground-truth boxes; labels are a single-annotator draft. Failures are all wire structure and were all flagged by a question. Scorer `eval/real_dev.py` plus 9 tests.
 - **2026-12-10:** B5a: draft reference netlists for 40 real photos (11 drawings) with numbered-box overlay tooling and 11 tests. Only 2 pure-DC circuits exist among the dev drafters, so 24 photos come from train drafters and are for wire tracing only. Second annotator (B5b) still to do.
 - **2026-12-10:** B2 done, negative result: grid paper costs about a third of synthetic matches (grid 57/90, ruled 84/90) but the filters that fix it on synthetic drawings (stroke width, pen level) delete thin wires on real photos, so none is adopted. Harness kept in `training/grid_eval/`.

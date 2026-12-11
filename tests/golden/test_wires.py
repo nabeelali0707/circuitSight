@@ -258,3 +258,38 @@ def test_bridge_never_runs_through_a_component_box() -> None:
     # the two wire pieces are 58 px apart (> gap_px) so they are not bridged either way; what
     # matters is that no bridge was recorded across the resistor
     assert not res.debug["bridges"]
+
+
+def _two_parts() -> tuple[Component, Component]:
+    return (
+        comp("R1", "resistor", (100, 80, 200, 120)),
+        comp("R2", "resistor", (500, 180, 600, 220)),
+    )
+
+
+def test_stroke_ending_beside_a_wire_at_any_angle_joins_it() -> None:
+    """A stroke that runs down and stops 7 px beside another wire is a connection.
+
+    Its end points along the wire, not at it, so only the near-touch rule can join them.
+    """
+    img = canvas()
+    r1, r2 = _two_parts()
+    for c in (r1, r2):
+        draw_box(img, c)
+    line(img, (203, 100), (350, 100))
+    line(img, (350, 100), (350, 196))  # vertical wire from R1.b, ends level with the stroke
+    polyline(img, [(497, 200), (358, 160), (358, 200)])  # R2.a, ends beside the wire heading down
+    res = trace_wires(img.astype(bool), [r1, r2])
+    assert frozenset({"R1.b", "R2.a"}) in as_sets(res.groups)
+
+
+def test_stroke_ending_far_from_a_wire_is_not_joined() -> None:
+    img = canvas()
+    r1, r2 = _two_parts()
+    for c in (r1, r2):
+        draw_box(img, c)
+    line(img, (203, 100), (350, 100))
+    line(img, (350, 100), (350, 196))
+    polyline(img, [(497, 200), (380, 160), (380, 200)])  # ends 30 px away
+    res = trace_wires(img.astype(bool), [r1, r2])
+    assert frozenset({"R1.b", "R2.a"}) not in as_sets(res.groups)
