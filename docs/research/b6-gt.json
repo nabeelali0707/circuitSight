@@ -14,7 +14,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.21
+  "seconds": 0.46
  },
  {
   "photo": "d10_C109_D1_P3",
@@ -31,7 +31,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.0
+  "seconds": 0.31
  },
  {
   "photo": "d10_C113_D1_P1",
@@ -48,7 +48,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.8
+  "seconds": 0.42
  },
  {
   "photo": "d10_C113_D1_P3",
@@ -67,7 +67,7 @@
   "relaxed": 0,
   "pairs": 0.8,
   "unattached": 0,
-  "seconds": 1.16
+  "seconds": 0.38
  },
  {
   "photo": "d12_C136_D1_P1",
@@ -86,7 +86,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 4.05
+  "seconds": 0.86
  },
  {
   "photo": "d12_C136_D1_P2",
@@ -105,7 +105,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.69
+  "seconds": 0.39
  },
  {
   "photo": "d12_C136_D1_P3",
@@ -116,16 +116,15 @@
   "n_pred": 3,
   "n_gold": 3,
   "asked": 1,
-  "n_questions": 5,
+  "n_questions": 1,
   "question_kinds": [
-   "component_class",
-   "dangling_wire"
+   "component_class"
   ],
-  "exact": 0,
-  "relaxed": 0,
-  "pairs": 0.5,
-  "unattached": 2,
-  "seconds": 2.25
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.36
  },
  {
   "photo": "d12_C136_D1_P4",
@@ -144,7 +143,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.84
+  "seconds": 0.46
  },
  {
   "photo": "d12_C136_D2_P1",
@@ -163,7 +162,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.19
+  "seconds": 0.28
  },
  {
   "photo": "d12_C136_D2_P2",
@@ -182,7 +181,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.92
+  "seconds": 0.35
  },
  {
   "photo": "d12_C136_D2_P3",
@@ -201,7 +200,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.58
+  "seconds": 0.28
  },
  {
   "photo": "d12_C136_D2_P4",
@@ -220,7 +219,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.78
+  "seconds": 0.46
  },
  {
   "photo": "d12_C137_D1_P1",
@@ -239,7 +238,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.51
+  "seconds": 0.29
  },
  {
   "photo": "d12_C137_D1_P2",
@@ -258,7 +257,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.59
+  "seconds": 0.33
  },
  {
   "photo": "d12_C137_D1_P3",
@@ -269,16 +268,15 @@
   "n_pred": 5,
   "n_gold": 5,
   "asked": 1,
-  "n_questions": 2,
+  "n_questions": 1,
   "question_kinds": [
-   "dangling_wire",
    "polarity"
   ],
-  "exact": 0,
-  "relaxed": 0,
-  "pairs": 0.9231,
-  "unattached": 1,
-  "seconds": 0.83
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.32
  },
  {
   "photo": "d12_C137_D1_P4",
@@ -297,7 +295,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.29
+  "seconds": 0.43
  },
  {
   "photo": "d12_C137_D2_P1",
@@ -316,7 +314,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.97
+  "seconds": 0.31
  },
  {
   "photo": "d12_C137_D2_P2",
@@ -335,7 +333,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 4.41
+  "seconds": 1.59
  },
  {
   "photo": "d12_C137_D2_P3",
@@ -346,16 +344,15 @@
   "n_pred": 5,
   "n_gold": 5,
   "asked": 1,
-  "n_questions": 2,
+  "n_questions": 1,
   "question_kinds": [
-   "dangling_wire",
    "polarity"
   ],
-  "exact": 0,
-  "relaxed": 0,
-  "pairs": 0.9231,
-  "unattached": 1,
-  "seconds": 0.81
+  "exact": 1,
+  "relaxed": 1,
+  "pairs": 1.0,
+  "unattached": 0,
+  "seconds": 0.32
  },
  {
   "photo": "d12_C137_D2_P4",
@@ -374,7 +371,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.08
+  "seconds": 0.43
  },
  {
   "photo": "d1_C3_D1_P1",
@@ -394,7 +391,7 @@
   "relaxed": 0,
   "pairs": 0.8,
   "unattached": 0,
-  "seconds": 1.79
+  "seconds": 0.9
  },
  {
   "photo": "d1_C3_D1_P2",
@@ -413,7 +410,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 4.25
+  "seconds": 2.57
  },
  {
   "photo": "d1_C3_D1_P3",
@@ -432,7 +429,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.32
+  "seconds": 1.36
  },
  {
   "photo": "d1_C3_D1_P4",
@@ -451,7 +448,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.92
+  "seconds": 1.87
  },
  {
   "photo": "d1_C4_D1_P1",
@@ -462,7 +459,7 @@
   "n_pred": 4,
   "n_gold": 4,
   "asked": 1,
-  "n_questions": 3,
+  "n_questions": 2,
   "question_kinds": [
    "dangling_wire",
    "polarity"
@@ -470,8 +467,8 @@
   "exact": 0,
   "relaxed": 0,
   "pairs": 1.0,
-  "unattached": 1,
-  "seconds": 0.46
+  "unattached": 0,
+  "seconds": 0.27
  },
  {
   "photo": "d1_C4_D1_P2",
@@ -491,7 +488,7 @@
   "relaxed": 0,
   "pairs": 0.8,
   "unattached": 1,
-  "seconds": 4.64
+  "seconds": 2.55
  },
  {
   "photo": "d1_C4_D1_P3",
@@ -510,7 +507,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.96
+  "seconds": 0.52
  },
  {
   "photo": "d1_C4_D1_P4",
@@ -530,7 +527,7 @@
   "relaxed": 0,
   "pairs": 0.7143,
   "unattached": 1,
-  "seconds": 2.97
+  "seconds": 1.8
  },
  {
   "photo": "d1_C5_D1_P1",
@@ -549,7 +546,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.46
+  "seconds": 0.28
  },
  {
   "photo": "d1_C5_D1_P2",
@@ -568,7 +565,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.07
+  "seconds": 0.58
  },
  {
   "photo": "d1_C5_D1_P3",
@@ -587,7 +584,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.14
+  "seconds": 0.65
  },
  {
   "photo": "d1_C5_D1_P4",
@@ -606,7 +603,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.09
+  "seconds": 0.71
  },
  {
   "photo": "d1_C9_D1_P1",
@@ -625,7 +622,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.6
+  "seconds": 0.91
  },
  {
   "photo": "d1_C9_D1_P2",
@@ -644,7 +641,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 7.52
+  "seconds": 2.52
  },
  {
   "photo": "d1_C9_D1_P3",
@@ -663,7 +660,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 3.28
+  "seconds": 1.91
  },
  {
   "photo": "d1_C9_D1_P4",
@@ -682,7 +679,7 @@
   "relaxed": 1,
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.89
+  "seconds": 0.47
  },
  {
   "photo": "d2_C16_D1_P1",
@@ -703,7 +700,7 @@
   "relaxed": 0,
   "pairs": 0.9412,
   "unattached": 0,
-  "seconds": 22.41
+  "seconds": 12.3
  },
  {
   "photo": "d2_C16_D1_P2",
@@ -724,7 +721,7 @@
   "relaxed": 0,
   "pairs": 0.7143,
   "unattached": 1,
-  "seconds": 26.47
+  "seconds": 14.32
  },
  {
   "photo": "d2_C16_D1_P3",
@@ -745,7 +742,7 @@
   "relaxed": 0,
   "pairs": 0.8,
   "unattached": 0,
-  "seconds": 25.85
+  "seconds": 12.62
  },
  {
   "photo": "d2_C16_D1_P4",
@@ -766,6 +763,6 @@
   "relaxed": 0,
   "pairs": 0.8,
   "unattached": 1,
-  "seconds": 21.32
+  "seconds": 14.47
  }
 ]

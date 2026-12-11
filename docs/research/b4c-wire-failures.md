@@ -31,3 +31,16 @@ The two silent failures were one symbol detected twice: `capacitor` and `capacit
 
 ## Next
 Terminal placement for switches and resistor ends; polarity for DC sources and capacitors. (Done above: duplicate-box check.) Old list: terminal placement for switches and resistor ends; polarity for DC sources and capacitors (these are the only polarity questions raised).
+
+## Follow-up: terminal placement (2026-12-11)
+Across the 40 photos 9 of 320 terminals were unattached (14 to 30 px from any wire) and 7 more attached only at 9 to 14 px. The crops show why: a terminal point is a guess at the middle of a box edge, but the wire often leaves the symbol at a corner (a resistor zigzag whose tail is 15 to 25 px off-centre; an LED lead 30 px below the guess).
+
+Fix (`wires._strip_attach`, config `wires.strip_reach_px: 32`): a terminal with no wire within `attach_px` now looks in the strip straight out of its box edge (as wide as the box, up to 32 px beyond it) and attaches to the nearest wire there. If pieces that are not yet one net are within 6 px of equally near, it attaches to nothing, so the end stays "dangling" and the student is asked.
+
+| | Before | After |
+|---|---|---|
+| Ground-truth boxes, exact | 28/40 | **31/40 (77.5%)** |
+| Ground-truth boxes, pair F1 | 0.94 | 0.96 |
+| Full pipeline, exact / relaxed | 24 / 30 | 24 / 30 (no change) |
+
+Reach 20, 32 and 45 px all give 31/40, so the value is not a knife edge. The three photos that gain already passed in the full pipeline, because the detector boxes differ from the ground-truth boxes, so the full pipeline did not improve on these photos. Every photo that still fails the relaxed score asks at least one question (no silent failures). Three new tests (one fails with the feature off).

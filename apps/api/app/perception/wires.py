@@ -23,6 +23,7 @@ node for a crossover is just a relabelling of its segment ends.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -285,6 +286,52 @@ def _pairing(dirs: list[tuple[float, float]]) -> list[tuple[int, int]]:
     return best
 
 
+def _strip_attach(
+    xy: tuple[float, float],
+    box: tuple[float, float, float, float] | None,
+    sk_pts: npt.NDArray[np.int_],
+    key_of: Callable[[int, int], str | None],
+    uf: UnionFind,
+    reach: float,
+    pad: float,
+) -> int | None:
+    """Row of the wire pixel that a far-off terminal should attach to, or None.
+
+    The terminal point is a guess at the middle of a box edge, but the wire often leaves the
+    symbol at a corner. Look in the strip straight out of that edge (as wide as the box, up to
+    `reach` px beyond it) and take the nearest wire pixel. When wire pieces that are not yet one
+    net are almost equally near, nothing is chosen, so the end stays "dangling" and is asked about.
+    """
+    if box is None or reach <= 0 or len(sk_pts) == 0:
+        return None
+    x1, y1, x2, y2 = box
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+    nx, ny = (xy[0] - cx) / max(1.0, (x2 - x1) / 2), (xy[1] - cy) / max(1.0, (y2 - y1) / 2)
+    xs, ys = sk_pts[:, 1].astype(np.float64), sk_pts[:, 0].astype(np.float64)
+    if abs(nx) >= abs(ny):  # left or right edge
+        beyond = (xs - x2) if nx > 0 else (x1 - xs)
+        across = (ys >= y1 - 4) & (ys <= y2 + 4)
+    else:  # top or bottom edge
+        beyond = (ys - y2) if ny > 0 else (y1 - ys)
+        across = (xs >= x1 - 4) & (xs <= x2 + 4)
+    ok = np.nonzero(across & (beyond >= -pad - 1) & (beyond <= reach))[0]
+    if len(ok) == 0:
+        return None
+    dist = np.hypot(xs[ok] - xy[0], ys[ok] - xy[1])
+    order = np.argsort(dist)
+    best = int(ok[order[0]])
+    kb = key_of(int(sk_pts[best][0]), int(sk_pts[best][1]))
+    if kb is None:
+        return None
+    for j in order[1:]:
+        if dist[j] > dist[order[0]] + 6:
+            break
+        kj = key_of(int(sk_pts[ok[j]][0]), int(sk_pts[ok[j]][1]))
+        if kj is not None and uf.find(kj) != uf.find(kb):
+            return None
+    return best
+
+
 # ------------------------------------------------------------------ main entry
 
 
@@ -443,14 +490,25 @@ def trace_wires(
     # ---- terminal attachment
     term_root: dict[str, str] = {}
     unattached: list[str] = []
+    box_of = {t.id: c.bbox for c in components if c.kind != "junction" for t in c.terminals}
     for tid, xy in terminals:
         if tree is None:
             unattached.append(tid)
             continue
         d, i = tree.query(xy)
         if d > float(cfg["attach_px"]):
-            unattached.append(tid)
-            continue
+            i = _strip_attach(
+                xy,
+                box_of.get(tid),
+                sk_pts,
+                lambda r, c: _pixel_key(labels, pix_seg, end_key, (r, c)),
+                uf,
+                float(cfg.get("strip_reach_px", 0)),
+                float(cfg["component_pad_px"]),
+            )
+            if i is None:
+                unattached.append(tid)
+                continue
         tkey = _pixel_key(labels, pix_seg, end_key, (int(sk_pts[i][0]), int(sk_pts[i][1])))
         if tkey is None:
             unattached.append(tid)

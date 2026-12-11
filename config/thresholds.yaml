@@ -52,6 +52,7 @@ wires:
   gap_px: 18
   touch_px: 8               # an endpoint this close to another wire joins it at any angle
   attach_px: 14
+  strip_reach_px: 32        # far-off terminal: nearest wire in the strip out of its box edge (0 = off)
   bridge_max_angle_deg: 30
   component_pad_px: 4
   dir_sample_px: 8          # pixels used to estimate a segment's end direction

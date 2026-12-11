@@ -8,8 +8,8 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. Duplicate capacitor boxes fixed (follow-up to B4c).
-- **Next up:** terminal placement (switches, resistor ends), polarity for DC sources and capacitors. B5b needs you.
+- **Doing:** nothing running. Terminal placement fix done (follow-up to B4c).
+- **Next up:** polarity for DC sources and capacitors; ruled/grid paper (C3, C4, C16). B5b needs you.
 - **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
 
 ---
@@ -141,6 +141,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- **2026-12-11:** Terminal placement: a terminal with no wire nearby now looks in the strip out of its box edge (`strip_reach_px`). Ground-truth-box exact 28 to 31 of 40; full pipeline unchanged (24 exact, 30 relaxed). Three new tests.
 - **2026-12-11:** Fixed the duplicate capacitor box (plain and polarized fired on one symbol): full pipeline relaxed matches 27 to 30 of 40, pair F1 0.94; strict exact unchanged at 24. Two new tests.
 - **2026-12-10:** B4c: found why wires failed on real photos; a stroke that ends beside another wire now joins it. Exact match on the 40-photo draft set: 28/40 with true boxes (was 25), 24/40 full pipeline (was 23). Hysteresis for faint pen rejected (hurts grid paper).
 - **2026-12-10:** B6 done: real-photo netlist exact-match 23/40 = 57.5% (CI 42 to 71) full pipeline, 25/40 with ground-truth boxes; labels are a single-annotator draft. Failures are all wire structure and were all flagged by a question. Scorer `eval/real_dev.py` plus 9 tests.

@@ -293,3 +293,43 @@ def test_stroke_ending_far_from_a_wire_is_not_joined() -> None:
     polyline(img, [(497, 200), (380, 160), (380, 200)])  # ends 30 px away
     res = trace_wires(img.astype(bool), [r1, r2])
     assert frozenset({"R1.b", "R2.a"}) not in as_sets(res.groups)
+
+
+def _stacked() -> tuple[Component, Component]:
+    return (
+        comp("R1", "resistor", (300, 100, 340, 200), axis="v"),
+        comp("R2", "resistor", (300, 400, 340, 500), axis="v"),
+    )
+
+
+def test_wire_leaving_a_symbol_at_its_corner_still_attaches() -> None:
+    """The terminal guess is the middle of the box edge; the wire leaves 16 px to the side."""
+    img = canvas()
+    r1, r2 = _stacked()
+    for c in (r1, r2):
+        draw_box(img, c)
+    polyline(img, [(336, 198), (336, 350), (320, 350), (320, 397)])
+    res = trace_wires(img.astype(bool), [r1, r2])
+    assert frozenset({"R1.b", "R2.a"}) in as_sets(res.groups)
+    assert "R1.b" not in res.unattached
+
+
+def test_strip_attach_refuses_when_two_different_wires_are_equally_near() -> None:
+    img = canvas()
+    r1, r2 = _stacked()
+    for c in (r1, r2):
+        draw_box(img, c)
+    line(img, (303, 198), (303, 300))  # two separate wires leave the same edge, one on each
+    line(img, (337, 198), (337, 300))  # side of the terminal and equally far from it
+    res = trace_wires(img.astype(bool), [r1, r2])
+    assert "R1.b" in res.unattached
+
+
+def test_wire_beyond_the_strip_does_not_attach() -> None:
+    img = canvas()
+    r1, r2 = _stacked()
+    for c in (r1, r2):
+        draw_box(img, c)
+    polyline(img, [(380, 205), (380, 350), (320, 350), (320, 397)])  # beside the box, not below it
+    res = trace_wires(img.astype(bool), [r1, r2])
+    assert "R1.b" in res.unattached

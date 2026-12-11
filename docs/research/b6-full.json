@@ -17,7 +17,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.12
+  "seconds": 2.51
  },
  {
   "photo": "d10_C109_D1_P3",
@@ -37,7 +37,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.3
+  "seconds": 0.68
  },
  {
   "photo": "d10_C113_D1_P1",
@@ -57,7 +57,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.16
+  "seconds": 0.86
  },
  {
   "photo": "d10_C113_D1_P3",
@@ -79,7 +79,7 @@
   "wrong_kind": [],
   "pairs": 0.8,
   "unattached": 0,
-  "seconds": 1.02
+  "seconds": 0.7
  },
  {
   "photo": "d12_C136_D1_P1",
@@ -101,7 +101,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.26
+  "seconds": 1.2
  },
  {
   "photo": "d12_C136_D1_P2",
@@ -123,7 +123,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.19
+  "seconds": 0.99
  },
  {
   "photo": "d12_C136_D1_P3",
@@ -145,7 +145,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.02
+  "seconds": 0.6
  },
  {
   "photo": "d12_C136_D1_P4",
@@ -167,7 +167,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.35
+  "seconds": 0.75
  },
  {
   "photo": "d12_C136_D2_P1",
@@ -189,7 +189,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.26
+  "seconds": 0.83
  },
  {
   "photo": "d12_C136_D2_P2",
@@ -211,7 +211,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.13
+  "seconds": 0.61
  },
  {
   "photo": "d12_C136_D2_P3",
@@ -233,7 +233,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.43
+  "seconds": 0.56
  },
  {
   "photo": "d12_C136_D2_P4",
@@ -255,7 +255,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.13
+  "seconds": 1.08
  },
  {
   "photo": "d12_C137_D1_P1",
@@ -275,7 +275,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.49
+  "seconds": 0.8
  },
  {
   "photo": "d12_C137_D1_P2",
@@ -295,7 +295,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.23
+  "seconds": 1.53
  },
  {
   "photo": "d12_C137_D1_P3",
@@ -315,7 +315,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.22
+  "seconds": 1.42
  },
  {
   "photo": "d12_C137_D1_P4",
@@ -335,7 +335,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.57
+  "seconds": 1.34
  },
  {
   "photo": "d12_C137_D2_P1",
@@ -355,7 +355,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.03
+  "seconds": 0.84
  },
  {
   "photo": "d12_C137_D2_P2",
@@ -375,7 +375,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 4.31
+  "seconds": 2.59
  },
  {
   "photo": "d12_C137_D2_P3",
@@ -395,7 +395,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.12
+  "seconds": 0.91
  },
  {
   "photo": "d12_C137_D2_P4",
@@ -430,7 +430,7 @@
   "wrong_kind": [],
   "pairs": 0.8,
   "unattached": 0,
-  "seconds": 2.13
+  "seconds": 1.53
  },
  {
   "photo": "d1_C3_D1_P2",
@@ -452,7 +452,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 5.54
+  "seconds": 3.17
  },
  {
   "photo": "d1_C3_D1_P3",
@@ -474,7 +474,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 3.32
+  "seconds": 1.95
  },
  {
   "photo": "d1_C3_D1_P4",
@@ -497,7 +497,7 @@
   "wrong_kind": [],
   "pairs": 0.8,
   "unattached": 0,
-  "seconds": 5.01
+  "seconds": 3.34
  },
  {
   "photo": "d1_C4_D1_P1",
@@ -508,9 +508,8 @@
   "n_pred": 4,
   "n_gold": 4,
   "asked": 1,
-  "n_questions": 2,
+  "n_questions": 1,
   "question_kinds": [
-   "dangling_wire",
    "polarity"
   ],
   "exact": 0,
@@ -519,8 +518,8 @@
   "extra": [],
   "wrong_kind": [],
   "pairs": 1.0,
-  "unattached": 1,
-  "seconds": 1.2
+  "unattached": 0,
+  "seconds": 1.9
  },
  {
   "photo": "d1_C4_D1_P2",
@@ -543,7 +542,7 @@
   "wrong_kind": [],
   "pairs": 0.7143,
   "unattached": 1,
-  "seconds": 6.35
+  "seconds": 4.25
  },
  {
   "photo": "d1_C4_D1_P3",
@@ -565,7 +564,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 1.59
+  "seconds": 1.34
  },
  {
   "photo": "d1_C4_D1_P4",
@@ -588,7 +587,7 @@
   "wrong_kind": [],
   "pairs": 0.6154,
   "unattached": 1,
-  "seconds": 4.34
+  "seconds": 3.13
  },
  {
   "photo": "d1_C5_D1_P1",
@@ -610,7 +609,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 0.98
+  "seconds": 0.68
  },
  {
   "photo": "d1_C5_D1_P2",
@@ -632,7 +631,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.1
+  "seconds": 1.49
  },
  {
   "photo": "d1_C5_D1_P3",
@@ -654,7 +653,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.28
+  "seconds": 1.38
  },
  {
   "photo": "d1_C5_D1_P4",
@@ -676,7 +675,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.22
+  "seconds": 1.5
  },
  {
   "photo": "d1_C9_D1_P1",
@@ -698,7 +697,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.96
+  "seconds": 1.98
  },
  {
   "photo": "d1_C9_D1_P2",
@@ -720,7 +719,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 6.77
+  "seconds": 4.06
  },
  {
   "photo": "d1_C9_D1_P3",
@@ -742,7 +741,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 6.15
+  "seconds": 2.95
  },
  {
   "photo": "d1_C9_D1_P4",
@@ -764,7 +763,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 2.4
+  "seconds": 1.0
  },
  {
   "photo": "d2_C16_D1_P1",
@@ -787,7 +786,7 @@
   "wrong_kind": [],
   "pairs": 1.0,
   "unattached": 0,
-  "seconds": 23.97
+  "seconds": 15.68
  },
  {
   "photo": "d2_C16_D1_P2",
@@ -811,7 +810,7 @@
   "wrong_kind": [],
   "pairs": 0.875,
   "unattached": 0,
-  "seconds": 25.13
+  "seconds": 17.49
  },
  {
   "photo": "d2_C16_D1_P3",
@@ -835,7 +834,7 @@
   "wrong_kind": [],
   "pairs": 0.875,
   "unattached": 0,
-  "seconds": 17.07
+  "seconds": 13.55
  },
  {
   "photo": "d2_C16_D1_P4",
@@ -859,6 +858,6 @@
   "wrong_kind": [],
   "pairs": 0.9412,
   "unattached": 0,
-  "seconds": 19.39
+  "seconds": 16.3
  }
 ]
