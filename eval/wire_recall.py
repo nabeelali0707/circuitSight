@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "apps" / "api"))
 sys.path.insert(0, str(ROOT))
 
 from app.perception.preprocess import binarize, correct_illumination  # noqa: E402
+
 from training.grid_eval import grid_paper_eval as g  # noqa: E402
 
 
