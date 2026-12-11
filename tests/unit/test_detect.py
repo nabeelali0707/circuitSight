@@ -43,6 +43,25 @@ def test_merge_families_keeps_one_box_and_records_the_loser() -> None:
     assert next(d for d in out if d.cls == "diode").bbox == far.bbox
 
 
+def test_plain_and_polarized_capacitor_on_one_symbol_become_one_component() -> None:
+    """B4c/B6: the detector fired both capacitor classes at 0.68 on one symbol (two components)."""
+    plain = Detection("capacitor", 0.68, (994, 316, 1072, 376))
+    pol = Detection("capacitor_polarized", 0.679, (993, 318, 1071, 374))
+    other = Detection("capacitor", 0.7, (300, 300, 380, 360))
+    out = merge_families([plain, pol, other], [["capacitor", "capacitor_polarized"]], 0.5)
+    assert len(out) == 2
+    kept = next(d for d in out if d.bbox[0] > 900)
+    assert kept.cls == "capacitor" and kept.alt == ("capacitor_polarized", 0.679)
+
+
+def test_shipped_config_merges_capacitors_without_widening_the_second_look() -> None:
+    from app.config import thresholds
+
+    det = thresholds()["detect"]
+    assert ["capacitor", "capacitor_polarized"] in det["dedupe_families"]
+    assert all("capacitor" not in fam for fam in det["class_families"])
+
+
 class FakeSession:
     def __init__(self, out: np.ndarray) -> None:
         self.out = out

@@ -26,5 +26,8 @@ Keeping faint pen (a looser Sauvola threshold) only where it touches solid ink r
 ## Calibration note
 Photos that are wrong while asking nothing: 3 before, 5 after in the full pipeline. Three are a polarized capacitor read as a plain one (correct under the relaxed score); two (C137_D2 P1 and P2) have a duplicate capacitor box from the detector. Those two used to raise a "dangling wire" question because the wire was not joined; the fix joined it correctly and exposed the duplicate box, which nothing flags. A check for two overlapping boxes of one kind is the obvious next guard.
 
+## Follow-up: duplicate capacitor boxes (2026-12-11)
+The two silent failures were one symbol detected twice: `capacitor` and `capacitor_polarized` both fired at 0.68 on the same drawing, giving two components. Added `detect.dedupe_families: [[capacitor, capacitor_polarized]]` (merge to one box, the loser kept as runner-up; no second-look floor, which stays LED/diode only). Full pipeline, same 40 photos: relaxed matches 27 to **30/40**, pair F1 0.92 to **0.94**; strict exact stays 24/40 because the remaining misses are plain-vs-polarized capacitor labels (all six C137 photos have a fully correct netlist, pair F1 1.0, and are counted right under the relaxed score). Those six still ask nothing about the capacitor type; in DC both are open circuits, so it does not change the simulation, but the label is shown to the student.
+
 ## Next
-Duplicate-box check; terminal placement for switches and resistor ends; polarity for DC sources and capacitors (these are the only polarity questions raised).
+Terminal placement for switches and resistor ends; polarity for DC sources and capacitors. (Done above: duplicate-box check.) Old list: terminal placement for switches and resistor ends; polarity for DC sources and capacitors (these are the only polarity questions raised).

@@ -192,5 +192,9 @@ class Detector:
             x1, y1, x2, y2 = ((box - np.array([left, top, left, top])) / r).tolist()
             alt = (self.classes[ai], round(ascore, 4)) if 0 <= ai < len(self.classes) else None
             dets.append(Detection(name, score, (x1, y1, x2, y2), alt if ascore > 0 else None))
-        families = [list(f) for f in th.get("class_families", [])]
+        # LED/diode families also get the second-look floor; dedupe-only families (e.g. plain vs
+        # polarized capacitor) just keep one box per symbol
+        families = [
+            list(f) for f in [*th.get("class_families", []), *th.get("dedupe_families", [])]
+        ]
         return merge_families(dets, families, float(th["nms_iou"])) if families else dets

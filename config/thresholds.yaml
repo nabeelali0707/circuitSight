@@ -25,6 +25,8 @@ detect:
     led: 0.45
   # look-alike classes merged to one box per symbol; the loser becomes the runner-up reading
   class_families: [[led, diode]]
+  # classes that often fire together on one symbol; keep one box (no second-look floor)
+  dedupe_families: [[capacitor, capacitor_polarized]]
   # ask the student when the runner-up LED/diode score is at least this share of the winner's
   led_diode_tie_ratio: 0.5
 
