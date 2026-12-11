@@ -125,7 +125,7 @@ def main() -> None:
             rec = np.array([x["recall"] for x in r])
             fa = np.array([x["false"] for x in r])
             print(
-                f"{fn:11s} {mode:6s} n={len(r):3d} recall mean {rec.mean():.3f} min {rec.min():.3f} p10 {np.percentile(rec, 10):.3f} | false mean {fa.mean():.3f} p90 {np.percentile(fa, 90):.3f}"
+                f"{fn:11s} {mode:6s} n={len(r):3d} recall mean {rec.mean():.3f} min {rec.min():.3f} p10 {np.percentile(rec, 10):.3f} | false mean {fa.mean():.3f} p90 {np.percentile(fa, 90):.3f}"  # noqa: E501
             )
 
 
