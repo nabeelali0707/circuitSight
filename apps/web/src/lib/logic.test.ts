@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import { chain } from "@/components/Overlay";
 import { flowDirection, place } from "@/components/Schematic";
 import { sliderToValue, valueToSlider } from "@/components/WhatIf";
-import { optionLabel } from "@/components/ConfirmSheet";
+import { optionLabel, polarityMark, visibleQuestions } from "@/components/ConfirmSheet";
 import { netColor, GROUND, si } from "@/lib/palette";
 import { assess } from "@/lib/quality";
+import { assumedParts, lights } from "@/lib/glow";
+import type { Ambiguity, OverlayItem, SimResult } from "@/lib/types";
 import { reduce, type LiveState } from "@/lib/useAnalysis";
 import { t } from "@/lib/i18n";
 
@@ -107,6 +109,39 @@ describe("formatting and inputs", () => {
 
   it("fills message templates", () => {
     expect(t("state.needs_retake", { tip: "Too dark." })).toContain("Too dark.");
+  });
+});
+
+describe("lamps and assumed values", () => {
+  const sim = (branch_i: Record<string, number>, over: Partial<SimResult> = {}): SimResult => ({
+    ok: true, engine: "mna", node_v: {}, branch_i, error: null, placeholder_values: [], ...over,
+  });
+
+  it("lights a lamp in either direction but an LED only forwards", () => {
+    const parts = [{ id: "LMP1", kind: "lamp" as const }, { id: "D1", kind: "led" as const }, { id: "R1", kind: "resistor" as const }];
+    const out = lights(parts, sim({ LMP1: -0.09, D1: -0.01, R1: 0.09 }));
+    expect(out.map((l) => [l.id, l.on])).toEqual([["LMP1", true], ["D1", false]]);
+    expect(lights(parts, sim({}, { ok: false }))).toEqual([]);
+  });
+
+  it("lists every assumed part once", () => {
+    expect(assumedParts(sim({}, { placeholder_values: ["V1"], nominal_values: ["LMP1"] }))).toEqual(["LMP1", "V1"]);
+    expect(assumedParts(null)).toEqual([]);
+  });
+
+  it("marks the + end of a source and the bar of a diode", () => {
+    const part = (kind: string, a: string, b: string) =>
+      ({ component_id: "X1", kind, terminals: [{ id: "1", role: a, xy: [1, 1] }, { id: "2", role: b, xy: [2, 2] }] }) as unknown as OverlayItem;
+    const q = { kind: "polarity", component: "X1" } as Ambiguity;
+    expect(polarityMark(q, [part("battery", "pos", "neg")])).toEqual({ xy: [1, 1], label: "+" });
+    expect(polarityMark(q, [part("led", "anode", "cathode")])).toEqual({ xy: [2, 2], label: "bar" });
+    expect(polarityMark({ ...q, kind: "component_class" }, [part("led", "anode", "cathode")])).toBeNull();
+  });
+
+  it("shows three questions plus all value fields", () => {
+    const q = (id: string, kind: Ambiguity["kind"]) => ({ id, kind }) as Ambiguity;
+    const qs = [q("v1", "value_unreadable"), ...["a", "b", "c", "d"].map((i) => q(i, "polarity")), q("v2", "value_unreadable")];
+    expect(visibleQuestions(qs).map((x) => x.id)).toEqual(["a", "b", "c", "v1", "v2"]);
   });
 });
 

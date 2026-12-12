@@ -1,6 +1,7 @@
 "use client";
 
 import { chain } from "@/components/Overlay";
+import { assumedParts } from "@/lib/glow";
 import { KIND_COLORS, netColor, SEVERITY, si } from "@/lib/palette";
 import type { BBox, ComponentKind, Net, SimResult, Terminal, Violation } from "@/lib/types";
 
@@ -18,6 +19,7 @@ interface Props {
   sim: SimResult | null;
   violations: Violation[];
   highlight: Set<string>;
+  lit: Set<string>; // lamps and LEDs that are on
   selected: string | null;
   onSelect?: (id: string) => void;
   onHover?: (ids: string[]) => void;
@@ -146,8 +148,8 @@ export function flowDirection(kind: ComponentKind, i: number): "first_to_second"
   return (i > 0) !== source ? "first_to_second" : "second_to_first";
 }
 
-function CurrentArrow({ part, ends, horizontal, sim, maxI }: {
-  part: SchematicPart; ends: Record<string, Pt>; horizontal: boolean; sim: SimResult | null; maxI: number;
+function CurrentArrow({ part, ends, horizontal, sim, maxI, sized }: {
+  part: SchematicPart; ends: Record<string, Pt>; horizontal: boolean; sim: SimResult | null; maxI: number; sized: boolean;
 }) {
   const i = sim?.ok ? sim.branch_i[part.id] : undefined;
   if (i === undefined || Math.abs(i) < 1e-6 || part.kind === "ground") return null;
@@ -161,7 +163,7 @@ function CurrentArrow({ part, ends, horizontal, sim, maxI }: {
   const ay = off[1] - dy * 12;
   const bx = off[0] + dx * 10;
   const by = off[1] + dy * 10;
-  const width = 1.5 + 4.5 * (Math.abs(i) / maxI);
+  const width = sized ? 1.5 + 4.5 * (Math.abs(i) / maxI) : 3;
   return (
     <g>
       <line x1={ax} y1={ay} x2={bx} y2={by} stroke="#0072B2" strokeWidth={width} />
@@ -169,7 +171,7 @@ function CurrentArrow({ part, ends, horizontal, sim, maxI }: {
         d={`M${bx + dx * 7},${by + dy * 7} L${bx - dy * 5},${by + dx * 5} L${bx + dy * 5},${by - dx * 5} Z`}
         fill="#0072B2"
       />
-      <title>{`I(${part.id}) = ${si(Math.abs(i), "A")}`}</title>
+      <title>{sized ? `I(${part.id}) = ${si(Math.abs(i), "A")}` : `Current flows through ${part.id}`}</title>
     </g>
   );
 }
@@ -179,23 +181,31 @@ function manhattan(pts: Pt[]): string {
   return pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `H${p[0]} V${p[1]}`)).join(" ");
 }
 
-export default function Schematic({ parts, nets, sim, violations, highlight, selected, onSelect, onHover }: Props) {
+export default function Schematic({ parts, nets, sim, violations, highlight, lit: on, selected, onSelect, onHover }: Props) {
   const placed = place(parts);
   const pos = new Map<string, Pt>();
   placed.forEach((p) => Object.entries(p.ends).forEach(([id, pt]) => pos.set(id, pt)));
   const bad = new Map<string, Violation["severity"]>();
   violations.forEach((v) => v.components.forEach((c) => !bad.has(c) && bad.set(c, v.severity)));
+  const assumed = assumedParts(sim); // then only directions are known, not sizes
   const maxI = Math.max(1e-9, ...Object.values(sim?.branch_i ?? {}).map(Math.abs));
 
   return (
     <figure className="w-full overflow-hidden rounded-2xl border border-line bg-card text-foreground">
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="Clean schematic with node voltages">
+        <defs>
+          <radialGradient id="glow-schematic">
+            <stop offset="0" stopColor="#FFD23F" stopOpacity="0.95" />
+            <stop offset="0.45" stopColor="#FFD23F" stopOpacity="0.5" />
+            <stop offset="1" stopColor="#FFD23F" stopOpacity="0" />
+          </radialGradient>
+        </defs>
         {nets.map((n, i) => {
           const pts = chain(n.terminals.map((t) => pos.get(t)).filter((p): p is Pt => !!p));
           if (!pts.length) return null;
           const color = netColor(i, n.is_ground);
           const v = sim?.ok ? sim.node_v[n.id] : undefined;
-          const label = n.is_ground ? `${n.id} · 0 V` : v !== undefined ? `${n.id} · ${si(v, "V")}` : n.id;
+          const label = n.is_ground ? `${n.id} · 0 V` : v !== undefined && !assumed.length ? `${n.id} · ${si(v, "V")}` : n.id;
           const [lx, ly] = pts[0];
           return (
             <g key={n.id}>
@@ -231,6 +241,7 @@ export default function Schematic({ parts, nets, sim, violations, highlight, sel
             >
               {lit && <rect x={-36} y={-36} width={72} height={72} rx={10} fill="currentColor" fillOpacity={0.1} />}
               {sev && <rect x={-34} y={-34} width={68} height={68} rx={10} fill="none" stroke="currentColor" strokeWidth={2} className="anim-pulse" />}
+              {on.has(part.id) && <circle r={46} fill="url(#glow-schematic)" className="anim-glow" />}
               <Symbol kind={part.kind} horizontal={horizontal} />
               <text
                 x={horizontal ? 0 : 20}
@@ -244,7 +255,7 @@ export default function Schematic({ parts, nets, sim, violations, highlight, sel
                 {part.id}
                 {unit && part.value_si != null ? ` ${si(part.value_si, unit)}` : ""}
               </text>
-              <CurrentArrow part={part} ends={ends} horizontal={horizontal} sim={sim} maxI={maxI} />
+              <CurrentArrow part={part} ends={ends} horizontal={horizontal} sim={sim} maxI={maxI} sized={!assumed.length} />
             </g>
           );
         })}
@@ -253,9 +264,9 @@ export default function Schematic({ parts, nets, sim, violations, highlight, sel
         <figcaption className="border-t border-line px-3 py-2 font-mono text-xs text-muted">
           {Object.entries(sim.branch_i)
             .filter(([, v]) => Math.abs(v) > 1e-9)
-            .map(([k, v]) => `I(${k}) = ${si(v, "A")}`)
-            .join(" · ") || "No current flows."}
-          {sim.placeholder_values.length > 0 && ` · assumed values: ${sim.placeholder_values.join(", ")}`}
+            .map(([k, v]) => (assumed.length ? k : `I(${k}) = ${si(v, "A")}`))
+            .join(" · ")
+            .replace(/^(?=.)/, assumed.length ? "Current flows through: " : "") || "No current flows."}
         </figcaption>
       )}
     </figure>

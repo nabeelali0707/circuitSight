@@ -139,7 +139,7 @@ def compare_claims(
     out: list[Violation] = []
     net_ids = {n.id.upper(): n.id for n in netlist.nets}
     sources = [c.id for c in netlist.components if c.kind in SOURCE_KINDS]
-    nominal = [c.id for c in netlist.components if c.kind == "lamp" and c.value_si is None]
+    nominal = sim.nominal_values
     alt = _with_other_lamps(netlist, nominal) if nominal and claims else None
 
     def assumed(now: float, other: float) -> bool:

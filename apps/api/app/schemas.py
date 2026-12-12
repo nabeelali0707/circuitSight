@@ -124,6 +124,9 @@ class SimResult(BaseModel):
     branch_i: dict[str, float] = Field(default_factory=dict)
     deck: str | None = None
     error: str | None = None
+    nominal_values: list[str] = Field(
+        default_factory=list, description="Lamps simulated at the assumed resistance"
+    )
     placeholder_values: list[str] = Field(
         default_factory=list
     )  # components simulated w/o a real value

@@ -120,6 +120,7 @@ def result_from_values(circuit: Circuit, values: dict[str, float], deck: str) ->
         branch_i=branch_i,
         deck=deck,
         placeholder_values=list(circuit.placeholders),
+        nominal_values=list(circuit.nominal),
     )
 
 

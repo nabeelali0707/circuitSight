@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { counterfactual } from "@/lib/api";
+import { assumedParts } from "@/lib/glow";
 import { t } from "@/lib/i18n";
 import { si } from "@/lib/palette";
 import type { Component, CounterfactualOut, EditOp } from "@/lib/types";
@@ -56,6 +57,7 @@ function PartWhatIf({ sid, part, onResult }: Props & { part: Component }) {
   const valued = ["resistor", "lamp", "battery", "dc_source"].includes(part.kind);
   const unit = part.kind === "battery" || part.kind === "dc_source" ? "V" : "Ω";
   const value = sliderToValue(part.kind, pos);
+  const assumed = out ? [...new Set([...assumedParts(out.before), ...assumedParts(out.after)])] : [];
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-4">
@@ -88,7 +90,8 @@ function PartWhatIf({ sid, part, onResult }: Props & { part: Component }) {
         )}
       </div>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {out && (
+      {out && assumed.length > 0 && <p className="text-sm text-muted">{t("light.assumed", { ids: assumed.join(", ") })}</p>}
+      {out && !assumed.length && (
         <ul className="font-mono text-xs">
           {Object.entries(out.delta.branch_i ?? {})
             .filter(([, d]) => Math.abs(d) > 1e-9)

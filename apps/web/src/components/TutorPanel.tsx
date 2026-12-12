@@ -62,7 +62,7 @@ export default function TutorPanel({ sid, onRedraw, onFocusViolation }: Props) {
         {turns.map((tr, i) => (
           <li
             key={i}
-            className={`max-w-[85%] rounded-2xl px-3 py-2 ${tr.role === "tutor" ? "self-start bg-background" : "self-end bg-accent text-white"}`}
+            className={`max-w-[85%] rounded-2xl px-3 py-2 ${tr.role === "tutor" ? "self-start bg-background" : "self-end bg-accent text-on-accent"}`}
           >
             {tr.text}
           </li>

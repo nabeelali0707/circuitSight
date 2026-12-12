@@ -63,6 +63,7 @@ export interface SimResult {
   branch_i: Record<string, number>;
   error: string | null;
   placeholder_values: string[];
+  nominal_values?: string[]; // lamps simulated at an assumed resistance
 }
 
 export interface OverlayItem {

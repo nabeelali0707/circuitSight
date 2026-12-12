@@ -41,6 +41,7 @@ class Circuit:
     nets: list[str]
     ground: str
     placeholders: list[str] = field(default_factory=list)
+    nominal: list[str] = field(default_factory=list)  # lamps at the assumed resistance
     open_components: list[str] = field(default_factory=list)  # present but carry no DC current
 
 
@@ -67,6 +68,7 @@ def lower(netlist: Netlist) -> Circuit:
     models = cfg["diode_models"]
     elements: list[Element] = []
     placeholders: list[str] = []
+    nominal: list[str] = []
     open_components: list[str] = []
     tnet = netlist.terminal_net()
 
@@ -120,6 +122,8 @@ def lower(netlist: Netlist) -> Circuit:
             r = float(th["closed_switch_ohm"])
         elif k == "lamp":
             r = c.value_si if c.value_si is not None else float(cfg["lamp"]["default_ohm"])
+            if c.value_si is None:
+                nominal.append(c.id)
         else:  # resistor
             if c.value_si is None:
                 r = 1.0
@@ -135,5 +139,6 @@ def lower(netlist: Netlist) -> Circuit:
         nets=[n.id for n in netlist.nets],
         ground=choose_ground(netlist),
         placeholders=placeholders,
+        nominal=nominal,
         open_components=open_components,
     )

@@ -138,6 +138,7 @@ def solve(circuit: Circuit) -> SimResult:
             node_v=node_v,
             branch_i=branch_i,
             placeholder_values=list(circuit.placeholders),
+            nominal_values=list(circuit.nominal),
         )
     raise last_err or SimulationError("no self-consistent diode state found")
 

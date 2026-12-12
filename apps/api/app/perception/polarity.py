@@ -350,7 +350,9 @@ def _decide_votes(
 
 def _question(c: Component) -> str:
     if c.kind in SOURCE_KINDS:
-        return f"I couldn't read which side of {c.id} is + . Is the + side where I marked it?"
+        return f"I couldn't read which side of {c.id} is +. Is the + side where I marked it?"
+    if c.kind == "capacitor":
+        return f"I couldn't read which plate of {c.id} is +. Is the + plate where I marked it?"
     return f"I couldn't tell which way {c.id} points. Is the bar (cathode) where I marked it?"
 
 

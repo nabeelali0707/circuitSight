@@ -7,6 +7,7 @@
   --card: #ffffff;
   --line: #e4e2dc;
   --accent: #0072b2;
+  --on-accent: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -17,6 +18,7 @@
     --card: #1c1c1c;
     --line: #2e2e2e;
     --accent: #56b4e9;
+    --on-accent: #10202b;
   }
 }
 
@@ -27,6 +29,7 @@
   --color-card: var(--card);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
@@ -50,6 +53,10 @@ body {
   from { transform: translateY(-100%); }
   to { transform: translateY(100%); }
 }
+@keyframes glow {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.6; }
+}
 @keyframes draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
@@ -57,10 +64,12 @@ body {
 .anim-pop { animation: pop 250ms ease-out both; transform-box: fill-box; transform-origin: center; }
 .anim-pulse { animation: pulse-ring 1.2s ease-in-out infinite; }
 .anim-shimmer { animation: shimmer 1.4s linear infinite; }
+.anim-glow { animation: glow 2s ease-in-out infinite; pointer-events: none; }
+.glow-dot { background: #ffd23f; box-shadow: 0 0 10px 3px #ffd23f99; }
 .anim-draw { stroke-dasharray: 1; animation: draw 300ms ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-pop, .anim-pulse, .anim-shimmer, .anim-draw { animation: none; }
+  .anim-glow, .anim-pop, .anim-pulse, .anim-shimmer, .anim-draw { animation: none; }
 }
 
 .btn {
@@ -69,6 +78,6 @@ body {
   padding: 0.6rem 1.1rem;
   font-weight: 600;
 }
-.btn-primary { background: var(--accent); color: white; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-ghost { border: 1px solid var(--line); background: var(--card); }

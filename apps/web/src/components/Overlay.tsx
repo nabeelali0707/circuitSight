@@ -11,6 +11,7 @@ interface Props {
   nets: Net[];
   violations: Violation[];
   highlight: Set<string>;
+  lit: Set<string>; // lamps and LEDs that are on
   onHover?: (ids: string[]) => void;
 }
 
@@ -37,7 +38,7 @@ export function chain(points: [number, number][]): [number, number][] {
   return out;
 }
 
-export default function Overlay({ src, size, scanning, overlay, nets, violations, highlight, onHover }: Props) {
+export default function Overlay({ src, size, scanning, overlay, nets, violations, highlight, lit: on, onHover }: Props) {
   const [w, h] = size ?? [1000, 750];
   const stroke = Math.max(2, w / 300);
   const font = Math.max(12, w / 55);
@@ -96,6 +97,15 @@ export default function Overlay({ src, size, scanning, overlay, nets, violations
               onMouseEnter={() => onHover?.([c.component_id])}
               onMouseLeave={() => onHover?.([])}
             >
+              {on.has(c.component_id) && (
+                <circle
+                  cx={(x1 + x2) / 2}
+                  cy={(y1 + y2) / 2}
+                  r={Math.max(x2 - x1, y2 - y1) * 1.1}
+                  fill="url(#glow-sketch)"
+                  className="anim-glow"
+                />
+              )}
               <rect
                 x={x1}
                 y={y1}
@@ -147,6 +157,11 @@ export default function Overlay({ src, size, scanning, overlay, nets, violations
           <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="#111" />
           </marker>
+          <radialGradient id="glow-sketch">
+            <stop offset="0" stopColor="#FFD23F" stopOpacity="0.95" />
+            <stop offset="0.45" stopColor="#FFD23F" stopOpacity="0.5" />
+            <stop offset="1" stopColor="#FFD23F" stopOpacity="0" />
+          </radialGradient>
           <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#56B4E9" stopOpacity="0" />
             <stop offset="0.5" stopColor="#56B4E9" stopOpacity="0.35" />
@@ -163,7 +178,7 @@ export default function Overlay({ src, size, scanning, overlay, nets, violations
         <ul>
           {overlay.map((c) => (
             <li key={c.component_id}>
-              {c.component_id}: {c.kind}, {Math.round(c.conf * 100)}% sure
+              {c.component_id}: {c.kind}, {Math.round(c.conf * 100)}% sure{on.has(c.component_id) ? ", on" : ""}
               {severityOf.get(c.component_id)
                 ? `, flagged: ${SEVERITY[severityOf.get(c.component_id)!].label.toLowerCase()}`
                 : ""}

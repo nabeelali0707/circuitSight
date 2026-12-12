@@ -6,12 +6,14 @@ import { useEffect, useMemo, useState } from "react";
 
 import ConfirmSheet from "@/components/ConfirmSheet";
 import FeedbackCard from "@/components/FeedbackCard";
+import LightStatus from "@/components/LightStatus";
 import Overlay from "@/components/Overlay";
 import ProgressRail from "@/components/ProgressRail";
 import Schematic, { type SchematicPart } from "@/components/Schematic";
 import TutorPanel from "@/components/TutorPanel";
 import WhatIf from "@/components/WhatIf";
 import { confirm, imageUrl } from "@/lib/api";
+import { assumedParts, lights } from "@/lib/glow";
 import { t } from "@/lib/i18n";
 import type { CounterfactualOut, RedrawDiff } from "@/lib/types";
 import { useAnalysis } from "@/lib/useAnalysis";
@@ -73,6 +75,8 @@ export default function Analysis() {
   const selectedPart = res?.netlist?.components.find((c) => c.id === selected) ?? null;
   const sim = whatIf?.after ?? res?.sim ?? null;
   const status = res?.status ?? "running";
+  const lightStates = lights(parts, sim);
+  const lit = new Set(lightStates.filter((l) => l.on).map((l) => l.id));
   const questions = live.questions ?? (status === "needs_confirmation" ? res?.ambiguities ?? [] : null);
 
   const redraw = () => router.push(`/s/${token}?parent=${sid}`);
@@ -106,6 +110,7 @@ export default function Analysis() {
             nets={nets}
             violations={violations}
             highlight={highlight}
+            lit={lit}
             onHover={setHover}
           />
         </section>
@@ -118,6 +123,7 @@ export default function Analysis() {
               sim={sim}
               violations={violations}
               highlight={highlight}
+              lit={lit}
               selected={selected}
               onSelect={(id) => {
                 setWhatIf(null);
@@ -138,6 +144,8 @@ export default function Analysis() {
           )}
         </section>
       </div>
+
+      <LightStatus lights={lightStates} assumed={assumedParts(sim)} />
 
       {status === "needs_retake" && (
         <div role="alert" className="rounded-2xl border border-amber-500 bg-amber-500/10 p-4">
@@ -188,6 +196,7 @@ export default function Analysis() {
         <ConfirmSheet
           questions={questions}
           imageSrc={src}
+          overlay={overlay}
           size={live.size ?? naturalSize}
           onSubmit={async (answers) => {
             await confirm(sid, answers);
