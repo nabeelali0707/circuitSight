@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.config import checks_catalogue, thresholds
+from app.config import checks_catalogue, components_cfg, thresholds
 from app.schemas import Netlist, SimResult, Violation
 
 
@@ -56,3 +56,25 @@ def sim_usable(sim: SimResult | None, ctx: CheckContext, check_id: str) -> bool:
         ctx.skipped[check_id] = "missing values: " + ",".join(sim.placeholder_values)
         return False
     return True
+
+
+def with_other_lamps(netlist: Netlist, sim: SimResult) -> SimResult | None:
+    """The same circuit with unlabelled lamps at twice the assumed resistance (ADR-0016).
+
+    None when no lamp resistance was assumed. A number that changes between the two runs rests on
+    our assumption, so it must not be shown to the student or held against them.
+    """
+    from app.sim.spice import simulate  # local import: avoid a cycle at module load
+
+    if not sim.nominal_values:
+        return None
+    ohm = 2 * float(components_cfg()["lamp"]["default_ohm"])
+    comps = [
+        c.model_copy(update={"value_si": ohm}) if c.id in sim.nominal_values else c
+        for c in netlist.components
+    ]
+    return simulate(netlist.model_copy(update={"components": comps}), engine=sim.engine)
+
+
+def differs(a: float, b: float) -> bool:
+    return abs(a - b) > 0.01 * max(abs(a), abs(b))

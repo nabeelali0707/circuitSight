@@ -31,7 +31,19 @@ export default function Capture() {
     setCameraOn(false);
   }, []);
 
-  useEffect(() => stopCamera, [stopCamera]);
+  // Next keeps this page alive in the background, so leaving it must clear the sent photo:
+  // otherwise "New photo" comes back to a button stuck on "Uploading…".
+  useEffect(
+    () => () => {
+      stopCamera();
+      setPhoto(null);
+      setPreview(null);
+      setTip(null);
+      setClaims([]);
+      setBusy(false);
+    },
+    [stopCamera],
+  );
 
   useEffect(() => {
     if (!preview) return;

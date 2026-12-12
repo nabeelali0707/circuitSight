@@ -46,7 +46,7 @@ export default function Analysis() {
 
   const res = live.result;
   const imageReady = live.done.quality_gate !== undefined || !!res?.warped_uri;
-  const src = imageReady ? imageUrl(sid) : null;
+  const src = imageReady && sid ? imageUrl(sid) : null; // sid is gone for a moment while leaving the page
 
   // size fallback when the quality_gate event carried none (older runs)
   useEffect(() => {

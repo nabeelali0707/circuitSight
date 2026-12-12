@@ -1,5 +1,6 @@
 import pytest
 from app.config import checks_catalogue, skills
+from app.llm.verbalizer import extract_numbers, template_message
 from app.schemas import Claim
 from app.sim import run_checks, simulate
 from app.sim.builder import build
@@ -182,3 +183,21 @@ def test_lamp_claims() -> None:
     # no resistance on the drawing: the current is our assumption, never a student error
     assert compare_claims(claims, nl, simulate(nl), ctx) == []
     assert "LMP1" in ctx.skipped["K"]
+
+
+def test_assumed_lamp_resistance_never_gives_a_number() -> None:
+    nl = build([("V1", "battery", 9, "N1", "N0"), ("LMP1", "lamp", None, "N1", "N0")])
+    (v,) = compare_claims([parse_claim("LMP1 is off")], nl, simulate(nl), CheckContext())
+    assert v.evidence["simulated_state"] == "on" and "I_D_mA" not in v.evidence
+    assert not extract_numbers(template_message(v).explanation)
+
+    # LED in series with an unlabelled lamp: too much current only under our assumption
+    led = [("V1", "battery", 9, "N1", "N0"), ("LMP1", "lamp", None, "N1", "N2")]
+    nl = build([*led, ("D1", "led", None, "N2", "N0")])
+    ctx = CheckContext()
+    assert "C05_NO_CURRENT_LIMIT" not in {x.check_id for x in run_checks(nl, simulate(nl), ctx=ctx)}
+    assert "LMP1" in ctx.skipped["C05_NO_CURRENT_LIMIT"]
+
+    nl = build([*led, ("D1", "led", None, "N0", "N2")])  # reversed: certain at any resistance
+    (v,) = [x for x in run_checks(nl, simulate(nl)) if x.check_id == "C04_LED_REVERSED"]
+    assert not extract_numbers(template_message(v).explanation)

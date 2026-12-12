@@ -214,7 +214,9 @@ def template_message(v: Violation) -> FeedbackMessage:
     fields = {k: _fmt(val) for k, val in v.evidence.items()}
     fields["components"] = " and ".join(v.components) if v.components else "this part"
     try:
-        text = meta["template"].format(**fields)
+        # "assumed": a lamp resistance was not on the drawing, so this wording has no number
+        key = "template_assumed" if "assumed" in v.evidence else "template"
+        text = meta[key].format(**fields)
     except (KeyError, IndexError):
         text = f"{meta['name']}: {fields['components']}."
     numbers = [n[3] for n in extract_numbers(text)]

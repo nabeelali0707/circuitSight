@@ -8,10 +8,8 @@ from __future__ import annotations
 
 import re
 
-from app.config import components_cfg
 from app.schemas import DIODE_KINDS, KIND_ROLES, SOURCE_KINDS, Claim, Netlist, SimResult, Violation
-from app.sim.checks.base import CheckContext, make, r3
-from app.sim.spice import simulate
+from app.sim.checks.base import CheckContext, differs, make, r3, with_other_lamps
 from app.sim.values import ValueParseError, parse_value
 
 _NUM = r"(?P<val>[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?\s*(?:[pnuµmkKM]?\s*(?:V|v|A|a|volts?|amps?)?))"
@@ -109,15 +107,6 @@ def _resolve_component(name: str, netlist: Netlist) -> str | None:
     return matches[0] if len(matches) == 1 else None
 
 
-def _with_other_lamps(netlist: Netlist, lamps: list[str]) -> SimResult:
-    """Simulate again with the unlabelled lamps at twice the assumed resistance."""
-    ohm = 2 * float(components_cfg()["lamp"]["default_ohm"])
-    comps = [
-        c.model_copy(update={"value_si": ohm}) if c.id in lamps else c for c in netlist.components
-    ]
-    return simulate(netlist.model_copy(update={"components": comps}))
-
-
 def compare_claims(
     claims: list[Claim],
     netlist: Netlist,
@@ -140,11 +129,11 @@ def compare_claims(
     net_ids = {n.id.upper(): n.id for n in netlist.nets}
     sources = [c.id for c in netlist.components if c.kind in SOURCE_KINDS]
     nominal = sim.nominal_values
-    alt = _with_other_lamps(netlist, nominal) if nominal and claims else None
+    alt = with_other_lamps(netlist, sim) if claims else None
 
     def assumed(now: float, other: float) -> bool:
         """The number rests on our assumed lamp resistance, not on the student's drawing."""
-        if abs(now - other) <= 0.01 * max(abs(now), abs(other)):
+        if not differs(now, other):
             return False  # e.g. two equal lamps in series share the voltage at any resistance
         ctx.skipped["K"] = "missing values: " + ",".join(nominal)
         return True
@@ -162,19 +151,24 @@ def compare_claims(
                 i_ma = abs(i_ma)  # a lamp has no direction; its a/b order is arbitrary
             ion = float(th["led_ion_mA"])
             sim_state = "on" if i_ma >= ion else "off"
+            evidence = {
+                "claimed_state": cl.state,
+                "simulated_state": sim_state,
+                "I_D_mA": r3(max(i_ma, 0.0)),
+                "led_ion_mA": ion,
+            }
+            if alt:
+                other = alt.branch_i.get(cid, 0.0) * 1000
+                if netlist.component(cid).kind == "lamp":
+                    other = abs(other)
+                if (other >= ion) != (i_ma >= ion):
+                    ctx.skipped["K"] = "missing values: " + ",".join(nominal)
+                    continue
+                if differs(i_ma, other):  # on/off is certain, how much is not
+                    del evidence["I_D_mA"], evidence["led_ion_mA"]
+                    evidence["assumed"] = ", ".join(nominal)
             if sim_state != cl.state:
-                out.append(
-                    make(
-                        "K03_CLAIM_STATE",
-                        [cid],
-                        {
-                            "claimed_state": cl.state,
-                            "simulated_state": sim_state,
-                            "I_D_mA": r3(max(i_ma, 0.0)),
-                            "led_ion_mA": ion,
-                        },
-                    )
-                )
+                out.append(make("K03_CLAIM_STATE", [cid], evidence))
             continue
 
         assert cl.value_si is not None

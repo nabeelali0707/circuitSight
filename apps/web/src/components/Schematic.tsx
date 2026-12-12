@@ -183,6 +183,7 @@ function manhattan(pts: Pt[]): string {
 
 export default function Schematic({ parts, nets, sim, violations, highlight, lit: on, selected, onSelect, onHover }: Props) {
   const placed = place(parts);
+  const height = Math.min(H, Math.max(0, ...placed.map((p) => p.c[1])) + M); // no empty space below a flat circuit
   const pos = new Map<string, Pt>();
   placed.forEach((p) => Object.entries(p.ends).forEach(([id, pt]) => pos.set(id, pt)));
   const bad = new Map<string, Violation["severity"]>();
@@ -192,7 +193,7 @@ export default function Schematic({ parts, nets, sim, violations, highlight, lit
 
   return (
     <figure className="w-full overflow-hidden rounded-2xl border border-line bg-card text-foreground">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="Clean schematic with node voltages">
+      <svg viewBox={`0 0 ${W} ${height}`} className="block h-auto w-full" role="img" aria-label="Clean schematic with node voltages">
         <defs>
           <radialGradient id="glow-schematic">
             <stop offset="0" stopColor="#FFD23F" stopOpacity="0.95" />

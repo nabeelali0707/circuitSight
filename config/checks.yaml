@@ -31,6 +31,7 @@ checks:
     priority: 3
     suppresses: [C06_OPEN_CIRCUIT]
     template: "As drawn, {components} carries {I_D_as_drawn_mA} mA. If it pointed the other way, about {I_D_if_flipped_mA} mA would flow."
+    template_assumed: "As drawn, {components} blocks the current. If it pointed the other way, current would flow."
     question: "Which terminal of an LED or diode must be at the higher voltage for it to conduct, and which one is higher in your drawing?"
     reveal: "Reverse {components} so its triangle points along the direction of conventional current, from + towards -, then redraw."
   - id: C05_NO_CURRENT_LIMIT
@@ -71,6 +72,7 @@ checks:
     priority: 7
     suppresses: []
     template: "The + side of {components} sits {V_reverse_V} V lower than its - side."
+    template_assumed: "The + side of {components} sits at a lower voltage than its - side."
     question: "Which side of a polarized capacitor must sit at the higher voltage?"
     reveal: "Reverse {components} so its + side faces the higher-voltage side, then redraw."
   - id: C01_FLOATING_NODE
@@ -121,6 +123,7 @@ checks:
     priority: 12
     suppresses: []
     template: "You said {components} is {claimed_state}; the simulation gives {I_D_mA} mA, so it is {simulated_state}."
+    template_assumed: "You said {components} is {claimed_state}; in the simulation of your drawing it is {simulated_state}."
     question: "What has to be true about current through {components} for it to light up?"
     reveal: "Check whether current can flow through {components} in your drawing; fix the circuit or update your claim."
   - id: C02_NO_GROUND_SYMBOL

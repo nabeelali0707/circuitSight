@@ -13,3 +13,5 @@
 **Consequences:** The app is useful with no LLM key at all. The student types values that a VLM would otherwise read.
 
 **Alternatives:** local OCR (another model to validate, weak on handwriting); skipping values silently (the previous behaviour: claims were ignored without telling anyone).
+
+**Update (same day):** rule 4 also covers the checks. C05 is skipped when the LED current depends on an assumed lamp resistance. C04, C10 and the on/off claim keep their verdict, which holds at any resistance, but use `template_assumed` in `config/checks.yaml`, a wording without numbers.
