@@ -1,9 +1,9 @@
-"""B7 step 1c: wire recall and false ink on real ruled/grid photos, against hand-traced wire polylines.
+"""B7 step 1c: wire recall and false ink on real ruled/grid photos, against hand-traced wires.
 
 Polylines (eval/datasets/dev_wires/*.json) are DRAFT, read by eye from a coordinate overlay (error
-about 8 px). recall = share of polyline samples (every 3 px, outside component boxes) with ink within
-TOL px. false = share of ink pixels (outside component boxes and text) farther than FAR px from every
-polyline. Same ink as the pipeline: illumination correction + Sauvola, text boxes masked.
+about 8 px). recall = share of polyline samples (every 3 px, outside component boxes) with ink
+within TOL px. false = share of ink pixels (outside component boxes and text) farther than FAR px
+from every polyline. Same ink as the pipeline: illumination correction + Sauvola, text boxes masked.
 
     uv run python -m eval.real_wire_recall
 """
@@ -21,10 +21,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 sys.path.insert(0, str(ROOT))
 
+from app.graph.perceiver import _mask_boxes, components_from_detections  # noqa: E402
 from PIL import Image, ImageOps  # noqa: E402
 
 import eval.real_dev as rd  # noqa: E402
-from app.graph.perceiver import _mask_boxes, components_from_detections  # noqa: E402
 from eval.wire_recall import f_dark_img  # noqa: E402
 
 TOL, FAR = 10, 20

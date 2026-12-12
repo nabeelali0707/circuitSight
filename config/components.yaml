@@ -9,5 +9,8 @@ diode_models:
     spice: "D(IS=1e-14 N=1)"        # generic silicon ~0.6-0.7 V
     vf: 0.65
     rs: 1.0
+source:
+  # stands in for an unread value in existence/sign questions only; above every diode drop
+  placeholder_v: 9.0
 lamp:
   default_ohm: 100.0                # nominal; flagged to the student as "nominal"

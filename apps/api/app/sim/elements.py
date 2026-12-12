@@ -3,7 +3,8 @@
 Rules (docs/06 §1):
 - closed switch -> small resistor; open switch and capacitor -> open (omitted)
 - lamp -> resistor with nominal value from config/components.yaml
-- missing values get a unit placeholder ONLY so sign/existence questions can be answered;
+- missing values get a placeholder (sources: config; resistors: 1 ohm) ONLY so that
+  sign/existence questions can be answered;
   those components are listed in `placeholders` and numeric checks must skip them.
 """
 
@@ -106,7 +107,7 @@ def lower(netlist: Netlist) -> Circuit:
                 continue
             v = c.value_si
             if v is None:
-                v = 1.0
+                v = float(cfg["source"]["placeholder_v"])
                 placeholders.append(c.id)
             elements.append(Element(c.id, "V", pair[0], pair[1], value=float(v)))
             continue

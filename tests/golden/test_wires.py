@@ -341,6 +341,8 @@ def test_a_crumb_beside_the_wire_does_not_stop_strip_attach() -> None:
     for c in (r1, r2):
         draw_box(img, c)
     polyline(img, [(336, 198), (336, 350), (320, 350), (320, 397)])
-    line(img, (300, 204), (304, 204), t=1)  # a 5 px paper dash, as far from the terminal as the wire
+    line(
+        img, (300, 204), (304, 204), t=1
+    )  # a 5 px paper dash, as far from the terminal as the wire
     res = trace_wires(img.astype(bool), [r1, r2])
     assert frozenset({"R1.b", "R2.a"}) in as_sets(res.groups)

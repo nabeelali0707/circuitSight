@@ -3,7 +3,9 @@ version: "1"
 
 # --- quality gate (perception/preprocess.py) ---
 quality:
-  blur_min_laplacian_var: 60.0
+  # measured 2026-12-12 (eval/blur_gate_probe.py): 40 dev photos score 11 to 135 and read fine;
+  # 60 rejected 32 of them. Heavy blur, where reading collapses, scores below 3.
+  blur_min_laplacian_var: 8.0
   brightness_min: 50.0
   brightness_max: 245.0
   ink_ratio_min: 0.002

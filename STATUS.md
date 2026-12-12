@@ -1,6 +1,6 @@
 # CircuitSight: live status and roadmap
 
-**Last updated:** 2026-12-09, after B1 (day 5 of 30) · **Tests:** 324 passing · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
+**Last updated:** 2026-12-12 (about day 8) · **Target:** deployed within 4 days, by 2026-12-16 · **Tests:** 391 passing, plus 2 end-to-end on real photos · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
 
 Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]` in progress, `[ ]` not started, `[!]` blocked (the blocker is written next to it). The detailed story is in [docs/devlog.md](docs/devlog.md), the original plan in [docs/12-roadmap-30-days.md](docs/12-roadmap-30-days.md).
 
@@ -8,9 +8,21 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. B7 step 1 (paper-line detector) measured: 81% on 16 hand-checked photos, below the 90% bar ([b7-paper-lattice.md](docs/research/b7-paper-lattice.md)).
-- **Next up:** polarity for DC sources and capacitors; ruled/grid paper (C3, C4, C16). B5b needs you.
-- **Waiting on you:** nothing blocking today. See section 6 for things only you can do later.
+- **Doing:** nothing running. Accuracy tuning (grid paper, LED) is paused until after deploy.
+- **Next up:** the roadmap in section 3, in order (C1 needs your key, so C4 deploy next). The deploy list below is only a short view for the owner.
+- **Waiting on you:** API key in `.env`, 5 to 10 phone photos of hand-drawn circuits, hosting account sign-in, B5b (not blocking deploy).
+
+### Deploy list (target 2026-12-16)
+- [x] 1. Whole app running locally: photo to feedback (API on 40 photos; web screen with the real API on one photo, 2026-12-12; no LLM yet)
+- [~] 2. Fix what breaks in point 1 (three fixed, see update log)
+- [ ] 3. Real LLM for verbalizer and tutor (needs your key)
+- [ ] 4. Test on your phone photos, fix large problems (needs your photos)
+- [ ] 5. API container with ngspice inside
+- [ ] 6. Privacy and safety check (no keys in code or logs, EXIF stripped)
+- [ ] 7. Host API and web (needs your sign-in)
+- [ ] 8. Final phone test on the live link
+
+Not before deploy: model training, more accuracy tuning, student pilot, demo video, thesis, frozen test evaluation (still needed for the report).
 
 ---
 
@@ -64,11 +76,11 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [x] **B5a.** Draft reference netlists for real photos ([b5-dev-set.md](docs/research/b5-dev-set.md)): 40 CGHD photos, 11 drawings, 9 circuits in `eval/datasets/dev/` (16 photos from dev drafters, 24 from train drafters for wire tracing only; 28 plain, 8 ruled, 4 grid), terminal-pair labels via `devset.pairs`, tools and 11 tests. **Small, easy and labelled by one AI annotator**; the dataset's rotation labels confirm my reading of all 3 diodes/LEDs.
 - [ ] **B5b.** A human second annotator checks a sample of the drafts and the agreement is recorded `[!]` needs you (about 20 minutes with the overlays)
 - [x] **B6.** Netlist exact-match measured on the 40-photo draft dev set ([b6-real-dev-results.md](docs/research/b6-real-dev-results.md), `eval/real_dev.py`): **full pipeline 23/40 = 57.5% (95% CI 42 to 71)**, relaxed 65%, pair F1 0.91; with ground-truth boxes 25/40 = 62.5%. All GT-mode failures are wire-structure errors (none polarity) and every one raised a "dangling wire" question. Plain paper 20/28, ruled 3/8, grid 0/4 (confounded by circuit). Labels are one annotator's draft, so this is not a verified result.
-- [ ] **B7 step 1** (measured, not passed): paper-line lattice detector `perception/lattice.py`. Dev 38/40 kind right (threshold tuned there); unseen: 13/16 ruled/grid found, 6 false alarms among 49 simple photos. Detector only measures; pipeline unchanged. Step 1b (synthetic): wire recall 1.00, false ink 0.80-0.90 vs bar 0.02; best stand-in 0.22. Real photos (4, hand-traced draft): recall 1.00, false ink 0.45-0.74. Step 2 (tracer drops ruling by geometry): full exact 24 to 27 of 40. Step 3 (grid dashes): 28 of 40.
+- [~] **B7** (parked 2026-12-12; step 1 measured and not passed, steps 2 to 4 shipped): paper-line lattice detector `perception/lattice.py`. Dev 38/40 kind right (threshold tuned there); unseen: 13/16 ruled/grid found, 6 false alarms among 49 simple photos. Detector only measures; pipeline unchanged. Step 1b (synthetic): wire recall 1.00, false ink 0.80-0.90 vs bar 0.02; best stand-in 0.22. Real photos (4, hand-traced draft): recall 1.00, false ink 0.45-0.74. Step 2 (tracer drops ruling by geometry): full exact 24 to 27 of 40. Step 3 (grid dashes): 28 of 40.
 
 ### Phase C: make it a product (days 15–21)
 - [ ] **C1.** Real LLM run of the verbalizer and tutor; confirm the validator rejects invented mistakes and numbers `[!]` needs API keys in `.env` from you
-- [ ] **C2.** Run the e2e tests on fixtures
+- [x] **C2.** End-to-end test written and passing (`tests/e2e/`, real detector and photos, no LLM). Skipped on machines without the model and CGHD photos
 - [ ] **C3.** Install ngspice and test the real simulator path (today only the pure-Python fallback runs)
 - [ ] **C4.** Deploy the API (CPU container) and the web app; LangSmith tracing check
 - [ ] **C5.** Gate G3: real phone photo to result within the latency budget
@@ -142,6 +154,9 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- 2026-12-12: **Web app on the real API, locally.** One photo: upload, polarity question, simulate, note shown, no console errors. Component values written on the drawing (9 V, 100 ohm) are not read without a VLM key, so claims cannot be checked yet. Tutor and what-if not tried in the browser.
+- 2026-12-12: **C2, first full run through the API.** Only 6 of 40 dev photos got through: the blur gate (threshold 60, never tuned) rejected 32 readable photos. Now 8, chosen with `eval/blur_gate_probe.py` (blurred copies of the same photos): 39 of 40 complete, 1 abstains. One blurred copy gave a wrong netlist with no question at scores 5.8 and 1.1, both now rejected. Real phone blur not yet tested.
+- 2026-12-12: **Two false "open circuit" errors fixed (C06).** An unread battery value was simulated as 1 V, too low for any LED; a series capacitor was reported as a missing path. On the 40 reference netlists C06 went from 30 to 12, all with a switch simulated as open. 2 new tests. Still open: LangGraph warns it will one day refuse our checkpoint types.
 - 2026-12-12: **B7 step 4, terminal attach.** The diode anode failed because a tiny dash crumb counted as a rival wire. Crumbs under 20 px are now ignored. Dev: GT-box exact 33 to 34 of 40; full pipeline unchanged (28 exact, 34 relaxed), no silent wrong. 389 tests pass.
 
 - 2026-12-12: **B7 step 3, grid paper.** Cause: grid lines turn into thousands of thin dashes that get bridged and grab terminals. Now dropped on such pages (`ruling.remove_dashes`). Dev: full exact 27 to 28, relaxed 33 to 34, grid 1/4 to 2/4, no silent wrong. Only one grid drawing tested.

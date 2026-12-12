@@ -2,6 +2,7 @@ import pytest
 from app.config import checks_catalogue, skills
 from app.schemas import Claim
 from app.sim import run_checks, simulate
+from app.sim.builder import build
 from app.sim.checks import REGISTRY, CheckContext
 from app.sim.claims import compare_claims, parse_claim
 
@@ -148,3 +149,25 @@ def test_k03_state_claims() -> None:
     assert ids == ["C04_LED_REVERSED", "K03_CLAIM_STATE"]
     k3 = vs[1]
     assert k3.evidence["claimed_state"] == "on" and k3.evidence["simulated_state"] == "off"
+
+
+@pytest.mark.parametrize(
+    "specs",
+    [
+        # unread battery value: the LED must still be able to conduct
+        [
+            ("V1", "battery", None, "N1", "N0"),
+            ("R1", "resistor", None, "N1", "N2"),
+            ("D1", "led", None, "N2", "N0"),
+        ],
+        # series RC: no DC current, but the path is complete
+        [
+            ("V1", "battery", 9, "N1", "N0"),
+            ("R1", "resistor", 100, "N1", "N2"),
+            ("C1", "capacitor", None, "N2", "N0"),
+        ],
+    ],
+)
+def test_no_false_open_circuit(specs) -> None:
+    nl = build(specs)
+    assert "C06_OPEN_CIRCUIT" not in {v.check_id for v in run_checks(nl, simulate(nl))}
