@@ -1,6 +1,6 @@
 # CircuitSight: live status and roadmap
 
-**Last updated:** 2026-12-12 (about day 8) · **Target:** deployed within 4 days, by 2026-12-16 · **Tests:** 402 passing, plus 2 end-to-end on real photos; web 18 · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
+**Last updated:** 2026-12-12 (about day 8) · **Target:** deployed within 4 days, by 2026-12-16 · **Tests:** 402 passing (plus 135 with ngspice in the container), plus 2 end-to-end on real photos; web 18 · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
 
 Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]` in progress, `[ ]` not started, `[!]` blocked (the blocker is written next to it). The detailed story is in [docs/devlog.md](docs/devlog.md), the original plan in [docs/12-roadmap-30-days.md](docs/12-roadmap-30-days.md).
 
@@ -8,7 +8,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** building and testing the API container (C3, C4).
+- **Doing:** nothing running. Everything that needs no key, account or photo from you is done up to deploy.
 - **Next up:** deploy, following [docs/deploy.md](docs/deploy.md). Accuracy tuning (grid paper, LED) stays paused until after deploy.
 - **Waiting on you:** one API key in `.env` (then run `scripts/llm_check.py`), 5 to 10 phone photos of hand-drawn circuits, Fly and Vercel sign-in, the OK to push, B5b (not blocking deploy).
 
@@ -17,7 +17,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [x] 2. Fix what breaks in point 1 (see update log)
 - [~] 3. Real LLM for verbalizer and tutor: code ready for a Gemini or Claude key, never run with one (needs your key)
 - [ ] 4. Test on your phone photos, fix large problems (needs your photos)
-- [ ] 5. API container with ngspice inside
+- [x] 5. API container with ngspice inside (built and tested locally, 546 MB image, 424 MB memory in use)
 - [x] 6. Privacy and safety check (no keys in code, logs or git history; EXIF stripped; 30-day deletion; delete button; rate limits; mains-voltage reply)
 - [ ] 7. Host API and web (needs your sign-in)
 - [ ] 8. Final phone test on the live link
@@ -81,8 +81,8 @@ Not before deploy: model training, more accuracy tuning, student pilot, demo vid
 ### Phase C: make it a product (days 15–21)
 - [ ] **C1.** Real LLM run of the verbalizer and tutor; confirm the validator rejects invented mistakes and numbers `[!]` needs one API key in `.env` from you, then `uv run python scripts/llm_check.py`
 - [x] **C2.** End-to-end test written and passing (`tests/e2e/`, real detector and photos, no LLM). Skipped on machines without the model and CGHD photos
-- [ ] **C3.** Install ngspice and test the real simulator path (today only the pure-Python fallback runs)
-- [ ] **C4.** Deploy the API (CPU container) and the web app; LangSmith tracing check
+- [x] **C3.** Real ngspice tested inside the API container: same verdict as the fallback on all 135 test circuits, currents within 2.7% below 0.3 A (8.9% for an LED with no resistor)
+- [~] **C4.** Container, `fly.toml` and [docs/deploy.md](docs/deploy.md) ready; tracing code in place, not checked against LangSmith. `[!]` hosting needs your sign-in
 - [ ] **C5.** Gate G3: real phone photo to result within the latency budget
 
 ### Phase D: prove it and write it up (days 22–30)
@@ -114,7 +114,7 @@ Not before deploy: model training, more accuracy tuning, student pilot, demo vid
 | 3 | Circled symbols read as `other` | open, synthetic fix failed |
 | 4 | Val is thin: all 60 val LEDs come from only 2 people (drafters 21 and 22) | open, step B1c |
 | 5 | Detector trained only on CGHD, never measured on student phone photos | open, step D1 |
-| 6 | ngspice not installed locally | open, step C3 |
+| 6 | ngspice not installed on Windows; it runs in the container and in CI | **closed 2026-12-12** (C3) |
 | 7 | LLM and VLM parts not run end to end (no key). The Gemini adapter is tested with fakes only | open, step C1 |
 | 8 | Pipeline never run on real phone photos | open, step C5 |
 | 9 | Retrains are slow (the 1024 px run took 3 h 18 min measured, plus a queue wait that was never measured) and the Kaggle GPU queue is unpredictable | accepted, retrain only with evidence |
@@ -144,7 +144,7 @@ Not before deploy: model training, more accuracy tuning, student pilot, demo vid
 - Put API keys in `.env` (I never type keys)
 - Sign in to Kaggle and Chrome when asked
 - Provide real hand-drawn photos for the test set; arrange the pilot and consent for minors
-- Install ngspice if you want the real simulator path tested
+- Create the Fly.io account (asks for a payment card) and sign in to Vercel
 
 ---
 
@@ -156,6 +156,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- 2026-12-12: **API container.** Photo to first result in 1.5 to 2.5 s on this laptop (2 CPUs, 2 GB limit) with real ngspice; claim, tutor, what-if and delete all answered. Docker Desktop did not start because of dead socket files; its `run` folder was renamed to `run.stale-20261212`.
 - 2026-12-12: **Privacy and safety.** Photos, results and chats are erased after 30 days; "Delete my data" on the first page; rate limits; a fixed warning when a student mentions mains voltage (docs/16 asked for it, it was missing). Git history scanned: no keys, no photos.
 - 2026-12-12: **Values and bulbs.** Without a key the app now asks for each written value. Lamps and LEDs glow when current flows. Numbers that rest on an assumed lamp resistance are no longer shown or used against the student (C04, C05, C10, claims). The planted-error circuit `switch_lamp_6v` got a drawn lamp value for this reason.
 - 2026-12-12: **Tried in the browser with the real API.** Claims, tutor, what-if and delete work on a drawn lamp circuit and one real photo (9 V, 100 and 480 ohm: 15.5 mA, correct). Found and fixed: the second upload hung on "Uploading…", the polarity question showed no mark, a what-if did not change the schematic. 40-photo score unchanged (28 exact, 34 relaxed).
