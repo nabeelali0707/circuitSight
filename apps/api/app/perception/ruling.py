@@ -119,3 +119,23 @@ def remove_ruling(
         erase = (band > 0) & ~crossing & thin
         out &= ~erase
     return out, len(lines)
+
+
+def remove_dashes(ink: BoolImg, cfg: dict[str, Any]) -> tuple[BoolImg, int]:
+    """On paper whose printed grid binarises as thousands of thin dashes, drop those dashes.
+
+    A dash is a connected piece of ink that is thin everywhere. Pen strokes have some thick
+    part, so a whole stroke survives, however faint its thinner stretches. Only runs when there
+    are so many thin pieces that the page must be a printed grid (plain paper has a few).
+    """
+    u = ink.astype(np.uint8)
+    n, lab = cv2.connectedComponents(u)
+    dt = cv2.distanceTransform(u, cv2.DIST_L2, 3)
+    peak = np.zeros(n, np.float32)
+    np.maximum.at(peak, np.asarray(lab.ravel(), dtype=np.int64), dt.ravel())
+    thin = peak <= float(cfg["thin_dt"])
+    thin[0] = False  # background
+    count = int(thin.sum())
+    if count < int(cfg["min_thin_pieces"]):
+        return ink, 0
+    return ink & ~thin[lab], count

@@ -52,6 +52,10 @@ wires:
   gap_px: 18
   touch_px: 8               # an endpoint this close to another wire joins it at any angle
   attach_px: 14
+  dashes:                   # printed grid that binarises into many thin dashes
+    enabled: true
+    thin_dt: 2.0            # a piece of ink never thicker than this (half-width, px) is a dash
+    min_thin_pieces: 800    # only on pages with this many such pieces (plain paper has far fewer)
   ruling:                   # printed paper lines: long straight strokes that leave the drawing
     enabled: true
     min_len_frac: 0.30      # Hough line at least this share of the long image side
