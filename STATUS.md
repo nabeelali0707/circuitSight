@@ -1,6 +1,6 @@
 # CircuitSight: live status and roadmap
 
-**Last updated:** 2026-12-12 (about day 8) · **Target:** deployed within 4 days, by 2026-12-16 · **Tests:** 391 passing, plus 2 end-to-end on real photos · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
+**Last updated:** 2026-12-12 (about day 8) · **Target:** deployed within 4 days, by 2026-12-16 · **Tests:** 402 passing, plus 2 end-to-end on real photos; web 18 · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
 
 Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]` in progress, `[ ]` not started, `[!]` blocked (the blocker is written next to it). The detailed story is in [docs/devlog.md](docs/devlog.md), the original plan in [docs/12-roadmap-30-days.md](docs/12-roadmap-30-days.md).
 
@@ -8,17 +8,17 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 ## 1. Right now
 
-- **Doing:** nothing running. Accuracy tuning (grid paper, LED) is paused until after deploy.
-- **Next up:** the roadmap in section 3, in order (C1 needs your key, so C4 deploy next). The deploy list below is only a short view for the owner.
-- **Waiting on you:** API key in `.env`, 5 to 10 phone photos of hand-drawn circuits, hosting account sign-in, B5b (not blocking deploy).
+- **Doing:** building and testing the API container (C3, C4).
+- **Next up:** deploy, following [docs/deploy.md](docs/deploy.md). Accuracy tuning (grid paper, LED) stays paused until after deploy.
+- **Waiting on you:** one API key in `.env` (then run `scripts/llm_check.py`), 5 to 10 phone photos of hand-drawn circuits, Fly and Vercel sign-in, the OK to push, B5b (not blocking deploy).
 
 ### Deploy list (target 2026-12-16)
-- [x] 1. Whole app running locally: photo to feedback (API on 40 photos; web screen with the real API on one photo, 2026-12-12; no LLM yet)
-- [~] 2. Fix what breaks in point 1 (three fixed, see update log)
-- [ ] 3. Real LLM for verbalizer and tutor (needs your key)
+- [x] 1. Whole app running locally: photo to feedback (API on 40 photos; web screen with the real API on two circuits, including claims, tutor and what-if, 2026-12-12; no LLM yet)
+- [x] 2. Fix what breaks in point 1 (see update log)
+- [~] 3. Real LLM for verbalizer and tutor: code ready for a Gemini or Claude key, never run with one (needs your key)
 - [ ] 4. Test on your phone photos, fix large problems (needs your photos)
 - [ ] 5. API container with ngspice inside
-- [ ] 6. Privacy and safety check (no keys in code or logs, EXIF stripped)
+- [x] 6. Privacy and safety check (no keys in code, logs or git history; EXIF stripped; 30-day deletion; delete button; rate limits; mains-voltage reply)
 - [ ] 7. Host API and web (needs your sign-in)
 - [ ] 8. Final phone test on the live link
 
@@ -79,7 +79,7 @@ Not before deploy: model training, more accuracy tuning, student pilot, demo vid
 - [~] **B7** (parked 2026-12-12; step 1 measured and not passed, steps 2 to 4 shipped): paper-line lattice detector `perception/lattice.py`. Dev 38/40 kind right (threshold tuned there); unseen: 13/16 ruled/grid found, 6 false alarms among 49 simple photos. Detector only measures; pipeline unchanged. Step 1b (synthetic): wire recall 1.00, false ink 0.80-0.90 vs bar 0.02; best stand-in 0.22. Real photos (4, hand-traced draft): recall 1.00, false ink 0.45-0.74. Step 2 (tracer drops ruling by geometry): full exact 24 to 27 of 40. Step 3 (grid dashes): 28 of 40.
 
 ### Phase C: make it a product (days 15–21)
-- [ ] **C1.** Real LLM run of the verbalizer and tutor; confirm the validator rejects invented mistakes and numbers `[!]` needs API keys in `.env` from you
+- [ ] **C1.** Real LLM run of the verbalizer and tutor; confirm the validator rejects invented mistakes and numbers `[!]` needs one API key in `.env` from you, then `uv run python scripts/llm_check.py`
 - [x] **C2.** End-to-end test written and passing (`tests/e2e/`, real detector and photos, no LLM). Skipped on machines without the model and CGHD photos
 - [ ] **C3.** Install ngspice and test the real simulator path (today only the pure-Python fallback runs)
 - [ ] **C4.** Deploy the API (CPU container) and the web app; LangSmith tracing check
@@ -115,7 +115,7 @@ Not before deploy: model training, more accuracy tuning, student pilot, demo vid
 | 4 | Val is thin: all 60 val LEDs come from only 2 people (drafters 21 and 22) | open, step B1c |
 | 5 | Detector trained only on CGHD, never measured on student phone photos | open, step D1 |
 | 6 | ngspice not installed locally | open, step C3 |
-| 7 | LLM and VLM parts not run end to end (no `.env`) | open, step C1 |
+| 7 | LLM and VLM parts not run end to end (no key). The Gemini adapter is tested with fakes only | open, step C1 |
 | 8 | Pipeline never run on real phone photos | open, step C5 |
 | 9 | Retrains are slow (the 1024 px run took 3 h 18 min measured, plus a queue wait that was never measured) and the Kaggle GPU queue is unpredictable | accepted, retrain only with evidence |
 | 10 | Nothing pushed to a remote; no backup | **fixed 2026-12-09**: pushed `main` to `origin` (github.com/nabeelali0707/circuitSight) |
@@ -134,6 +134,8 @@ Not before deploy: model training, more accuracy tuning, student pilot, demo vid
 | 2026-12-09 | Circled-LED copies tried, not adopted (ADR-0012); active model stays `0e5f260a` |
 | 2026-12-09 | Gate G1 failed on LED: hybrid second look on look-alike families, local classifier → VLM → ask (ADR-0013) |
 | 2026-12-09 | Local second-look classifier: auto-accepting low-score calls is unusable (0.77 at 59 false LEDs), but as an ask-only policy it reaches 0.78 right-or-asked with 16 false auto-accepted LEDs and 0.52 questions per photo. Decision: adopt ask-only, wire it in (B1b) (see ADR-0013 outcome note) |
+| 2026-12-12 | Ask the student for values that cannot be read; never show or judge by an assumed value (ADR-0016) |
+| 2026-12-12 | First deployment: one machine, SQLite on a volume, Fly.io and Vercel (ADR-0017) |
 
 ---
 
@@ -154,6 +156,9 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- 2026-12-12: **Privacy and safety.** Photos, results and chats are erased after 30 days; "Delete my data" on the first page; rate limits; a fixed warning when a student mentions mains voltage (docs/16 asked for it, it was missing). Git history scanned: no keys, no photos.
+- 2026-12-12: **Values and bulbs.** Without a key the app now asks for each written value. Lamps and LEDs glow when current flows. Numbers that rest on an assumed lamp resistance are no longer shown or used against the student (C04, C05, C10, claims). The planted-error circuit `switch_lamp_6v` got a drawn lamp value for this reason.
+- 2026-12-12: **Tried in the browser with the real API.** Claims, tutor, what-if and delete work on a drawn lamp circuit and one real photo (9 V, 100 and 480 ohm: 15.5 mA, correct). Found and fixed: the second upload hung on "Uploading…", the polarity question showed no mark, a what-if did not change the schematic. 40-photo score unchanged (28 exact, 34 relaxed).
 - 2026-12-12: **Web app on the real API, locally.** One photo: upload, polarity question, simulate, note shown, no console errors. Component values written on the drawing (9 V, 100 ohm) are not read without a VLM key, so claims cannot be checked yet. Tutor and what-if not tried in the browser.
 - 2026-12-12: **C2, first full run through the API.** Only 6 of 40 dev photos got through: the blur gate (threshold 60, never tuned) rejected 32 readable photos. Now 8, chosen with `eval/blur_gate_probe.py` (blurred copies of the same photos): 39 of 40 complete, 1 abstains. One blurred copy gave a wrong netlist with no question at scores 5.8 and 1.1, both now rejected. Real phone blur not yet tested.
 - 2026-12-12: **Two false "open circuit" errors fixed (C06).** An unread battery value was simulated as 1 V, too low for any LED; a series capacitor was reported as a missing path. On the 40 reference netlists C06 went from 30 to 12, all with a switch simulated as open. 2 new tests. Still open: LangGraph warns it will one day refuse our checkpoint types.
