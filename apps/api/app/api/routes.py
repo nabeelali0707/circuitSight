@@ -9,6 +9,7 @@ from typing import Any, Literal
 from fastapi import (
     APIRouter,
     BackgroundTasks,
+    Depends,
     File,
     Form,
     HTTPException,
@@ -36,6 +37,14 @@ router = APIRouter(prefix="/v1")
 
 def svc(request: Request) -> Service:
     return request.app.state.service  # type: ignore[no-any-return]
+
+
+def limit_uploads(request: Request) -> None:
+    request.app.state.upload_limit(request)
+
+
+def limit_tutor(request: Request) -> None:
+    request.app.state.tutor_limit(request)
 
 
 class SessionIn(BaseModel):
@@ -80,7 +89,11 @@ def create_session(body: SessionIn, request: Request) -> dict[str, str]:
     return {"session_id": svc(request).create_session(body.student_id, body.assignment_id)}
 
 
-@router.post("/sessions/{session_id}/submissions", status_code=202)
+@router.post(
+    "/sessions/{session_id}/submissions",
+    status_code=202,
+    dependencies=[Depends(limit_uploads)],
+)
 async def create_submission(
     session_id: str,
     request: Request,
@@ -196,7 +209,7 @@ def confirm(
     return {"resumed": True}
 
 
-@router.post("/submissions/{sub_id}/tutor")
+@router.post("/submissions/{sub_id}/tutor", dependencies=[Depends(limit_tutor)])
 def tutor_turn(sub_id: str, body: TutorIn, request: Request) -> TutorOut:
     """Empty text opens the conversation; each reply returns the next hint (docs/07 §3)."""
     reply = svc(request).tutor_turn(sub_id, body.text.strip() or None)
@@ -226,3 +239,11 @@ def counterfactual(sub_id: str, body: CounterfactualIn, request: Request) -> Cou
 @router.get("/students/{student_id}/mastery")
 def mastery(student_id: str, request: Request) -> dict[str, Any]:
     return {"skills": svc(request).mastery.student_mastery(student_id)}
+
+
+@router.delete("/students/{student_id}", status_code=204)
+def delete_student(student_id: str, request: Request) -> Response:
+    """Right to erasure (docs/16). The random id lives only on the student's device."""
+    if not svc(request).delete_student(student_id):
+        raise HTTPException(404, "unknown student")
+    return Response(status_code=204)

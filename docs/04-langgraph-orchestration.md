@@ -105,8 +105,8 @@ class AnalysisState(BaseModel):
 | `polarity` | components + crops → polarity, polarity_conf | Geometry votes + VLM crop votes (see [05](05-perception-pipeline.md)). Low agreement → `Ambiguity(kind="polarity")` |
 | `wires` | binarized image + component masks → wire graph, junction decisions | Ambiguous crossings → `Ambiguity(kind="junction_vs_crossover")` |
 | `netlist` | wire graph + terminals → `nets` | Union-find; ground selection; value parsing |
-| `validate_netlist` | nets + ambiguities → route | Computes `risk = Σ impact` over unresolved ambiguities |
-| `hitl_confirm` | ambiguities → `confirmations` | `interrupt()` with ≤ 3 highest-impact questions; resume applies the answers, then re-runs `netlist` |
+| `validate_netlist` | nets + ambiguities → route | Computes `risk = Σ impact` over unresolved ambiguities, not counting missing values (ADR-0016) |
+| `hitl_confirm` | ambiguities → `confirmations` | `interrupt()` with ≤ 3 highest-impact questions plus optional value fields (ADR-0016); resume applies the answers, then re-runs `netlist` |
 | `parse_claims` | claims_raw → `claims` | Regex grammar plus an LLM fallback with a strict schema |
 | `simulate` | nets + components → `sim` | ngspice batch → MNA fallback |
 | `checks` | nets + components + sim → `violations` | Runs the catalogue in `config/checks.yaml` |

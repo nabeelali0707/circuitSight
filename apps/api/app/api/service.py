@@ -2,18 +2,31 @@
 
 from __future__ import annotations
 
+import os
 import secrets
 import sqlite3
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import structlog
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
+from pydantic import BaseModel
+from sqlalchemy import delete, select
 
+from app import schemas
 from app.config import REPO_ROOT
+from app.db.models import (
+    MasteryEvent,
+    Student,
+    Submission,
+    TutorSessionState,
+    TutorTurn,
+    utcnow,
+)
 from app.db.models import Session as DbSession
-from app.db.models import Student, Submission, TutorSessionState, TutorTurn
 from app.db.session import session_factory
 from app.graph.graph import build_analysis_graph, to_result
 from app.graph.perceiver import Perceiver
@@ -25,6 +38,13 @@ from app.schemas import AnalysisResult, DiffItem, RedrawDiff, Violation
 from app.storage import ArtifactStore
 
 log = structlog.get_logger()
+
+# our own models are the only custom types a checkpoint may contain
+CHECKPOINT_TYPES = [
+    (schemas.__name__, name)
+    for name, obj in vars(schemas).items()
+    if isinstance(obj, type) and issubclass(obj, BaseModel) and obj.__module__ == schemas.__name__
+]
 
 
 def new_id(prefix: str) -> str:
@@ -47,8 +67,11 @@ class Service:
         Path(cp).parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(cp, check_same_thread=False)
         self.llm = llm if llm is not None else get_client("strong")
+        self.checkpoints = SqliteSaver(
+            self._conn, serde=JsonPlusSerializer(allowed_msgpack_modules=CHECKPOINT_TYPES)
+        )
         self.graph = build_analysis_graph(
-            SqliteSaver(self._conn),
+            self.checkpoints,
             perceiver=perceiver,
             store=self.store,
             llm=self.llm,
@@ -81,6 +104,8 @@ class Service:
                     image_uri=image_uri,
                     claims_raw=claims,
                     parent_submission_id=parent,
+                    delete_after=utcnow()
+                    + timedelta(days=int(os.environ.get("RETENTION_DAYS") or 30)),
                 )
             )
 
@@ -98,8 +123,8 @@ class Service:
         self._after_run(sub_id)
 
     def resume(self, sub_id: str, answers: dict[str, str]) -> None:
-        try:
-            self.graph.invoke(Command(resume=answers), self._cfg(sub_id))
+        try:  # LangGraph ignores an empty resume value, so "all left blank" needs a placeholder
+            self.graph.invoke(Command(resume=answers or {"_": ""}), self._cfg(sub_id))
         except Exception:
             log.exception("graph_resume_failed", submission_id=sub_id)
             self._set_status(sub_id, "error")
@@ -190,6 +215,42 @@ class Service:
                 list(outcomes.items()),
                 [v.check_id for v in res.violations],
             )
+
+    # ------------------------------------------------------------------ deletion (docs/16)
+    def _delete_submissions(self, ids: list[str]) -> None:
+        for sid in ids:
+            self.store.delete(sid)
+            self.checkpoints.delete_thread(sid)
+        with self.sf() as db, db.begin():  # tutor turns and state go with the row (FK cascade)
+            db.execute(delete(Submission).where(Submission.id.in_(ids)))
+
+    def purge_expired(self) -> int:
+        """Delete photos, results and chats past their retention date."""
+        with self.sf() as db:
+            ids = list(db.scalars(select(Submission.id).where(Submission.delete_after < utcnow())))
+        if ids:
+            self._delete_submissions(ids)
+            log.info("purged_expired", n=len(ids))
+        return len(ids)
+
+    def delete_student(self, student_id: str) -> bool:
+        """Erase everything stored for one pseudonymous id."""
+        with self.sf() as db:
+            if db.get(Student, student_id) is None:
+                return False
+            ids = list(
+                db.scalars(
+                    select(Submission.id)
+                    .join(DbSession, Submission.session_id == DbSession.id)
+                    .where(DbSession.student_id == student_id)
+                )
+            )
+        self._delete_submissions(ids)
+        with self.sf() as db, db.begin():
+            db.execute(delete(MasteryEvent).where(MasteryEvent.student_id == student_id))
+            db.execute(delete(DbSession).where(DbSession.student_id == student_id))
+            db.execute(delete(Student).where(Student.id == student_id))
+        return True
 
     # ------------------------------------------------------------------ tutor
     def _student_level(self, sub_id: str) -> str:

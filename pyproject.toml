@@ -28,6 +28,7 @@ dependencies = [
     "structlog",
     "httpx",
     "alembic>=1.13",
+    "python-dotenv",
 ]
 
 [project.optional-dependencies]

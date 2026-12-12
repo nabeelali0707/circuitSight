@@ -126,7 +126,7 @@ def _bases() -> list[Base]:
             [
                 ("V1", "battery", 6, "N1", "N0"),
                 ("S1", "switch_closed", None, "N1", "N2"),
-                ("LMP1", "lamp", None, "N2", "N3"),
+                ("LMP1", "lamp", 100, "N2", "N3"),  # drawn value: R1's voltage depends on it
                 ("R1", "resistor", 100, "N3", "N0"),
                 GND,
             ],

@@ -171,3 +171,14 @@ def test_k03_state_claims() -> None:
 def test_no_false_open_circuit(specs) -> None:
     nl = build(specs)
     assert "C06_OPEN_CIRCUIT" not in {v.check_id for v in run_checks(nl, simulate(nl))}
+
+
+def test_lamp_claims() -> None:
+    # lamp drawn "backwards" (b at the +): it still glows, so "bulb is on" is right
+    nl = build([("V1", "battery", 9, "N1", "N0"), ("LMP1", "lamp", None, "N0", "N1")])
+    ctx = CheckContext()
+    claims = [parse_claim("bulb is on"), parse_claim("I = 20 mA")]
+    assert claims[0].state == "on"
+    # no resistance on the drawing: the current is our assumption, never a student error
+    assert compare_claims(claims, nl, simulate(nl), ctx) == []
+    assert "LMP1" in ctx.skipped["K"]

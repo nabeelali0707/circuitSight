@@ -6,6 +6,7 @@ illumination correction (divide by background, CLAHE) -> Sauvola binarization ->
 
 from __future__ import annotations
 
+import contextlib
 import io
 from dataclasses import dataclass
 from typing import Any
@@ -18,6 +19,11 @@ from skimage.filters import threshold_sauvola
 
 from app.config import thresholds
 from app.perception.netlist import PerceptionError
+
+with contextlib.suppress(ImportError):  # optional extra "heic": iPhone photos
+    from pillow_heif import register_heif_opener
+
+    register_heif_opener()
 
 U8 = npt.NDArray[np.uint8]
 F64 = npt.NDArray[np.float64]

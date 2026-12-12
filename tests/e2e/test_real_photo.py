@@ -51,7 +51,7 @@ def test_photo_to_feedback(key: str, tmp_path: Path) -> None:
         res = c.get(f"/v1/submissions/{sid}").json()
         if res["status"] == "needs_confirmation":
             _, interrupts = service.snapshot(sid)
-            answers = {q["id"]: q["options"][0] for q in interrupts[0].value["questions"]}
+            answers = {q["id"]: (q["options"] or [""])[0] for q in interrupts[0].value["questions"]}
             c.post(f"/v1/submissions/{sid}/confirmations", json={"answers": answers})
             res = c.get(f"/v1/submissions/{sid}").json()
 

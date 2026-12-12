@@ -126,6 +126,9 @@ def test_perceiver_reads_values_and_asks_when_unreadable() -> None:
     assert not [a for a in out.ambiguities if a.kind == "value_unreadable"]
     assert any("numeric checks skipped" in i for i in out.issues)
 
+    out = PipelinePerceiver(detector=FakeDetector(dets), ask_values=True).perceive(pp)
+    assert [a.component for a in out.ambiguities if a.kind == "value_unreadable"] == ["R1"]
+
 
 def test_png_bytes_grayscale_and_rgb() -> None:
     assert png_bytes(np.zeros((5, 5), np.uint8)).startswith(b"\x89PNG")

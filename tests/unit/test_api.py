@@ -201,3 +201,46 @@ def test_warped_image_endpoint(tmp_path) -> None:
         with c.stream("GET", f"/v1/submissions/{sid}/events") as stream:
             body = "".join(stream.iter_text())
         assert '"size": [' in body  # quality_gate reports the warped size for the overlay
+
+
+def test_delete_student_and_retention(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+    with make_client(tmp_path, StubPerceiver(led_circuit(True))) as c:
+        svc = c.app.state.service
+        sid = _upload(c, _session(c), _photo()).json()["submission_id"]
+        c.post(f"/v1/submissions/{sid}/tutor", json={"text": ""})
+        assert svc.purge_expired() == 0 and (tmp_path / "art" / sid).exists()
+        assert c.delete("/v1/students/stu_abc123").status_code == 204
+        assert c.get(f"/v1/submissions/{sid}").status_code == 404
+        assert not (tmp_path / "art" / sid).exists()
+        assert c.delete("/v1/students/stu_abc123").status_code == 404
+
+        monkeypatch.setenv("RETENTION_DAYS", "-1")
+        old = _upload(c, _session(c), _photo()).json()["submission_id"]
+        assert svc.purge_expired() == 1
+        assert c.get(f"/v1/submissions/{old}").status_code == 404
+
+
+def test_upload_rate_limit(tmp_path) -> None:
+    from app.api.limits import RateLimit
+
+    with make_client(tmp_path, StubPerceiver(led_circuit(False))) as c:
+        c.app.state.upload_limit = RateLimit(per_client=1, total=10, window_s=60)
+        ses = _session(c)
+        assert _upload(c, ses, _photo()).status_code == 202
+        assert _upload(c, ses, _photo()).status_code == 429
+    lim = RateLimit(per_client=2, total=3, window_s=10)
+    assert [lim.allow(k, 0.0) for k in ("a", "a", "a", "b", "c")] == [
+        True,
+        True,
+        False,
+        True,
+        False,
+    ]
+    assert lim.allow("a", 11.0)
+
+
+def test_checkpoints_accept_only_our_types(tmp_path, caplog) -> None:
+    with make_client(tmp_path, StubPerceiver(led_circuit(True))) as c:
+        sid = _upload(c, _session(c), _photo()).json()["submission_id"]
+        assert c.get(f"/v1/submissions/{sid}").json()["netlist"]["components"]
+    assert "unregistered type" not in caplog.text

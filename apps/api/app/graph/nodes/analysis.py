@@ -172,7 +172,8 @@ class Nodes:
                 "events": _event("validate_netlist", ok=False),
             }
         unresolved = [a for a in state.ambiguities if a.id not in state.confirmations]
-        risk = round(sum(a.impact for a in unresolved), 6)
+        # a missing value only makes numeric checks skip, so it never forces an abstention
+        risk = round(sum(a.impact for a in unresolved if a.kind != "value_unreadable"), 6)
         return {
             "risk": risk,
             "events": _event("validate_netlist", risk=risk, unresolved=len(unresolved)),
@@ -180,10 +181,12 @@ class Nodes:
 
     def hitl_confirm(self, state: AnalysisState) -> Update:
         n = int(thresholds()["max_questions"])
-        top = sorted(
-            (a for a in state.ambiguities if a.id not in state.confirmations),
-            key=lambda a: -a.impact,
-        )[:n]
+        open_ = [a for a in state.ambiguities if a.id not in state.confirmations]
+        top = sorted((a for a in open_ if a.kind != "value_unreadable"), key=lambda a: -a.impact)[
+            :n
+        ]
+        # values are quick text fields and may be left empty (ADR-0016)
+        top += [a for a in open_ if a.kind == "value_unreadable"]
         answers = interrupt(
             {"type": "confirmation_required", "questions": [a.model_dump() for a in top]}
         )
@@ -350,7 +353,10 @@ def route_after_validate(state: AnalysisState) -> str:
     if state.status == "abstained":
         return "abstain"
     th = thresholds()
-    if state.risk == 0:
+    values_open = state.confirm_rounds < 1 and any(
+        a.kind == "value_unreadable" and a.id not in state.confirmations for a in state.ambiguities
+    )
+    if state.risk == 0 and not values_open:
         return "parse_claims"
     if state.confirm_rounds < 1 and state.risk <= float(th["hitl_max"]):
         return "hitl_confirm"

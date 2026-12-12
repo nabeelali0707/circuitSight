@@ -208,6 +208,19 @@ def test_value_answer_is_parsed_and_used(tmp_path) -> None:
     assert res.netlist.component("R1").value_si == 4700.0
 
 
+def test_values_never_cause_abstention_and_may_stay_empty(tmp_path) -> None:
+    po = _value_question(led_circuit(False))
+    po.ambiguities = [
+        po.ambiguities[0].model_copy(update={"id": f"value:{i}", "component": "R1"})
+        for i in range(8)  # 8 x 0.5 would be over hitl_max if values counted as risk
+    ]
+    graph, cfg, out = _run(tmp_path, StubPerceiver(po), _photo())
+    assert len(out["__interrupt__"][0].value["questions"]) == 8
+    res = to_result(graph.invoke(Command(resume={"value:0": ""}), cfg))
+    assert res.status == "complete" and res.sim is not None
+    assert res.sim.placeholder_values == ["R1"]
+
+
 def test_switch_answer_sets_kind(tmp_path) -> None:
     po = led_circuit(False)
     po.ambiguities = [

@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import re
 
+from app.config import components_cfg
 from app.schemas import DIODE_KINDS, KIND_ROLES, SOURCE_KINDS, Claim, Netlist, SimResult, Violation
 from app.sim.checks.base import CheckContext, make, r3
+from app.sim.spice import simulate
 from app.sim.values import ValueParseError, parse_value
 
 _NUM = r"(?P<val>[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?\s*(?:[pnuµmkKM]?\s*(?:V|v|A|a|volts?|amps?)?))"
@@ -107,6 +109,15 @@ def _resolve_component(name: str, netlist: Netlist) -> str | None:
     return matches[0] if len(matches) == 1 else None
 
 
+def _with_other_lamps(netlist: Netlist, lamps: list[str]) -> SimResult:
+    """Simulate again with the unlabelled lamps at twice the assumed resistance."""
+    ohm = 2 * float(components_cfg()["lamp"]["default_ohm"])
+    comps = [
+        c.model_copy(update={"value_si": ohm}) if c.id in lamps else c for c in netlist.components
+    ]
+    return simulate(netlist.model_copy(update={"components": comps}))
+
+
 def compare_claims(
     claims: list[Claim],
     netlist: Netlist,
@@ -128,6 +139,15 @@ def compare_claims(
     out: list[Violation] = []
     net_ids = {n.id.upper(): n.id for n in netlist.nets}
     sources = [c.id for c in netlist.components if c.kind in SOURCE_KINDS]
+    nominal = [c.id for c in netlist.components if c.kind == "lamp" and c.value_si is None]
+    alt = _with_other_lamps(netlist, nominal) if nominal and claims else None
+
+    def assumed(now: float, other: float) -> bool:
+        """The number rests on our assumed lamp resistance, not on the student's drawing."""
+        if abs(now - other) <= 0.01 * max(abs(now), abs(other)):
+            return False  # e.g. two equal lamps in series share the voltage at any resistance
+        ctx.skipped["K"] = "missing values: " + ",".join(nominal)
+        return True
 
     for cl in claims:
         if cl.parsed_by == "none" or cl.quantity is None:
@@ -138,6 +158,8 @@ def compare_claims(
             if cid is None or netlist.component(cid).kind not in DIODE_KINDS | {"lamp"}:
                 continue
             i_ma = sim.branch_i.get(cid, 0.0) * 1000
+            if netlist.component(cid).kind == "lamp":
+                i_ma = abs(i_ma)  # a lamp has no direction; its a/b order is arbitrary
             ion = float(th["led_ion_mA"])
             sim_state = "on" if i_ma >= ion else "off"
             if sim_state != cl.state:
@@ -165,6 +187,8 @@ def compare_claims(
             net = labels.get(name.lower()) or net_ids.get(name.upper())
             if net is not None:
                 simulated = sim.node_v.get(net)
+                if alt and simulated is not None and assumed(simulated, alt.node_v.get(net, 0.0)):
+                    continue
             else:
                 cid = _resolve_component(name, netlist)
                 if cid is None:
@@ -177,6 +201,10 @@ def compare_claims(
                 if n1 is None or n2 is None:
                     continue
                 simulated = abs(sim.node_v.get(n1, 0.0) - sim.node_v.get(n2, 0.0))
+                if alt and assumed(
+                    simulated, abs(alt.node_v.get(n1, 0.0) - alt.node_v.get(n2, 0.0))
+                ):
+                    continue
                 comps = [cid]
             if simulated is None:
                 continue
@@ -205,6 +233,8 @@ def compare_claims(
                 if cid is None:
                     continue
             simulated = abs(sim.branch_i.get(cid, 0.0))
+            if alt and assumed(simulated, abs(alt.branch_i.get(cid, 0.0))):
+                continue
             claimed = abs(cl.value_si)
             tol = max(
                 float(th["claim_rel_tol"]) * simulated, float(th["claim_abs_tol_mA"]) / 1000.0

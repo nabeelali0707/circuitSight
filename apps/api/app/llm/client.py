@@ -3,8 +3,9 @@
 - Every call names a prompt file and a Pydantic output schema; the response is validated.
 - Responses are cached on disk keyed by (provider, model, prompt version, rendered input) so
   dev runs and evals are reproducible and cheap.
-- Adapters: Anthropic is implemented. Google/OpenAI adapters are left for when keys are
-  available (docs/20 Q1); selecting them raises LLMUnavailable rather than guessing an API.
+- Adapters: Anthropic and Google (Gemini). One key is enough: a tier whose provider has no key
+  uses the other provider. Any provider failure raises LLMUnavailable; callers then fall back to
+  templates or to asking the student.
 - Note: current Claude models reject sampling parameters (temperature), so "temperature 0 for
   eval" is replaced by the response cache for determinism. Recorded in versions.
 """
@@ -18,12 +19,21 @@ import os
 from pathlib import Path
 from typing import Any, Protocol, TypeVar
 
+import structlog
 from pydantic import BaseModel
 
 from app.config import REPO_ROOT
 from app.llm.prompts import load_prompt
 
+log = structlog.get_logger()
 T = TypeVar("T", bound=BaseModel)
+
+TIMEOUT_S = 60.0
+DEFAULT_MODEL = {"anthropic": "claude-opus-5-5", "google": "gemini-flash-latest"}
+KEY_VARS = {
+    "anthropic": ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"),
+    "google": ("GOOGLE_API_KEY", "GEMINI_API_KEY"),
+}
 
 CACHE_DIR = Path(os.environ.get("CIRCUITSIGHT_LLM_CACHE", REPO_ROOT / ".cache" / "llm"))
 
@@ -71,14 +81,14 @@ class AnthropicBackend:
         except ImportError as exc:  # optional dependency group "llm"
             raise LLMUnavailable("anthropic SDK not installed (uv sync --extra llm)") from exc
         self._anthropic = anthropic
-        self._client = anthropic.Anthropic()
+        self._client = anthropic.Anthropic(timeout=TIMEOUT_S)
         self.model = model
 
     def complete_json(
         self, prompt: str, schema: dict[str, Any], images: list[bytes] | None = None
     ) -> str:
         a = self._anthropic
-        content: str | list[dict[str, Any]] = prompt
+        content: Any = prompt
         if images:  # PNG crops of single symbols/labels only (never full photos: docs/16)
             content = [
                 {
@@ -104,12 +114,58 @@ class AnthropicBackend:
             raise LLMUnavailable(f"API error {exc.status_code}") from exc
         except a.APIConnectionError as exc:
             raise LLMUnavailable("connection error") from exc
+        except TypeError as exc:  # the SDK raises this when it finds no credentials
+            raise LLMUnavailable("no Anthropic credentials") from exc
         if resp.stop_reason == "refusal":
             raise LLMUnavailable("model declined")
         text = next((b.text for b in resp.content if b.type == "text"), None)
         if text is None:
             raise LLMUnavailable("no text block in response")
         return str(text)
+
+
+class GoogleBackend:
+    name = "google"
+
+    def __init__(self, model: str) -> None:
+        try:
+            from google import genai
+            from google.genai import errors, types
+        except ImportError as exc:  # optional dependency group "llm"
+            raise LLMUnavailable("google-genai not installed (uv sync --extra llm)") from exc
+        self._errors, self._types = errors, types
+        self._client = genai.Client(
+            api_key=_key("google"), http_options=types.HttpOptions(timeout=int(TIMEOUT_S * 1000))
+        )
+        self.model = model
+
+    def complete_json(
+        self, prompt: str, schema: dict[str, Any], images: list[bytes] | None = None
+    ) -> str:
+        import httpx
+
+        t = self._types
+        contents: list[Any] = [
+            t.Part.from_bytes(data=img, mime_type="image/png") for img in images or []
+        ]
+        contents.append(prompt)
+        try:
+            resp = self._client.models.generate_content(
+                model=self.model,
+                contents=contents,
+                config=t.GenerateContentConfig(
+                    temperature=0,
+                    response_mime_type="application/json",
+                    response_json_schema=schema,
+                ),
+            )
+        except self._errors.APIError as exc:
+            raise LLMUnavailable(f"API error {exc.code}") from exc
+        except httpx.HTTPError as exc:
+            raise LLMUnavailable("connection error") from exc
+        if not resp.text:  # blocked or empty
+            raise LLMUnavailable("no text in response")
+        return str(resp.text)
 
 
 class LLMClient:
@@ -159,15 +215,30 @@ class LLMClient:
         return f"{self.backend.name}:{self.backend.model}"
 
 
+def _key(provider: str) -> str | None:
+    return next((os.environ[v] for v in KEY_VARS[provider] if os.environ.get(v)), None)
+
+
+def _choose(tier: str) -> tuple[str, str] | None:
+    """(provider, model) for a tier: the configured one, else whichever provider has a key."""
+    provider = os.environ.get(f"LLM_PROVIDER_{tier}", "").strip().lower()
+    model = os.environ.get(f"LLM_MODEL_{tier}", "").strip()
+    if provider in KEY_VARS and _key(provider):
+        return provider, model or DEFAULT_MODEL[provider]
+    other = next((p for p in KEY_VARS if _key(p)), None)
+    # LLM_MODEL_* names a model of the configured provider, so it does not apply to another one
+    return (other, DEFAULT_MODEL[other]) if other else None
+
+
 def get_client(tier: str = "strong") -> LLMClient | None:
-    """Return a configured client, or None when no provider is configured (templates then)."""
-    provider = os.environ.get(f"LLM_PROVIDER_{tier.upper()}", "")
-    model = os.environ.get(f"LLM_MODEL_{tier.upper()}", "")
-    if not provider:
+    """Return a configured client, or None when no provider has a key (templates then)."""
+    choice = _choose(tier.upper())
+    if choice is None:
         return None
-    if provider == "anthropic":
-        try:
-            return LLMClient(AnthropicBackend(model or "claude-opus-5-5"))
-        except LLMUnavailable:
-            return None
-    return None  # google/openai adapters: not implemented yet
+    provider, model = choice
+    backend = AnthropicBackend if provider == "anthropic" else GoogleBackend
+    try:
+        return LLMClient(backend(model))
+    except LLMUnavailable as exc:
+        log.warning("llm_unavailable", provider=provider, reason=str(exc))
+        return None

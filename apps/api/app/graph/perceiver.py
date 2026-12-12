@@ -226,13 +226,17 @@ def _read_values(
     texts: list[Detection],
     pp: Preprocessed,
     reader: ValueReader | None,
+    ask: bool = False,
 ) -> tuple[list[Component], list[Ambiguity], list[str]]:
-    """Assign value labels to components and read them; unreadable labels become questions."""
+    """Assign value labels to components and read them; unreadable labels become questions.
+
+    Without a reader, `ask` turns every label into a question (ADR-0016); else they are skipped.
+    """
     th = thresholds()
     labels = assign_labels(comps, [t.bbox for t in texts])
     if not labels:
         return comps, [], []
-    if reader is None:
+    if reader is None and not ask:
         return comps, [], ["value labels not read (no VLM configured): numeric checks skipped"]
     accept = float(th["value_read_accept"])
     impact = float(th["impact"]["value_unreadable_needed"])
@@ -243,7 +247,8 @@ def _read_values(
         if box is None:
             out.append(c)
             continue
-        decision = decide_value(c.kind, reader(crop_box(pp.rgb, box)), accept)
+        reading = reader(crop_box(pp.rgb, box)) if reader else ValueReading("", 0.0, False)
+        decision = decide_value(c.kind, reading, accept)
         out.append(
             c.model_copy(update={"value_text": decision.value_text, "value_si": decision.value_si})
         )
@@ -275,6 +280,7 @@ class PipelinePerceiver:
         second_look: SecondLook | None = None,
         learned_polarity: LearnedPolarity | None = None,
         use_learned_polarity: bool = True,
+        ask_values: bool = False,
     ) -> None:
         self._detector = detector
         self.second_look = second_look
@@ -284,6 +290,7 @@ class PipelinePerceiver:
         self.switch_reader = switch_reader
         self.value_reader = value_reader
         self.mirror_vote = mirror_vote
+        self.ask_values = ask_values
 
     @classmethod
     def from_env(cls) -> PipelinePerceiver:
@@ -293,7 +300,7 @@ class PipelinePerceiver:
 
         client = get_client("fast")
         if client is None:
-            return cls()
+            return cls(ask_values=True)
         r = VLMReaders(client)
         return cls(voter=r.polarity, switch_reader=r.switch, value_reader=r.value)
 
@@ -340,7 +347,9 @@ class PipelinePerceiver:
             comps, ink, pp.rgb, self.voter, mirror=self.mirror_vote, learned=self._get_learned()
         )
         comps, sw_ambs = _switch_ambiguities(pol.components, pp, self.switch_reader)
-        comps, val_ambs, val_issues = _read_values(comps, texts, pp, self.value_reader)
+        comps, val_ambs, val_issues = _read_values(
+            comps, texts, pp, self.value_reader, self.ask_values
+        )
         crossovers = [d.bbox for d in dets if d.cls == "crossover"]
         wires = trace_wires(ink, comps, crossovers)
 

@@ -87,7 +87,7 @@
    "polarity_conf": 1.0,
    "polarized": false,
    "value_text": null,
-   "value_si": null,
+   "value_si": 100.0,
    "value_nominal": false,
    "terminals": [
     {
