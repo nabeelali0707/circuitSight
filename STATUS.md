@@ -142,6 +142,8 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- 2026-12-12: **B7 step 4, terminal attach.** The diode anode failed because a tiny dash crumb counted as a rival wire. Crumbs under 20 px are now ignored. Dev: GT-box exact 33 to 34 of 40; full pipeline unchanged (28 exact, 34 relaxed), no silent wrong. 389 tests pass.
+
 - 2026-12-12: **B7 step 3, grid paper.** Cause: grid lines turn into thousands of thin dashes that get bridged and grab terminals. Now dropped on such pages (`ruling.remove_dashes`). Dev: full exact 27 to 28, relaxed 33 to 34, grid 1/4 to 2/4, no silent wrong. Only one grid drawing tested.
 
 - 2026-12-12: **B7 step 2.** Tracer now erases printed ruling lines (long straight strokes that leave the drawing and reach the photo edge; `perception/ruling.py`). Dev set: GT-box exact 31 to 32 of 40, full pipeline exact 24 to 27, relaxed 30 to 33, still no silent wrong. Grid paper unchanged (dashed lines not found). Settings chosen on the dev set, so optimistic. 4 new tests, 386 pass.

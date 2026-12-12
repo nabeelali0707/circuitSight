@@ -62,3 +62,7 @@ Diagnosis first: on grid paper the printed lines binarise into thousands of thin
 Fix: when a page has at least 800 ink pieces that are thin everywhere (peak half-width <= 2.0 px), drop them. A pen stroke has some thicker part, so it survives, including its faint stretches. Pages with fewer pieces are untouched.
 Dev result (same 40 photos, settings chosen on them): GT boxes grid 0/4 to 1/4 exact (pair F1 0.81 to 0.92), others unchanged; full pipeline exact 27 to 28, relaxed 33 to 34, grid 1/4 to 2/4; silent wrong 0. Wire recall on the hand-traced grid photo stays 1.00 and false ink drops from 0.74 to 0.37.
 Caveats: only one grid drawing (C16, 4 photos) in the dev set, so the 800 and 2.0 limits are not validated on other grid paper; a page with a very faint pen on grid paper could lose strokes. Remaining C16 misses are mostly the D1 anode terminal (placed mid-box while the wire leaves lower) and the top wire of C1.
+
+## Step 4: the diode anode terminal (strip search ignores crumbs)
+Correction to step 3's guess: the D1 anode was not badly placed. The strip search (terminal to wire straight out of the box edge) refused to choose because a tiny leftover piece of a few pixels counted as a rival wire, and could even be picked itself. Now pieces under 20 skeleton pixels are neither a target nor a rival (test added, fails without the fix).
+Dev result: GT boxes exact 33 to 34 of 40 (grid 1 to 2 of 4); full pipeline unchanged (28 exact, 34 relaxed); silent wrong 0.

@@ -23,6 +23,7 @@ node for a crossover is just a relabelling of its segment ends.
 from __future__ import annotations
 
 import math
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -287,6 +288,9 @@ def _pairing(dirs: list[tuple[float, float]]) -> list[tuple[int, int]]:
     return best
 
 
+STRIP_MIN_NET_PX = 20
+
+
 def _strip_attach(
     xy: tuple[float, float],
     box: tuple[float, float, float, float] | None,
@@ -320,17 +324,34 @@ def _strip_attach(
         return None
     dist = np.hypot(xs[ok] - xy[0], ys[ok] - xy[1])
     order = np.argsort(dist)
-    best = int(ok[order[0]])
-    kb = key_of(int(sk_pts[best][0]), int(sk_pts[best][1]))
-    if kb is None:
-        return None
-    for j in order[1:]:
-        if dist[j] > dist[order[0]] + 6:
+    sizes = _net_sizes(sk_pts, key_of, uf)
+    best: int | None = None
+    best_root, best_dist = "", 0.0
+    for j in order:
+        key = key_of(int(sk_pts[ok[j]][0]), int(sk_pts[ok[j]][1]))
+        if key is None:
+            continue
+        root = uf.find(key)
+        # a crumb of a few pixels (paper dash, stroke tail) is neither a wire nor a rival
+        if sizes.get(root, 0) < STRIP_MIN_NET_PX:
+            continue
+        if best is None:
+            best, best_root, best_dist = int(ok[j]), root, float(dist[j])
+        elif dist[j] > best_dist + 6:
             break
-        kj = key_of(int(sk_pts[ok[j]][0]), int(sk_pts[ok[j]][1]))
-        if kj is not None and uf.find(kj) != uf.find(kb):
+        elif root != best_root:
             return None
     return best
+
+
+def _net_sizes(
+    sk_pts: npt.NDArray[np.int_],
+    key_of: Callable[[int, int], str | None],
+    uf: UnionFind,
+) -> Counter[str]:
+    """Number of skeleton pixels in each net."""
+    keys = (key_of(int(r), int(c)) for r, c in sk_pts)
+    return Counter(uf.find(k) for k in keys if k is not None)
 
 
 # ------------------------------------------------------------------ main entry
