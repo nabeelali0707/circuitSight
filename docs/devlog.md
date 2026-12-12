@@ -35,3 +35,4 @@
 - 2026-12-11: **Terminal placement.** 9 of 320 terminals were unattached: the terminal is guessed at the middle of the box edge but wires leave at corners. Added a strip search (32 px). GT-mode exact 28 to 31 of 40; full pipeline did not move (the gaining photos already passed there). No silent failures among the remaining misses.
 - 2026-12-12: **B7 step 1.** Paper-line (ruled/grid) detector in `perception/lattice.py`, measure only. 38/40 dev kind right, 13/16 on hand-checked unseen ruled/grid photos (below 90% bar). See `docs/research/b7-paper-lattice.md`.
 - 2026-12-12: **B7 step 1b.** `eval/wire_recall.py`: synthetic recall 1.00, false ink 0.80-0.90 on ruled/grid (bar 0.02); whole-image pen level gets 0.22. Real recall unmeasured.
+- 2026-12-12: **B7 step 1c.** `eval/real_wire_recall.py` + 4 hand-traced draft wire sets: real recall 1.00, false ink 0.45-0.74; pen filter loses wire on C4_P1 (0.84).

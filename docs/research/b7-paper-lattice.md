@@ -29,3 +29,17 @@ Pixel ground truth exists only for synthetic scenes (5 drawings, 3 px pen at 160
 Findings: (1) the shipped mask never loses wire here, but 80-90% of its ink on ruled/grid paper is printed line (plain paper: 0). Far above 0.02, so the plan is not met by the baseline. (2) Taking the pen level from the whole image, not from the ink, cut false ink to about 0.22 with no recall loss, the best of five. The ink percentile fails because on grid paper the ink is mostly line, so "the darkest fifth of ink" is line. (3) Still above 0.02 (p90 0.89).
 Caveats: the pen is darker than the printed lines by construction, so recall 1.0 is optimistic. On real photos pen vs line colour has no fixed rule (my earlier check: C3 reversed). The B2 real-photo test showed pen-level filters delete thin wires. Real-photo wire recall is NOT measured: no pixel labels exist; it needs hand-traced wires on a few ruled/grid photos.
 Verdict: stop condition (recall < 0.85) not hit; continue condition (false <= 0.02) not met. Nothing adopted.
+
+## Step 1c: real photos, hand-traced wires (`eval/real_wire_recall.py`, rows in `b7-real-wire-recall.json`)
+4 dev photos (3 ruled, 1 grid: d1_C3_D1_P1, d1_C3_D1_P3, d1_C4_D1_P1, d2_C16_D1_P1). Wire polylines in `eval/datasets/dev_wires/` were read by eye from a coordinate overlay (draft, one annotator, error about 8 px, so the match tolerance is 10 px); the overlay check shows them sitting on the drawn wires. recall = polyline samples (outside component boxes) with ink within 10 px; false = ink pixels (outside boxes and text) farther than 20 px from every wire.
+
+| Photo | Baseline recall / false | Whole-image pen level recall / false |
+|---|---|---|
+| C3_P1 ruled | 1.00 / 0.68 | 1.00 / 0.22 |
+| C3_P3 ruled | 1.00 / 0.45 | 1.00 / 0.31 |
+| C4_P1 ruled | 1.00 / 0.66 | **0.84** / 0.60 |
+| C16_P1 grid | 1.00 / 0.74 | 1.00 / 0.50 |
+
+Findings: the shipped ink mask loses no wire on any of the four, so the stop condition (recall < 0.85) is not near; but 45-74% of its ink is not wire (printed lines mostly), far above the 0.02 bar. The whole-image pen filter lowers false ink to 0.22-0.60 but costs wire on one photo (C4_P1, recall 0.84, teal pen paler than the lines), the same colour problem as before. Not adopted.
+Caveats: 4 photos, easy single-loop drawings, draft labels, generous 10 px tolerance, "false" also counts any unmasked text or symbol strokes outside boxes. Recall 1.0 only says the ink is there, not that the tracer joins it correctly.
+Conclusion for step 1: recall is fine, false ink is the whole problem, and no simple colour rule removes it safely. Step 2 (scored connection candidates with a user query) should be about the *tracer* ignoring printed lines, not about cleaning the ink.

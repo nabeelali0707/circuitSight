@@ -1,0 +1,54 @@
+{
+ "photo": "d1_C3_D1_P3",
+ "status": "draft",
+ "annotator": "claude-draft-by-eye",
+ "tolerance_note": "hand-read from a coordinate overlay, error about 8 px",
+ "wires": [
+  [
+   [
+    130,
+    655
+   ],
+   [
+    120,
+    515
+   ],
+   [
+    398,
+    522
+   ]
+  ],
+  [
+   [
+    640,
+    556
+   ],
+   [
+    790,
+    556
+   ],
+   [
+    803,
+    765
+   ]
+  ],
+  [
+   [
+    802,
+    874
+   ],
+   [
+    800,
+    1048
+   ],
+   [
+    155,
+    1055
+   ],
+   [
+    135,
+    874
+   ]
+  ]
+ ]
+}

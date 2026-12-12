@@ -64,7 +64,7 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 - [x] **B5a.** Draft reference netlists for real photos ([b5-dev-set.md](docs/research/b5-dev-set.md)): 40 CGHD photos, 11 drawings, 9 circuits in `eval/datasets/dev/` (16 photos from dev drafters, 24 from train drafters for wire tracing only; 28 plain, 8 ruled, 4 grid), terminal-pair labels via `devset.pairs`, tools and 11 tests. **Small, easy and labelled by one AI annotator**; the dataset's rotation labels confirm my reading of all 3 diodes/LEDs.
 - [ ] **B5b.** A human second annotator checks a sample of the drafts and the agreement is recorded `[!]` needs you (about 20 minutes with the overlays)
 - [x] **B6.** Netlist exact-match measured on the 40-photo draft dev set ([b6-real-dev-results.md](docs/research/b6-real-dev-results.md), `eval/real_dev.py`): **full pipeline 23/40 = 57.5% (95% CI 42 to 71)**, relaxed 65%, pair F1 0.91; with ground-truth boxes 25/40 = 62.5%. All GT-mode failures are wire-structure errors (none polarity) and every one raised a "dangling wire" question. Plain paper 20/28, ruled 3/8, grid 0/4 (confounded by circuit). Labels are one annotator's draft, so this is not a verified result.
-- [ ] **B7 step 1** (measured, not passed): paper-line lattice detector `perception/lattice.py`. Dev 38/40 kind right (threshold tuned there); unseen: 13/16 ruled/grid found, 6 false alarms among 49 simple photos. Detector only measures; pipeline unchanged. Step 1b (synthetic): wire recall 1.00, false ink 0.80-0.90 vs bar 0.02; best stand-in 0.22. Real-photo recall still unmeasured.
+- [ ] **B7 step 1** (measured, not passed): paper-line lattice detector `perception/lattice.py`. Dev 38/40 kind right (threshold tuned there); unseen: 13/16 ruled/grid found, 6 false alarms among 49 simple photos. Detector only measures; pipeline unchanged. Step 1b (synthetic): wire recall 1.00, false ink 0.80-0.90 vs bar 0.02; best stand-in 0.22. Real photos (4, hand-traced draft): recall 1.00, false ink 0.45-0.74.
 
 ### Phase C: make it a product (days 15–21)
 - [ ] **C1.** Real LLM run of the verbalizer and tutor; confirm the validator rejects invented mistakes and numbers `[!]` needs API keys in `.env` from you
@@ -141,6 +141,8 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 ---
 
 ## 8. Update log (newest first)
+
+- 2026-12-12: **B7 step 1c, real wire recall.** Hand-traced (draft, by eye) wires on 4 ruled/grid photos. Shipped ink mask: wire recall 1.00 on all four, but 45-74% of its ink is not wire. A whole-image pen filter cuts that to 22-60% yet loses wire on one photo (recall 0.84). Not adopted. Recall is not the problem; printed-line ink is.
 
 - 2026-12-12: **B7 step 1b, wire recall.** On synthetic thin-pen scenes (only place with pixel truth) the shipped ink mask keeps 100% of wire but 80-90% of its ink on ruled/grid paper is printed line (bar: 2%). Pen level taken from the whole image cut that to about 22% with no wire loss; not adopted. Real-photo recall unmeasured (needs hand-traced wires).
 
