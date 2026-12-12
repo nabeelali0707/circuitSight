@@ -40,7 +40,6 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('apps/web/package.json') != '' }}
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
