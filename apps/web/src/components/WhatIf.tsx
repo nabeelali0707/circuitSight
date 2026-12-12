@@ -6,12 +6,12 @@ import { counterfactual } from "@/lib/api";
 import { assumedParts } from "@/lib/glow";
 import { t } from "@/lib/i18n";
 import { si } from "@/lib/palette";
-import type { Component, CounterfactualOut, EditOp } from "@/lib/types";
+import type { Component, CounterfactualOut, EditOp, PartEdit } from "@/lib/types";
 
 interface Props {
   sid: string;
   part: Component | null;
-  onResult: (out: CounterfactualOut | null) => void;
+  onResult: (out: CounterfactualOut, edit: PartEdit) => void;
 }
 
 const POLAR = new Set(["led", "diode", "battery", "dc_source"]);
@@ -47,7 +47,7 @@ function PartWhatIf({ sid, part, onResult }: Props & { part: Component }) {
     try {
       const res = await counterfactual(sid, op, part.id, value);
       setOut(res);
-      onResult(res);
+      onResult(res, { component: part.id, op, value });
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("state.error"));

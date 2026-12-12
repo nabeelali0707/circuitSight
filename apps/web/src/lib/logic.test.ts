@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { chain } from "@/components/Overlay";
-import { flowDirection, place } from "@/components/Schematic";
+import { editParts, flowDirection, place, type SchematicPart } from "@/components/Schematic";
 import { sliderToValue, valueToSlider } from "@/components/WhatIf";
 import { optionLabel, polarityMark, visibleQuestions } from "@/components/ConfirmSheet";
 import { netColor, GROUND, si } from "@/lib/palette";
@@ -136,6 +136,14 @@ describe("lamps and assumed values", () => {
     expect(polarityMark(q, [part("battery", "pos", "neg")])).toEqual({ xy: [1, 1], label: "+" });
     expect(polarityMark(q, [part("led", "anode", "cathode")])).toEqual({ xy: [2, 2], label: "bar" });
     expect(polarityMark({ ...q, kind: "component_class" }, [part("led", "anode", "cathode")])).toBeNull();
+  });
+
+  it("shows a what-if edit on the schematic", () => {
+    const led: SchematicPart = { id: "D1", kind: "led", bbox: [0, 0, 9, 9], terminals: [{ id: "x", role: "anode", xy: [0, 0] }, { id: "y", role: "cathode", xy: [9, 0] }] };
+    const r: SchematicPart = { id: "R1", kind: "resistor", bbox: [0, 0, 9, 9], terminals: [], value_si: 100 };
+    expect(editParts([led, r], { component: "D1", op: "flip" })[0].terminals.map((x) => x.role)).toEqual(["cathode", "anode"]);
+    expect(editParts([led, r], { component: "R1", op: "set_value", value: 2000 })[1].value_si).toBe(2000);
+    expect(editParts([led, r], null)).toEqual([led, r]);
   });
 
   it("shows three questions plus all value fields", () => {

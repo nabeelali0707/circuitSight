@@ -3,7 +3,7 @@
 import { chain } from "@/components/Overlay";
 import { assumedParts } from "@/lib/glow";
 import { KIND_COLORS, netColor, SEVERITY, si } from "@/lib/palette";
-import type { BBox, ComponentKind, Net, SimResult, Terminal, Violation } from "@/lib/types";
+import type { BBox, ComponentKind, Net, PartEdit, SimResult, Terminal, Violation } from "@/lib/types";
 
 export interface SchematicPart {
   id: string;
@@ -47,6 +47,20 @@ const UNIT: Partial<Record<ComponentKind, string>> = {
   dc_source: "V",
   capacitor: "F",
 };
+
+const FLIP: Record<string, string> = { pos: "neg", neg: "pos", anode: "cathode", cathode: "anode", a: "b", b: "a" };
+
+/** The parts as they are in a what-if result (same edits as the server's sim/edits.py). */
+export function editParts(parts: SchematicPart[], edit: PartEdit | null): SchematicPart[] {
+  if (!edit) return parts;
+  return parts.map((p) => {
+    if (p.id !== edit.component) return p;
+    if (edit.op === "set_value") return { ...p, value_si: edit.value };
+    if (edit.op === "toggle_switch") return { ...p, kind: p.kind === "switch_open" ? "switch_closed" : "switch_open" };
+    if (edit.op === "flip") return { ...p, terminals: p.terminals.map((x) => ({ ...x, role: FLIP[x.role] ?? x.role })) };
+    return p;
+  });
+}
 
 /** Place parts where the student drew them, snapped to a grid (pure; exported for tests). */
 export function place(parts: SchematicPart[]): Placed[] {
@@ -166,10 +180,10 @@ function CurrentArrow({ part, ends, horizontal, sim, maxI, sized }: {
   const width = sized ? 1.5 + 4.5 * (Math.abs(i) / maxI) : 3;
   return (
     <g>
-      <line x1={ax} y1={ay} x2={bx} y2={by} stroke="#0072B2" strokeWidth={width} />
+      <line x1={ax} y1={ay} x2={bx} y2={by} stroke="var(--accent)" strokeWidth={width} />
       <path
         d={`M${bx + dx * 7},${by + dy * 7} L${bx - dy * 5},${by + dx * 5} L${bx + dy * 5},${by - dx * 5} Z`}
-        fill="#0072B2"
+        fill="var(--accent)"
       />
       <title>{sized ? `I(${part.id}) = ${si(Math.abs(i), "A")}` : `Current flows through ${part.id}`}</title>
     </g>
@@ -193,7 +207,7 @@ export default function Schematic({ parts, nets, sim, violations, highlight, lit
 
   return (
     <figure className="w-full overflow-hidden rounded-2xl border border-line bg-card text-foreground">
-      <svg viewBox={`0 0 ${W} ${height}`} className="block h-auto w-full" role="img" aria-label="Clean schematic with node voltages">
+      <svg viewBox={`0 0 ${W + M} ${height}`} className="block h-auto w-full" role="img" aria-label="Clean schematic with node voltages">
         <defs>
           <radialGradient id="glow-schematic">
             <stop offset="0" stopColor="#FFD23F" stopOpacity="0.95" />
@@ -231,7 +245,7 @@ export default function Schematic({ parts, nets, sim, violations, highlight, lit
               key={part.id}
               transform={`translate(${c[0]},${c[1]})`}
               className="cursor-pointer"
-              style={{ color: sev ? SEVERITY[sev].color : KIND_COLORS[part.kind] }}
+              style={{ color: `color-mix(in oklab, ${sev ? SEVERITY[sev].color : KIND_COLORS[part.kind]} var(--ink), white)` }}
               onClick={() => onSelect?.(part.id)}
               onMouseEnter={() => onHover?.([part.id])}
               onMouseLeave={() => onHover?.([])}

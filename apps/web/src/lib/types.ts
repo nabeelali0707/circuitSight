@@ -113,3 +113,9 @@ export interface CounterfactualOut {
 }
 
 export type EditOp = "flip" | "remove" | "set_value" | "toggle_switch";
+
+export interface PartEdit {
+  component: string;
+  op: EditOp;
+  value?: number;
+}

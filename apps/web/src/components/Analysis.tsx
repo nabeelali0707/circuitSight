@@ -9,13 +9,13 @@ import FeedbackCard from "@/components/FeedbackCard";
 import LightStatus from "@/components/LightStatus";
 import Overlay from "@/components/Overlay";
 import ProgressRail from "@/components/ProgressRail";
-import Schematic, { type SchematicPart } from "@/components/Schematic";
+import Schematic, { editParts, type SchematicPart } from "@/components/Schematic";
 import TutorPanel from "@/components/TutorPanel";
 import WhatIf from "@/components/WhatIf";
 import { confirm, imageUrl } from "@/lib/api";
 import { assumedParts, lights } from "@/lib/glow";
 import { t } from "@/lib/i18n";
-import type { CounterfactualOut, RedrawDiff } from "@/lib/types";
+import type { CounterfactualOut, PartEdit, RedrawDiff } from "@/lib/types";
 import { useAnalysis } from "@/lib/useAnalysis";
 
 function DiffBanner({ diff }: { diff: RedrawDiff }) {
@@ -40,7 +40,7 @@ export default function Analysis() {
   const [selected, setSelected] = useState<string | null>(null);
   const [tutorOpen, setTutorOpen] = useState(false);
   const [focusViolation, setFocusViolation] = useState<string | null>(null);
-  const [whatIf, setWhatIf] = useState<CounterfactualOut | null>(null);
+  const [whatIf, setWhatIf] = useState<{ out: CounterfactualOut; edit: PartEdit } | null>(null);
   const [pane, setPane] = useState<"sketch" | "schematic">("sketch");
   const [naturalSize, setNaturalSize] = useState<[number, number] | null>(null);
 
@@ -73,7 +73,7 @@ export default function Analysis() {
     return ids;
   }, [hover, focusViolation, violations]);
   const selectedPart = res?.netlist?.components.find((c) => c.id === selected) ?? null;
-  const sim = whatIf?.after ?? res?.sim ?? null;
+  const sim = whatIf?.out.after ?? res?.sim ?? null;
   const status = res?.status ?? "running";
   const lightStates = lights(parts, sim);
   const lit = new Set(lightStates.filter((l) => l.on).map((l) => l.id));
@@ -118,7 +118,7 @@ export default function Analysis() {
           <h2 className="mb-2 hidden font-semibold md:block">{t("pane.schematic")}</h2>
           {parts.length ? (
             <Schematic
-              parts={parts}
+              parts={editParts(parts, whatIf?.edit ?? null)}
               nets={nets}
               sim={sim}
               violations={violations}
@@ -187,7 +187,7 @@ export default function Analysis() {
 
       {status === "complete" && (
         <div className="grid gap-4 md:grid-cols-2">
-          <WhatIf sid={sid} part={selectedPart} onResult={setWhatIf} />
+          <WhatIf sid={sid} part={selectedPart} onResult={(out, edit) => setWhatIf({ out, edit })} />
           {tutorOpen && violations.length > 0 && <TutorPanel sid={sid} onRedraw={redraw} onFocusViolation={setFocusViolation} />}
         </div>
       )}

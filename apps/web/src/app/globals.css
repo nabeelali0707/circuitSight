@@ -8,6 +8,7 @@
   --line: #e4e2dc;
   --accent: #0072b2;
   --on-accent: #ffffff;
+  --ink: 100%; /* share of a palette colour in drawn symbols; the rest is white */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,6 +20,7 @@
     --line: #2e2e2e;
     --accent: #56b4e9;
     --on-accent: #10202b;
+    --ink: 60%;
   }
 }
 
