@@ -1,6 +1,6 @@
 # CircuitSight: live status and roadmap
 
-**Last updated:** 2026-12-12 (about day 8) · **Target:** deployed within 4 days, by 2026-12-16 · **Tests:** 402 passing (plus 135 with ngspice in the container), plus 2 end-to-end on real photos; web 18 · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
+**Last updated:** 2026-12-13 (about day 8) · **Target:** deployed within 4 days, by 2026-12-16 · **Tests:** 407 passing (plus 135 with ngspice in the container), plus 2 end-to-end on real photos; web 18 · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
 
 Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]` in progress, `[ ]` not started, `[!]` blocked (the blocker is written next to it). The detailed story is in [docs/devlog.md](docs/devlog.md), the original plan in [docs/12-roadmap-30-days.md](docs/12-roadmap-30-days.md).
 
@@ -10,12 +10,12 @@ Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]
 
 - **Doing:** nothing running. Everything that needs no key, account or photo from you is done up to deploy.
 - **Next up:** deploy, following [docs/deploy.md](docs/deploy.md). Accuracy tuning (grid paper, LED) stays paused until after deploy.
-- **Waiting on you:** one API key in `.env` (then run `scripts/llm_check.py`), 5 to 10 phone photos of hand-drawn circuits, Fly and Vercel sign-in, the OK to push, B5b (not blocking deploy).
+- **Waiting on you:** 5 to 10 phone photos of hand-drawn circuits, Fly and Vercel sign-in, the OK to push, B5b (not blocking deploy).
 
 ### Deploy list (target 2026-12-16)
-- [x] 1. Whole app running locally: photo to feedback (API on 40 photos; web screen with the real API on two circuits, including claims, tutor and what-if, 2026-12-12; no LLM yet)
+- [x] 1. Whole app running locally: photo to feedback (API on 40 photos; web screen with the real API on two circuits, including claims, tutor and what-if, 2026-12-12; with real Gemini on one drawn circuit, 2026-12-13)
 - [x] 2. Fix what breaks in point 1 (see update log)
-- [~] 3. Real LLM for verbalizer and tutor: code ready for a Gemini or Claude key, never run with one (needs your key)
+- [x] 3. Real LLM for verbalizer, tutor and value reading (Gemini, `gemini-3.5-flash-lite`; Claude not tried)
 - [ ] 4. Test on your phone photos, fix large problems (needs your photos)
 - [x] 5. API container with ngspice inside (built and tested locally, 546 MB image, 424 MB memory in use)
 - [x] 6. Privacy and safety check (no keys in code, logs or git history; EXIF stripped; 30-day deletion; delete button; rate limits; mains-voltage reply)
@@ -79,7 +79,7 @@ Not before deploy: model training, more accuracy tuning, student pilot, demo vid
 - [~] **B7** (parked 2026-12-12; step 1 measured and not passed, steps 2 to 4 shipped): paper-line lattice detector `perception/lattice.py`. Dev 38/40 kind right (threshold tuned there); unseen: 13/16 ruled/grid found, 6 false alarms among 49 simple photos. Detector only measures; pipeline unchanged. Step 1b (synthetic): wire recall 1.00, false ink 0.80-0.90 vs bar 0.02; best stand-in 0.22. Real photos (4, hand-traced draft): recall 1.00, false ink 0.45-0.74. Step 2 (tracer drops ruling by geometry): full exact 24 to 27 of 40. Step 3 (grid dashes): 28 of 40.
 
 ### Phase C: make it a product (days 15–21)
-- [ ] **C1.** Real LLM run of the verbalizer and tutor; confirm the validator rejects invented mistakes and numbers `[!]` needs one API key in `.env` from you, then `uv run python scripts/llm_check.py`
+- [x] **C1.** Real LLM run of the verbalizer and tutor (Gemini, 10 planted circuits and one claim): 10 of 11 explanations and 19 of 24 hints came from the LLM, the rest were rejected by the validator and replaced by templates
 - [x] **C2.** End-to-end test written and passing (`tests/e2e/`, real detector and photos, no LLM). Skipped on machines without the model and CGHD photos
 - [x] **C3.** Real ngspice tested inside the API container: same verdict as the fallback on all 135 test circuits, currents within 2.7% below 0.3 A (8.9% for an LED with no resistor)
 - [~] **C4.** Container, `fly.toml` and [docs/deploy.md](docs/deploy.md) ready; tracing code in place, not checked against LangSmith. `[!]` hosting needs your sign-in
@@ -115,7 +115,8 @@ Not before deploy: model training, more accuracy tuning, student pilot, demo vid
 | 4 | Val is thin: all 60 val LEDs come from only 2 people (drafters 21 and 22) | open, step B1c |
 | 5 | Detector trained only on CGHD, never measured on student phone photos | open, step D1 |
 | 6 | ngspice not installed on Windows; it runs in the container and in CI | **closed 2026-12-12** (C3) |
-| 7 | LLM and VLM parts not run end to end (no key). The Gemini adapter is tested with fakes only | open, step C1 |
+| 7 | LLM parts run with real Gemini. Reading values and polarity with it is tried on one clean drawing only, not on real photos | partly open |
+| 7b | Gemini free tier: calls start failing (429) after about 5 to 10 a minute, so several students at once would get template text | open, before the pilot |
 | 8 | Pipeline never run on real phone photos | open, step C5 |
 | 9 | Retrains are slow (the 1024 px run took 3 h 18 min measured, plus a queue wait that was never measured) and the Kaggle GPU queue is unpredictable | accepted, retrain only with evidence |
 | 10 | Nothing pushed to a remote; no backup | **fixed 2026-12-09**: pushed `main` to `origin` (github.com/nabeelali0707/circuitSight) |
@@ -156,6 +157,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- 2026-12-13: **C1, first real LLM run (Gemini).** It found four bugs the fakes had hidden: the default model name no longer exists; the JSON schema dropped the field called "title", so every explanation failed; the LLM called a lamp an LED (parts now go with their kind, and the validator rejects the wrong word); "Give me a hint" was taken as asking for the answer. Raw field names and solver noise are also kept out of the text. In the browser: 9 V and polarity read without questions, feedback and tutor from Gemini.
 - 2026-12-12: **CI had never run.** The workflow file was invalid, so every push so far showed a failure without starting a job. Fixed; the first real run passed on GitHub (API with ngspice, and web) on commit `f9245a8`.
 - 2026-12-12: **API container.** Photo to first result in 1.5 to 2.5 s on this laptop (2 CPUs, 2 GB limit) with real ngspice; claim, tutor, what-if and delete all answered. Docker Desktop did not start because of dead socket files; its `run` folder was renamed to `run.stale-20261212`.
 - 2026-12-12: **Privacy and safety.** Photos, results and chats are erased after 30 days; "Delete my data" on the first page; rate limits; a fixed warning when a student mentions mains voltage (docs/16 asked for it, it was missing). Git history scanned: no keys, no photos.

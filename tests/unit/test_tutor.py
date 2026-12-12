@@ -12,7 +12,9 @@ from app.llm.tutor import (
     MAINS_SAFETY,
     MAX_TURNS,
     TutorState,
+    classify_reply,
     diff_violations,
+    generate_hint,
     start,
     step,
     template_hint,
@@ -79,7 +81,7 @@ def test_every_template_hint_passes_the_contract(check_id: str, level: int) -> N
         check_id=check_id,
         severity=meta["severity"],
         skill=meta["skill"],
-        components=["R1"],
+        components=["D1" if check_id.startswith(("C04", "C05")) else "R1"],  # LED checks
         evidence=ev,
         source="claim" if meta["type"] == "claim" else meta["type"],
     )
@@ -183,3 +185,53 @@ def test_hint_without_numbers_when_a_lamp_value_is_assumed() -> None:
     v = C05.model_copy(update={"check_id": "C04_LED_REVERSED", "evidence": {"assumed": "LMP1"}})
     hint = template_hint(v, 3)
     assert "{" not in hint and "blocks the current" in hint
+
+
+def test_hint_may_not_call_a_lamp_an_led() -> None:
+    """Seen with Gemini on 2026-12-13: 'the LED component labeled LMP1'."""
+    v = Violation(
+        id="V-001",
+        check_id="K03_CLAIM_STATE",
+        severity="error",
+        skill="diode_polarity",
+        components=["LMP1"],
+        evidence={"claimed_state": "off", "simulated_state": "on", "assumed": "LMP1"},
+        source="claim",
+    )
+    assert validate_hint("Look closely at the LED labeled LMP1.", [], v, 1)
+    assert not validate_hint("Look closely at the lamp LMP1.", [], v, 1)
+    led = v.model_copy(update={"components": ["D1"]})
+    assert not validate_hint("Look closely at the LED D1.", [], led, 1)
+    assert validate_hint("Look closely at the bulb near D1.", [], led, 1)
+
+
+def test_hint_may_not_show_raw_field_names() -> None:
+    text = "I_D_as_drawn_mA is 0.0 for D1. What does that tell you?"
+    assert any("raw field name" in e for e in validate_hint(text, ["0.0"], C04, 3))
+
+
+def test_solver_noise_is_zero_in_the_prompt() -> None:
+    v = C04.model_copy(update={"evidence": {"I_D_as_drawn_mA": 1.5e-9, "I_D_if_flipped_mA": 15.2}})
+    fake = Scripted(
+        [
+            {
+                "hint": "D1 carries 0 mA.",
+                "hint_level": 3,
+                "asks_question": False,
+                "numbers_used": ["0 mA"],
+            }
+        ]
+    )
+    assert generate_hint(v, 3, [], LLMClient(fake, use_cache=False)) == ("D1 carries 0 mA.", "llm")
+    assert "1.5e-09" not in fake.prompts[0]
+
+
+def test_hint_button_goes_up_one_level_without_the_llm() -> None:
+    st = start([C04])
+    step(st, [C04], None)
+    r = step(st, [C04], "I'm not sure yet. Can I have a hint?")
+    assert (r.hint_level, r.reply_label) == (2, "partial")
+    fake = Scripted([])  # any call would fail
+    assert (
+        classify_reply("Can I have a hint?", C04, "", LLMClient(fake, use_cache=False)) == "partial"
+    )

@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 
 from app.config import checks_catalogue, skills
 from app.llm.client import LLMClient, LLMUnavailable
-from app.llm.verbalizer import message_template, validate
+from app.llm.verbalizer import component_kinds, message_template, prompt_evidence, validate
 from app.schemas import FeedbackBundle, FeedbackMessage, Violation
 
 log = structlog.get_logger()
@@ -129,7 +129,8 @@ def generate_hint(
                     "violation_id": v.id,
                     "check": checks_catalogue()[v.check_id]["name"],
                     "components": v.components,
-                    "evidence": v.evidence if level >= 3 else {},
+                    "component_kinds": component_kinds(v.components),
+                    "evidence": prompt_evidence(v.evidence) if level >= 3 else {},
                     "skill": skills().get(v.skill, {}).get("label", v.skill),
                 }
             ),
@@ -156,10 +157,16 @@ _ASK_RE = re.compile(
 )
 
 
+# the "Give me a hint" button (Tutor.tsx) and the like: one level up, never a jump to the answer
+_HINT_RE = re.compile(r"\b(?:have|give me|need|want) (?:a|another) hint\b", re.I)
+
+
 def classify_reply(text: str, v: Violation, hint: str, client: LLMClient | None) -> ReplyLabel:
     """LLM label when available; otherwise a conservative heuristic (never "correct")."""
     if _ASK_RE.search(text):
         return "asks_answer"
+    if _HINT_RE.search(text):
+        return "partial"
     if client is not None:
         try:
             out = client.complete(

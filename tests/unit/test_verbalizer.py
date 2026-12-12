@@ -249,3 +249,18 @@ def test_response_cache(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     verbalize([C04], client=client)
     verbalize([C04], client=client)  # second call served from cache
     assert client.calls == 1
+
+
+def test_strict_schema_keeps_a_field_called_title() -> None:
+    """Gemini answers 400 when a required field is missing from `properties` (2026-12-13)."""
+
+    def check(node: object) -> None:
+        if isinstance(node, dict):
+            if isinstance(node.get("properties"), dict):
+                assert set(node["required"]) == set(node["properties"])
+            for v in node.values():
+                check(v)
+
+    s = strict_schema(_LLMBundle)
+    check(s)
+    assert "title" in s["$defs"]["_LLMMessage"]["properties"]

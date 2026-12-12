@@ -62,6 +62,20 @@ _NUMBER_RE = re.compile(
     r"(?:\s*(?P<unit>µA|uA|mA|mV|kV|kΩ|Ω|ohms?|volts?|amps?|mW|A|V|W|k)(?![A-Za-z]))?"
 )
 _COMPONENT_RE = re.compile(r"\b(?:LMP|[RDVCSL])\d+\b")
+
+# the checker names parts only by ID; without this the LLM guesses (it called lamp LMP1 an LED)
+_KINDS = {
+    "R": "resistor",
+    "D": "LED or diode",
+    "LMP": "lamp",
+    "V": "voltage source",
+    "C": "capacitor",
+    "S": "switch",
+}
+_KIND_WORDS = {
+    "D": re.compile(r"\b(?:LEDs?|(?:light[- ]emitting )?diodes?)\b", re.I),
+    "LMP": re.compile(r"\b(?:lamps?|(?:light ?)?bulbs?)\b", re.I),
+}
 # Evidence key suffix -> (multiplier to SI, dimension)
 _KEY_SUFFIX: list[tuple[str, float, str]] = [
     ("_mA", 1e-3, "A"),
@@ -96,7 +110,7 @@ def extract_numbers(text: str) -> list[tuple[float, float | None, str | None, st
 def evidence_numbers(evidence: dict[str, Any]) -> list[tuple[float, float | None, str | None]]:
     """(raw value, SI value, dimension) for every numeric evidence entry."""
     out: list[tuple[float, float | None, str | None]] = []
-    for key, val in evidence.items():
+    for key, val in prompt_evidence(evidence).items():
         if isinstance(val, bool) or not isinstance(val, int | float):
             continue
         for suffix, mult, dim in _KEY_SUFFIX:
@@ -129,6 +143,26 @@ def number_allowed(
             if e_si is not None and _close(abs(raw), abs(e_si)):
                 return True
     return False
+
+
+def component_kinds(components: list[str]) -> dict[str, str]:
+    """{"LMP1": "lamp"}: what each part is, for the prompts."""
+    return {c: _KINDS.get(c.rstrip("0123456789"), "part") for c in components}
+
+
+def prompt_evidence(evidence: dict[str, Any]) -> dict[str, Any]:
+    """Evidence as the LLM sees it: solver noise such as 1.5e-9 mA becomes 0."""
+    return {
+        k: 0.0 if isinstance(val, float) and abs(val) < 1e-6 else val for k, val in evidence.items()
+    }
+
+
+def wrong_kind_words(text: str, components: list[str]) -> list[str]:
+    """Words for a lamp or LED in a text about parts that are neither."""
+    present = {c.rstrip("0123456789") for c in components}
+    return [
+        m.group(0) for k, rx in _KIND_WORDS.items() if k not in present and (m := rx.search(text))
+    ]
 
 
 def _words(s: str) -> int:
@@ -176,6 +210,10 @@ def validate(bundle: FeedbackBundle, violations: list[Violation], hint_level: in
         for comp in _COMPONENT_RE.findall(text):
             if comp not in v.components:
                 errors.append(f"{v.id}: mentions component {comp} not in the violation")
+        if raw := re.search(r"\b[A-Za-z]+(?:_[A-Za-z]+)+\b", text):
+            errors.append(f"{v.id}: raw field name {raw.group(0)!r} in the text")
+        for word in wrong_kind_words(text, v.components):
+            errors.append(f"{v.id}: calls a part {word!r}, which it is not")
         lowered = text.lower()
         if hint_level < 4:
             for pat in cfg["banned_below_l4"]:
@@ -197,6 +235,8 @@ def validate(bundle: FeedbackBundle, violations: list[Violation], hint_level: in
     for comp in _COMPONENT_RE.findall(bundle.overall):
         if comp not in all_components:
             errors.append(f"overall: mentions component {comp} not in any violation")
+    for word in wrong_kind_words(bundle.overall, sorted(all_components)):
+        errors.append(f"overall: calls a part {word!r}, which it is not")
     return errors
 
 
@@ -259,7 +299,8 @@ def _violation_payload(violations: list[Violation]) -> str:
                 "severity": v.severity,
                 "skill_label": sk.get(v.skill, {}).get("label", v.skill),
                 "components": v.components,
-                "evidence": v.evidence,
+                "component_kinds": component_kinds(v.components),
+                "evidence": prompt_evidence(v.evidence),
             }
             for v in violations
         ],

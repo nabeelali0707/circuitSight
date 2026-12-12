@@ -40,6 +40,8 @@ class FeedbackBundle(BaseModel):
 4. A banned-phrase list for solution reveals at low hint levels (e.g. "flip it", "rotate the LED", "should be connected to") → only allowed at L4.
 5. `overall` contains no component ID or number that is absent from all violations.
 
+> **Added 2026-12-13:** text that calls a part something it is not (an LED for a lamp) or shows a raw evidence key (`I_D_as_drawn_mA`) is rejected too. The prompts receive `component_kinds`, and evidence below 1e-6 is sent as 0.
+
 On failure → regenerate once with the validator errors appended → on a second failure → use **template messages** from `checks.yaml`. The ablation "no validator" measures how often the raw LLM breaks the contract (expected to be non-trivial, mirroring paper K's motivation).
 
 ## 3. Socratic hint policy (`llm/tutor.py`)

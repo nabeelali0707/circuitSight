@@ -29,8 +29,8 @@ from app.llm.prompts import load_prompt
 log = structlog.get_logger()
 T = TypeVar("T", bound=BaseModel)
 
-TIMEOUT_S = 60.0
-DEFAULT_MODEL = {"anthropic": "claude-opus-5-5", "google": "gemini-flash-latest"}
+TIMEOUT_S = 30.0  # then the template text is used; a student is waiting
+DEFAULT_MODEL = {"anthropic": "claude-opus-5-5", "google": "gemini-3.5-flash-lite"}
 KEY_VARS = {
     "anthropic": ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"),
     "google": ("GOOGLE_API_KEY", "GEMINI_API_KEY"),
@@ -63,8 +63,12 @@ def strict_schema(model: type[BaseModel]) -> dict[str, Any]:
                 node["required"] = list(node["properties"].keys())
             for k in ("title", "default"):
                 node.pop(k, None)
-            for v in node.values():
-                fix(v)
+            for k, v in node.items():
+                if k in ("properties", "$defs"):  # names chosen by us, e.g. a field called "title"
+                    for sub in v.values():
+                        fix(sub)
+                else:
+                    fix(v)
         elif isinstance(node, list):
             for v in node:
                 fix(v)
