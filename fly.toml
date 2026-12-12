@@ -1,0 +1,37 @@
+# API on Fly.io. Guide: docs/deploy.md. Pick your own app name and a region near you.
+app = "circuitsight-api"
+primary_region = "sin"
+
+[build]
+  dockerfile = "apps/api/Dockerfile"
+
+[env]
+  PORT = "8000"
+  RETENTION_DAYS = "30"
+  CLIENT_IP_HEADER = "Fly-Client-IP"
+  # traces never carry student text, even if LangSmith is switched on
+  LANGSMITH_HIDE_INPUTS = "true"
+  LANGSMITH_HIDE_OUTPUTS = "true"
+
+# SQLite, photos and checkpoints live on this one volume, so run exactly one machine
+[[mounts]]
+  source = "data"
+  destination = "/srv/data"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/v1/healthz"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "30s"
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "2gb"

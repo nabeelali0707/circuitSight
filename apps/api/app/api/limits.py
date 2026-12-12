@@ -6,6 +6,7 @@ for the length of the window; they are never logged or stored.
 
 from __future__ import annotations
 
+import os
 import threading
 import time
 from collections import deque
@@ -36,5 +37,9 @@ class RateLimit:
             return True
 
     def __call__(self, request: Request) -> None:
-        if not self.allow(request.client.host if request.client else "unknown"):
+        # behind a host's proxy every request has the proxy's address; the host names the header
+        # that carries the real one (CLIENT_IP_HEADER, e.g. Fly-Client-IP)
+        header = os.environ.get("CLIENT_IP_HEADER")
+        client = request.headers.get(header) if header else None
+        if not self.allow(client or (request.client.host if request.client else "unknown")):
             raise HTTPException(429, "too many requests, please wait a few minutes")

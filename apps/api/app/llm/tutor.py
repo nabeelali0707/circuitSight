@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 
 from app.config import checks_catalogue, skills
 from app.llm.client import LLMClient, LLMUnavailable
-from app.llm.verbalizer import validate
+from app.llm.verbalizer import message_template, validate
 from app.schemas import FeedbackBundle, FeedbackMessage, Violation
 
 log = structlog.get_logger()
@@ -32,6 +32,17 @@ HINT_WORDS = 50
 WHY_HINTS = "Working it out yourself makes it stick for the next circuit, so here is a bigger clue."
 STAY_ON_TOPIC = "Let's stay with this part of your circuit."
 PRAISE = "That's it, well done."
+# docs/16 §4: fixed text, never from the LLM
+MAINS_SAFETY = (
+    "Please stop: never build or touch a circuit on the mains (wall socket) supply. It can kill. "
+    "Use a low-voltage battery, and ask your teacher before any practical work. "
+    "Here we only work on the circuit on your paper."
+)
+_MAINS_RE = re.compile(
+    r"\b(mains|wall (socket|outlet|plug)|power (socket|outlet)|house(hold)? (wiring|current)|"
+    r"(110|120|220|230|240)\s*(v|volts?)\b)",
+    re.I,
+)
 
 
 class HintOut(BaseModel):
@@ -70,7 +81,7 @@ def template_hint(v: Violation, level: int) -> str:
     if level == 2:
         return _fill(str(meta.get("question", "What should be true here?")), v)
     if level == 3:
-        return f"{_fill(str(meta['template']), v)} What does that tell you?"
+        return f"{_fill(message_template(v), v)} What does that tell you?"
     return _fill(str(meta.get("reveal", "Change this part, then redraw.")), v)
 
 
@@ -258,6 +269,9 @@ def step(
 
     v = by_id[st.current]
     st.history.append({"role": "student", "text": reply})
+    if _MAINS_RE.search(reply):  # no hint, no change of level: safety comes first
+        st.history.append({"role": "tutor", "text": MAINS_SAFETY})
+        return TutorReply(MAINS_SAFETY, v.id, st.level, "fixed", False)
     last_hint = next((t["text"] for t in reversed(st.history) if t["role"] == "tutor"), "")
 
     if st.level >= 4:  # after the reveal any reply moves on

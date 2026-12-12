@@ -9,6 +9,7 @@ import pytest
 from app.config import checks_catalogue
 from app.llm.client import LLMClient
 from app.llm.tutor import (
+    MAINS_SAFETY,
     MAX_TURNS,
     TutorState,
     diff_violations,
@@ -165,3 +166,20 @@ def test_redraw_diff() -> None:
     assert [v.check_id for v in d["resolved"]] == ["C04_LED_REVERSED"]
     assert [v.check_id for v in d["persisting"]] == ["C05_NO_CURRENT_LIMIT"]
     assert [v.check_id for v in d["new"]] == ["C02_NO_GROUND_SYMBOL"]
+
+
+def test_mains_voltage_gets_the_fixed_safety_message() -> None:
+    st = start([C05])
+    step(st, [C05], None)
+    level = st.level
+    for text in ("can I plug it into the wall socket?", "I will use 230 V", "what about mains?"):
+        out = step(st, [C05], text)
+        assert out.text == MAINS_SAFETY and out.source == "fixed"
+    assert st.level == level
+    assert step(st, [C05], "the 9 V battery").text != MAINS_SAFETY
+
+
+def test_hint_without_numbers_when_a_lamp_value_is_assumed() -> None:
+    v = C05.model_copy(update={"check_id": "C04_LED_REVERSED", "evidence": {"assumed": "LMP1"}})
+    hint = template_hint(v, 3)
+    assert "{" not in hint and "blocks the current" in hint

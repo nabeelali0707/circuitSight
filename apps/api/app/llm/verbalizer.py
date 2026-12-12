@@ -209,14 +209,18 @@ def _fmt(val: Any) -> str:
     return str(val)
 
 
+def message_template(v: Violation) -> str:
+    """Catalogue wording; without numbers when a lamp resistance was assumed (ADR-0016)."""
+    key = "template_assumed" if "assumed" in v.evidence else "template"
+    return str(checks_catalogue()[v.check_id][key])
+
+
 def template_message(v: Violation) -> FeedbackMessage:
     meta = checks_catalogue()[v.check_id]
     fields = {k: _fmt(val) for k, val in v.evidence.items()}
     fields["components"] = " and ".join(v.components) if v.components else "this part"
     try:
-        # "assumed": a lamp resistance was not on the drawing, so this wording has no number
-        key = "template_assumed" if "assumed" in v.evidence else "template"
-        text = meta[key].format(**fields)
+        text = message_template(v).format(**fields)
     except (KeyError, IndexError):
         text = f"{meta['name']}: {fields['components']}."
     numbers = [n[3] for n in extract_numbers(text)]

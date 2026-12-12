@@ -19,6 +19,7 @@ import os
 from pathlib import Path
 from typing import Any, Protocol, TypeVar
 
+import langsmith
 import structlog
 from pydantic import BaseModel
 
@@ -171,7 +172,8 @@ class GoogleBackend:
 class LLMClient:
     def __init__(self, backend: LLMBackend, use_cache: bool = True) -> None:
         self.backend = backend
-        self.use_cache = use_cache
+        # "off" in production: cached replies would outlive the 30-day retention
+        self.use_cache = use_cache and str(CACHE_DIR) != "off"
         self.calls = 0
 
     def complete(
@@ -199,11 +201,19 @@ class LLMClient:
         if self.use_cache and path.exists():
             return out.model_validate_json(path.read_text(encoding="utf-8"))
         self.calls += 1
-        text = (
-            self.backend.complete_json(rendered, schema, images=images)
-            if images
-            else self.backend.complete_json(rendered, schema)
-        )
+        # sent only when LANGSMITH_TRACING is set; images appear as hashes, never as bytes
+        with langsmith.trace(
+            name=prompt.id,
+            run_type="llm",
+            inputs={"prompt": rendered, "image_sha256": image_hashes},
+            metadata={"prompt_version": prompt.version, "model": self.backend.model},
+        ) as run:
+            text = (
+                self.backend.complete_json(rendered, schema, images=images)
+                if images
+                else self.backend.complete_json(rendered, schema)
+            )
+            run.end(outputs={"text": text})
         result = out.model_validate_json(text)
         if self.use_cache:
             path.parent.mkdir(parents=True, exist_ok=True)
