@@ -156,7 +156,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
-- 2026-12-12: **CI had never run.** The workflow file was invalid, so every push so far showed a failure without starting a job. Fixed; the API steps pass in a clean clone (401 tests), not yet confirmed on GitHub.
+- 2026-12-12: **CI had never run.** The workflow file was invalid, so every push so far showed a failure without starting a job. Fixed; the first real run passed on GitHub (API with ngspice, and web) on commit `f9245a8`.
 - 2026-12-12: **API container.** Photo to first result in 1.5 to 2.5 s on this laptop (2 CPUs, 2 GB limit) with real ngspice; claim, tutor, what-if and delete all answered. Docker Desktop did not start because of dead socket files; its `run` folder was renamed to `run.stale-20261212`.
 - 2026-12-12: **Privacy and safety.** Photos, results and chats are erased after 30 days; "Delete my data" on the first page; rate limits; a fixed warning when a student mentions mains voltage (docs/16 asked for it, it was missing). Git history scanned: no keys, no photos.
 - 2026-12-12: **Values and bulbs.** Without a key the app now asks for each written value. Lamps and LEDs glow when current flows. Numbers that rest on an assumed lamp resistance are no longer shown or used against the student (C04, C05, C10, claims). The planted-error circuit `switch_lamp_6v` got a drawn lamp value for this reason.
