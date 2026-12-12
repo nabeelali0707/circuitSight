@@ -235,7 +235,7 @@ export default function Capture() {
         )}
       </section>
 
-      {error && <p role="alert" className="text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-red-700 dark:text-red-400">{error}</p>}
       <button className="btn btn-primary py-4 text-lg" disabled={!photo || busy} onClick={submit}>
         {busy ? t("capture.submitting") : t("capture.submit")}
       </button>

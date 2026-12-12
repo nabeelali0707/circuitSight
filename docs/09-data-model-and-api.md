@@ -97,7 +97,7 @@ SQLite in dev: use `JSON` instead of `JSONB` (SQLAlchemy's `JSON` type handles b
 | POST | `/submissions/{sid}/counterfactual` | `{op, component, value?}` | `{before, after, delta}` (backs the sliders) |
 | GET | `/students/{id}/mastery` | — | mastery per skill |
 | GET | `/classes/{id}/summary` | `since?` | heatmap + top violations |
-| DELETE | `/students/{id}` | admin | cascades deletion (right to erasure) |
+| DELETE | `/students/{id}` | the random id itself, known only to the student's device | 204; erases photos, results, chats and mastery (right to erasure) |
 | GET | `/healthz` | — | `{ok, ngspice: bool, model_hash}` |
 
 **SSE event types:** `node_started`, `node_finished`, `confirmation_required`, `analysis_complete`, `error`.

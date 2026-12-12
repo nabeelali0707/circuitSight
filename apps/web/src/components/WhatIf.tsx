@@ -89,7 +89,7 @@ function PartWhatIf({ sid, part, onResult }: Props & { part: Component }) {
           <button className="btn btn-ghost" onClick={() => void run("toggle_switch")}>{t("whatif.toggle")}</button>
         )}
       </div>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
       {out && assumed.length > 0 && <p className="text-sm text-muted">{t("light.assumed", { ids: assumed.join(", ") })}</p>}
       {out && !assumed.length && (
         <ul className="font-mono text-xs">

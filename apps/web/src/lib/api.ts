@@ -30,8 +30,10 @@ const json = (body: unknown): RequestInit => ({
 });
 
 /** Pseudonymous student id kept on this device only (CLAUDE.md rule 7: no names). */
+const ID_KEY = "circuitsight.student_id";
+
 export function studentId(): string {
-  const key = "circuitsight.student_id";
+  const key = ID_KEY;
   let id = localStorage.getItem(key);
   if (!id || !/^stu_[A-Za-z0-9]{1,40}$/.test(id)) {
     const bytes = crypto.getRandomValues(new Uint8Array(9));
@@ -43,6 +45,15 @@ export function studentId(): string {
 
 export const createSession = () =>
   call<{ session_id: string }>("/sessions", json({ student_id: studentId() }));
+
+/** Erase everything stored for this device's id, then forget the id. */
+export async function deleteMyData(): Promise<void> {
+  const id = localStorage.getItem(ID_KEY);
+  if (!id) return;
+  const res = await fetch(`${API}/v1/students/${id}`, { method: "DELETE" });
+  if (!res.ok && res.status !== 404) throw new ApiError(res.status, res.statusText); // 404: nothing stored
+  localStorage.removeItem(ID_KEY);
+}
 
 export function createSubmission(
   session: string,

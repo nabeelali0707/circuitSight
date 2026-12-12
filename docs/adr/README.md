@@ -19,3 +19,5 @@ Format: Context → Decision → Consequences → Status. Create new ones with `
 | [0013](0013-g1-fallback-hybrid-second-look.md) | Gate G1 failed on LED: hybrid path with a second look at look-alike symbols | Accepted |
 | [0014](0014-led-recall-recipe-and-wider-val.md) | LED recall recipe: wider val split, LED images repeated, light class weighting | Accepted |
 | [0015](0015-learned-polarity-vote.md) | Learned polarity vote from CGHD rotation labels | Accepted |
+| [0016](0016-ask-for-values-without-a-reader.md) | Ask for component values when they cannot be read | Accepted |
+| [0017](0017-single-machine-sqlite-deploy.md) | First deployment on one machine with SQLite | Accepted |
