@@ -51,7 +51,7 @@ def darkness(gray: npt.NDArray[np.uint8]) -> F32:
     bg = cv2.dilate(small, np.ones((15, 15), np.uint8))
     bg = cv2.GaussianBlur(bg, (0, 0), 20)
     d = (bg.astype(np.float32) - small.astype(np.float32)) / 255.0
-    return np.clip(d, 0.0, 1.0).astype(np.float32)
+    return np.asarray(np.clip(d, 0.0, 1.0), dtype=np.float32)
 
 
 def thin_lines(d: F32) -> F32:
@@ -62,7 +62,7 @@ def thin_lines(d: F32) -> F32:
     one = np.ones((1, 1), np.float32)
     fine = cv2.sepFilter2D(d, -1, one, k1.astype(np.float32))
     coarse = cv2.sepFilter2D(d, -1, one, k2.astype(np.float32))
-    return np.clip(fine - coarse, 0.0, None).astype(np.float32)
+    return np.asarray(np.clip(fine - coarse, 0.0, None), dtype=np.float32)
 
 
 def _profile(d: F32, pen: npt.NDArray[np.bool_]) -> F32:
@@ -123,7 +123,7 @@ def _best_family(base: F32, pen_base: npt.NDArray[np.uint8], axis: str) -> Famil
         size = (base.shape[1], base.shape[0])
         rot = cv2.warpAffine(base, m, size, flags=cv2.INTER_LINEAR)
         pen_rot = cv2.warpAffine(pen_base, m, size, flags=cv2.INTER_NEAREST) > 0
-        sc, sp, ph = _periodicity(_profile(rot, pen_rot))
+        sc, sp, ph = _periodicity(_profile(np.asarray(rot, dtype=np.float32), pen_rot))
         if sc > best.strength:
             best = Family(axis, float(ang), sp, ph, sc)
     return best

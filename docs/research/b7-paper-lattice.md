@@ -43,3 +43,16 @@ Verdict: stop condition (recall < 0.85) not hit; continue condition (false <= 0.
 Findings: the shipped ink mask loses no wire on any of the four, so the stop condition (recall < 0.85) is not near; but 45-74% of its ink is not wire (printed lines mostly), far above the 0.02 bar. The whole-image pen filter lowers false ink to 0.22-0.60 but costs wire on one photo (C4_P1, recall 0.84, teal pen paler than the lines), the same colour problem as before. Not adopted.
 Caveats: 4 photos, easy single-loop drawings, draft labels, generous 10 px tolerance, "false" also counts any unmasked text or symbol strokes outside boxes. Recall 1.0 only says the ink is there, not that the tracer joins it correctly.
 Conclusion for step 1: recall is fine, false ink is the whole problem, and no simple colour rule removes it safely. Step 2 (scored connection candidates with a user query) should be about the *tracer* ignoring printed lines, not about cleaning the ink.
+
+## Step 2: tracer ignores printed lines (`perception/ruling.py`, config `wires.ruling`)
+Change of plan after step 1c: no ink-colour rule is safe, so the *tracer* drops printed lines by geometry. A long straight stroke (Hough on the skeleton, at least 30% of the long image side) that (a) runs at least 80 px outside the drawing region (all component boxes + 60 px) and (b) reaches the photo edge is paper, not wire (a wire loop ends at its own corner; a wire cannot run far past every component). A 7 px band along it is erased from the ink, except where a perpendicular stroke crosses it (ink on both sides), and except ink clearly thicker than the line itself (pen laid along the ruling). Soft: nothing else changes; thin pen exactly on a ruling is still ambiguous and left alone.
+
+Dev-set result (40 draft-labelled photos; settings were chosen on this same set, so it is optimistic):
+| | Before | After |
+|---|---|---|
+| GT boxes, exact | 31/40 (ruled 4/8, grid 0/4, plain 27/28) | **32/40** (ruled 5/8) |
+| Full pipeline, exact | 24/40 | **27/40** |
+| Full pipeline, relaxed | 30/40 | **33/40** |
+| Silent wrong (relaxed) | 0 | 0 |
+Grid paper did not improve (0/4 exact in GT mode; pair F1 unchanged 0.81): its lines are dashed and faint after binarisation, so Hough finds almost none. Lower Hough limits (min length 10-15%, gap 40-60) got ruled to 6/8 but cut grid pair F1 to 0.24-0.58 by erasing real wires, so the conservative setting stays. A first version that only asked "outside the drawing region" broke the synthetic LED loop (wires drawn far from the parts were erased); the photo-edge condition fixed it, with a test.
+Still open: grid paper (needs the lattice spacing from `lattice.py` to rebuild dashed lines), the remaining ruled failure C4 (3 of 4 photos), and the "ask the user when a stroke could be ruling" query, not built (nothing so far needed it: every failure still raises a question).

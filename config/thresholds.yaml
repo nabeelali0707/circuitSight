@@ -52,6 +52,15 @@ wires:
   gap_px: 18
   touch_px: 8               # an endpoint this close to another wire joins it at any angle
   attach_px: 14
+  ruling:                   # printed paper lines: long straight strokes that leave the drawing
+    enabled: true
+    min_len_frac: 0.30      # Hough line at least this share of the long image side
+    max_gap_px: 25
+    roi_margin_px: 60       # drawing region = all component boxes plus this
+    border_frac: 0.04       # a paper line ends within this share of the long side of a photo edge
+    outside_px: 80          # a line this far outside the region is paper, not wire
+    thick_ratio: 1.5        # ink thicker than this x the line's own thickness is pen, kept
+    band_px: 7              # erased band width along the line
   strip_reach_px: 32        # far-off terminal: nearest wire in the strip out of its box edge (0 = off)
   bridge_max_angle_deg: 30
   component_pad_px: 4

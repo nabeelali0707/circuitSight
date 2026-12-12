@@ -35,6 +35,7 @@ from skimage.morphology import skeletonize
 
 from app.config import thresholds
 from app.perception.netlist import UnionFind
+from app.perception.ruling import remove_ruling
 from app.schemas import Ambiguity, Component
 
 BoolImg = npt.NDArray[np.bool_]
@@ -345,6 +346,10 @@ def trace_wires(
     crossovers = crossovers or []
     wires = mask_components(ink, components, int(cfg["component_pad_px"]))
     wires = mask_boxes(wires, crossovers, int(cfg.get("crossover_pad_px", 4)))
+    ruling_cfg = cfg.get("ruling", {})
+    n_ruling = 0
+    if ruling_cfg.get("enabled") and components:
+        wires, n_ruling = remove_ruling(wires, [c.bbox for c in components], ruling_cfg)
     solid = [c.bbox for c in components if c.kind != "junction"]
     skel: BoolImg = skeletonize(wires).astype(bool)  # type: ignore[no-untyped-call]
     nodes, segments, labels = build_segment_graph(skel, int(cfg["dir_sample_px"]))
@@ -582,6 +587,7 @@ def trace_wires(
             "bridges": bridges,
             "stroke_width": round(sw, 2),
             "n_segments": len(segments),
+            "ruling_lines": n_ruling,
         },
     )
 

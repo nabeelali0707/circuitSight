@@ -36,3 +36,4 @@
 - 2026-12-12: **B7 step 1.** Paper-line (ruled/grid) detector in `perception/lattice.py`, measure only. 38/40 dev kind right, 13/16 on hand-checked unseen ruled/grid photos (below 90% bar). See `docs/research/b7-paper-lattice.md`.
 - 2026-12-12: **B7 step 1b.** `eval/wire_recall.py`: synthetic recall 1.00, false ink 0.80-0.90 on ruled/grid (bar 0.02); whole-image pen level gets 0.22. Real recall unmeasured.
 - 2026-12-12: **B7 step 1c.** `eval/real_wire_recall.py` + 4 hand-traced draft wire sets: real recall 1.00, false ink 0.45-0.74; pen filter loses wire on C4_P1 (0.84).
+- 2026-12-12: **B7 step 2.** `perception/ruling.py`: erase long straight strokes that leave the drawing and reach the photo edge. Full exact 24 to 27/40, relaxed 30 to 33, GT 31 to 32; grid unchanged. See b7-paper-lattice.md.
