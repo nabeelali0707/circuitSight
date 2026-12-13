@@ -61,8 +61,8 @@ Example `claude_desktop_config.json` / `.mcp.json` entry:
 ```json
 {
   "mcpServers": {
-    "circuit-sim": { "command": "uv", "args": ["run", "python", "-m", "mcp.circuit_sim.server"] },
-    "mastery-log": { "command": "uv", "args": ["run", "python", "-m", "mcp.mastery_log.server"],
+    "circuit-sim": { "command": "uv", "args": ["run", "--no-sync", "python", "-m", "mcp_servers.circuit_sim.server"] },
+    "mastery-log": { "command": "uv", "args": ["run", "--no-sync", "python", "-m", "mcp_servers.mastery_log.server"],
                      "env": { "DATABASE_URL": "sqlite:///data/dev.db" } }
   }
 }
