@@ -1,6 +1,6 @@
 # CircuitSight: live status and roadmap
 
-**Last updated:** 2026-12-13 (about day 8) · **Target:** deployed within 4 days, by 2026-12-16 · **Tests:** 407 passing (plus 135 with ngspice in the container), plus 2 end-to-end on real photos; web 18 · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
+**Last updated:** 2026-12-14 (about day 8) · **Target:** deployed within 4 days, by 2026-12-16 · **Tests:** 407 passing (plus 135 with ngspice in the container), plus 2 end-to-end on real photos; web 18 · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
 
 Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]` in progress, `[ ]` not started, `[!]` blocked (the blocker is written next to it). The detailed story is in [docs/devlog.md](docs/devlog.md), the original plan in [docs/12-roadmap-30-days.md](docs/12-roadmap-30-days.md).
 
@@ -157,6 +157,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- 2026-12-14: **MCP servers.** `circuit-sim` and `mastery-log` had timed out (30 s) at the start of a Claude Code session. By hand both answer in 4 to 7 s. `.mcp.json` now skips the package check at start (`uv run --no-sync`; run `uv sync` once after cloning). Likely cause was a busy machine; not proven, to be confirmed in the next session.
 - 2026-12-13: **C1, first real LLM run (Gemini).** It found four bugs the fakes had hidden: the default model name no longer exists; the JSON schema dropped the field called "title", so every explanation failed; the LLM called a lamp an LED (parts now go with their kind, and the validator rejects the wrong word); "Give me a hint" was taken as asking for the answer. Raw field names and solver noise are also kept out of the text. In the browser: 9 V and polarity read without questions, feedback and tutor from Gemini.
 - 2026-12-12: **CI had never run.** The workflow file was invalid, so every push so far showed a failure without starting a job. Fixed; the first real run passed on GitHub (API with ngspice, and web) on commit `f9245a8`.
 - 2026-12-12: **API container.** Photo to first result in 1.5 to 2.5 s on this laptop (2 CPUs, 2 GB limit) with real ngspice; claim, tutor, what-if and delete all answered. Docker Desktop did not start because of dead socket files; its `run` folder was renamed to `run.stale-20261212`.
