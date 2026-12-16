@@ -1,6 +1,6 @@
 # CircuitSight: live status and roadmap
 
-**Last updated:** 2026-12-14 (about day 8) · **Target:** deployed within 4 days, by 2026-12-16 · **Tests:** 407 passing (plus 135 with ngspice in the container), plus 2 end-to-end on real photos; web 18 · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
+**Last updated:** 2026-12-17 (about day 8) · **Target:** deployed within 4 days, by 2026-12-16 · **Tests:** 408 passing (plus 135 with ngspice in the container), plus 2 end-to-end on real photos; web 18 · **Active detector:** `models/yolo26n_circuits.onnx` (1024 px, SHA `0e5f260a…`, LED threshold 0.45)
 
 Claude updates this file after every piece of work. Tick boxes: `[x]` done, `[~]` in progress, `[ ]` not started, `[!]` blocked (the blocker is written next to it). The detailed story is in [docs/devlog.md](docs/devlog.md), the original plan in [docs/12-roadmap-30-days.md](docs/12-roadmap-30-days.md).
 
@@ -116,7 +116,7 @@ Not before deploy: model training, more accuracy tuning, student pilot, demo vid
 | 5 | Detector trained only on CGHD, never measured on student phone photos | open, step D1 |
 | 6 | ngspice not installed on Windows; it runs in the container and in CI | **closed 2026-12-12** (C3) |
 | 7 | LLM parts run with real Gemini. Reading values and polarity with it is tried on one clean drawing only, not on real photos | partly open |
-| 7b | Gemini free tier: calls start failing (429) after about 5 to 10 a minute, so several students at once would get template text | open, before the pilot |
+| 7b | Gemini free tier: a model starts refusing (429) after about 15 quick calls. A second model now answers then, but several students at once can still run out and get template text | partly open, before the pilot |
 | 8 | Pipeline never run on real phone photos | open, step C5 |
 | 9 | Retrains are slow (the 1024 px run took 3 h 18 min measured, plus a queue wait that was never measured) and the Kaggle GPU queue is unpredictable | accepted, retrain only with evidence |
 | 10 | Nothing pushed to a remote; no backup | **fixed 2026-12-09**: pushed `main` to `origin` (github.com/nabeelali0707/circuitSight) |
@@ -157,6 +157,7 @@ Read: circuit-reader (AGPL), CircuitVision (Apache-2.0), MLEE-LTSPICE (no licenc
 
 ## 8. Update log (newest first)
 
+- 2026-12-17: **Gemini limit.** The limit is per model, so `gemini-3.1-flash-lite` now answers when the main model is out of quota or overloaded. 24 back-to-back explanations: 22 from the LLM (the two misses were 503, before the backup covered 503 too). The MCP servers connected at the start of a new session, so the start-up fix holds.
 - 2026-12-14: **MCP servers.** `circuit-sim` and `mastery-log` had timed out (30 s) at the start of a Claude Code session. By hand both answer in 4 to 7 s. `.mcp.json` now skips the package check at start (`uv run --no-sync`; run `uv sync` once after cloning). Likely cause was a busy machine; not proven, to be confirmed in the next session.
 - 2026-12-13: **C1, first real LLM run (Gemini).** It found four bugs the fakes had hidden: the default model name no longer exists; the JSON schema dropped the field called "title", so every explanation failed; the LLM called a lamp an LED (parts now go with their kind, and the validator rejects the wrong word); "Give me a hint" was taken as asking for the answer. Raw field names and solver noise are also kept out of the text. In the browser: 9 V and polarity read without questions, feedback and tutor from Gemini.
 - 2026-12-12: **CI had never run.** The workflow file was invalid, so every push so far showed a failure without starting a job. Fixed; the first real run passed on GitHub (API with ngspice, and web) on commit `f9245a8`.

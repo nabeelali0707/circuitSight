@@ -31,6 +31,9 @@ T = TypeVar("T", bound=BaseModel)
 
 TIMEOUT_S = 30.0  # then the template text is used; a student is waiting
 DEFAULT_MODEL = {"anthropic": "claude-opus-5-5", "google": "gemini-3.5-flash-lite"}
+# Gemini limits each model separately, so a second one answers when the first is out of quota
+# (429) or overloaded (503).
+GOOGLE_FALLBACK_MODEL = "gemini-3.1-flash-lite"
 KEY_VARS = {
     "anthropic": ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"),
     "google": ("GOOGLE_API_KEY", "GEMINI_API_KEY"),
@@ -131,8 +134,11 @@ class AnthropicBackend:
 
 class GoogleBackend:
     name = "google"
+    fallback: str | None = None
+    used_fallback = False  # such a reply is not cached under the main model's name
 
-    def __init__(self, model: str) -> None:
+    def __init__(self, model: str, fallback: str | None = None) -> None:
+        self.fallback = fallback
         try:
             from google import genai
             from google.genai import errors, types
@@ -154,16 +160,24 @@ class GoogleBackend:
             t.Part.from_bytes(data=img, mime_type="image/png") for img in images or []
         ]
         contents.append(prompt)
-        try:
-            resp = self._client.models.generate_content(
-                model=self.model,
-                contents=contents,
-                config=t.GenerateContentConfig(
-                    temperature=0,
-                    response_mime_type="application/json",
-                    response_json_schema=schema,
-                ),
+        config = t.GenerateContentConfig(
+            temperature=0, response_mime_type="application/json", response_json_schema=schema
+        )
+
+        def ask(model: str) -> Any:
+            return self._client.models.generate_content(
+                model=model, contents=contents, config=config
             )
+
+        self.used_fallback = False
+        try:
+            try:
+                resp = ask(self.model)
+            except self._errors.APIError as exc:
+                if exc.code not in (429, 503) or not self.fallback:
+                    raise
+                log.info("llm_fallback_model", model=self.fallback)
+                resp, self.used_fallback = ask(self.fallback), True
         except self._errors.APIError as exc:
             raise LLMUnavailable(f"API error {exc.code}") from exc
         except httpx.HTTPError as exc:
@@ -219,7 +233,7 @@ class LLMClient:
             )
             run.end(outputs={"text": text})
         result = out.model_validate_json(text)
-        if self.use_cache:
+        if self.use_cache and not getattr(self.backend, "used_fallback", False):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(result.model_dump_json(), encoding="utf-8")
         return result
@@ -250,9 +264,12 @@ def get_client(tier: str = "strong") -> LLMClient | None:
     if choice is None:
         return None
     provider, model = choice
-    backend = AnthropicBackend if provider == "anthropic" else GoogleBackend
     try:
-        return LLMClient(backend(model))
+        if provider == "anthropic":
+            return LLMClient(AnthropicBackend(model))
+        # a model chosen in LLM_MODEL_* is used as asked, with no stand-in
+        default = model == DEFAULT_MODEL["google"]
+        return LLMClient(GoogleBackend(model, GOOGLE_FALLBACK_MODEL if default else None))
     except LLMUnavailable as exc:
         log.warning("llm_unavailable", provider=provider, reason=str(exc))
         return None

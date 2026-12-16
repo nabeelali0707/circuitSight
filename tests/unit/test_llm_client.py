@@ -58,3 +58,27 @@ def test_google_backend_request_and_errors() -> None:
     b._client.models.generate_content = fail
     with pytest.raises(mod.LLMUnavailable, match="429"):
         b.complete_json("hi", {})
+
+
+def test_google_uses_the_second_model_only_when_out_of_quota() -> None:
+    pytest.importorskip("google.genai")
+    from google.genai import errors, types
+
+    asked: list[str] = []
+    code = 429
+
+    def generate_content(model: str, **kw):
+        asked.append(model)
+        if model == "m":
+            raise errors.APIError(code, {"error": {"message": "no"}})
+        return SimpleNamespace(text="{}")
+
+    b = object.__new__(mod.GoogleBackend)
+    b.model, b.fallback, b._types, b._errors = "m", "m2", types, errors
+    b._client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+    assert b.complete_json("hi", {}) == "{}" and asked == ["m", "m2"] and b.used_fallback
+
+    code, asked[:] = 400, []
+    with pytest.raises(mod.LLMUnavailable, match="400"):
+        b.complete_json("hi", {})
+    assert asked == ["m"] and not b.used_fallback
