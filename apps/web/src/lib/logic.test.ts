@@ -74,6 +74,14 @@ describe("drawing helpers", () => {
     for (const p of placed) expect(p.c.every((v) => v % 40 === 0)).toBe(true);
   });
 
+  it("turns a part the way its terminals lie, even when its box is wider than tall", () => {
+    const [lamp] = place([
+      { id: "LMP1", kind: "lamp", bbox: [0, 0, 100, 90], terminals: [
+        { id: "LMP1.a", role: "a", xy: [50, 0] }, { id: "LMP1.b", role: "b", xy: [50, 90] }] },
+    ]);
+    expect(lamp.horizontal).toBe(false);
+  });
+
   it("follows the SimResult current sign convention", () => {
     expect(flowDirection("resistor", 0.01)).toBe("first_to_second");
     expect(flowDirection("led", -0.01)).toBe("second_to_first");

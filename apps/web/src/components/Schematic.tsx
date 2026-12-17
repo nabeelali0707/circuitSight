@@ -25,7 +25,7 @@ interface Props {
   onHover?: (ids: string[]) => void;
 }
 
-const W = 640;
+const MAX_W = 640; // narrower for small circuits, so text stays readable on a phone
 const H = 480;
 const M = 70;
 const GRID = 40;
@@ -62,6 +62,11 @@ export function editParts(parts: SchematicPart[], edit: PartEdit | null): Schema
   });
 }
 
+export function width(parts: SchematicPart[]): number {
+  const n = parts.filter((p) => p.kind !== "junction").length;
+  return Math.min(MAX_W, Math.max(360, 2 * M + 110 * (n - 1)));
+}
+
 /** Place parts where the student drew them, snapped to a grid (pure; exported for tests). */
 export function place(parts: SchematicPart[]): Placed[] {
   const real = parts.filter((p) => p.kind !== "junction");
@@ -69,7 +74,7 @@ export function place(parts: SchematicPart[]): Placed[] {
   const cx = real.map((p) => (p.bbox[0] + p.bbox[2]) / 2);
   const cy = real.map((p) => (p.bbox[1] + p.bbox[3]) / 2);
   const [x0, x1, y0, y1] = [Math.min(...cx), Math.max(...cx), Math.min(...cy), Math.max(...cy)];
-  const sx = (W - 2 * M) / Math.max(1, x1 - x0);
+  const sx = (width(parts) - 2 * M) / Math.max(1, x1 - x0);
   const sy = (H - 2 * M) / Math.max(1, y1 - y0);
   const s = Math.min(sx, sy);
   const taken = new Set<string>();
@@ -80,7 +85,11 @@ export function place(parts: SchematicPart[]): Placed[] {
     taken.add(`${gx},${gy}`);
     const c: Pt = [gx * GRID, gy * GRID];
     const [bx1, by1, bx2, by2] = part.bbox;
-    const horizontal = bx2 - bx1 >= by2 - by1;
+    // where its wires leave the part says which way it lies; symbol boxes are often square
+    const [t0, t1] = part.terminals;
+    const horizontal = t1
+      ? Math.abs(t1.xy[0] - t0.xy[0]) >= Math.abs(t1.xy[1] - t0.xy[1])
+      : bx2 - bx1 >= by2 - by1;
     const ends: Record<string, Pt> = {};
     const ts = [...part.terminals].sort((a, b) =>
       horizontal ? a.xy[0] - b.xy[0] : a.xy[1] - b.xy[1],
@@ -207,7 +216,7 @@ export default function Schematic({ parts, nets, sim, violations, highlight, lit
 
   return (
     <figure className="w-full overflow-hidden rounded-2xl border border-line bg-card text-foreground">
-      <svg viewBox={`0 0 ${W + M} ${height}`} className="block h-auto w-full" role="img" aria-label="Clean schematic with node voltages">
+      <svg viewBox={`0 0 ${width(parts) + M} ${height}`} className="mx-auto block h-auto max-h-[70dvh] w-full" role="img" aria-label="Clean schematic with node voltages">
         <defs>
           <radialGradient id="glow-schematic">
             <stop offset="0" stopColor="#FFD23F" stopOpacity="0.95" />
