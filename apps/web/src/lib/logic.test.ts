@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { chain } from "@/components/Overlay";
 import { editParts, flowDirection, place, type SchematicPart } from "@/components/Schematic";
-import { sliderToValue, valueToSlider } from "@/components/WhatIf";
+import { sliderLabel, sliderToValue, valueToSlider } from "@/components/WhatIf";
 import { optionLabel, polarityMark, visibleQuestions } from "@/components/ConfirmSheet";
 import { netColor, GROUND, si } from "@/lib/palette";
 import { assess } from "@/lib/quality";
@@ -177,5 +177,13 @@ describe("client photo check", () => {
     expect(assess(page(30, 0), W, H).key).toBe("capture.tip.dark");
     expect(assess(page(250, null), W, H).key).toBe("capture.tip.bright");
     expect(assess(page(150, 140), W, H).key).toBe("capture.tip.blur");
+  });
+});
+
+describe("what-if slider label", () => {
+  it("shows no number for an unread value until the student picks one", () => {
+    expect(sliderLabel("LMP1", "lamp", 3200, false)).not.toMatch(/\d\s*k|Ω/);
+    expect(sliderLabel("LMP1", "lamp", 3200, true)).toContain("Ω");
+    expect(sliderLabel("V1", "battery", 9, true)).toContain("V");
   });
 });

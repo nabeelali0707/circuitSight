@@ -216,7 +216,7 @@ export default function Schematic({ parts, nets, sim, violations, highlight, lit
 
   return (
     <figure className="w-full overflow-hidden rounded-2xl border border-line bg-card text-foreground">
-      <svg viewBox={`0 0 ${width(parts) + M} ${height}`} className="mx-auto block h-auto max-h-[70dvh] w-full" role="img" aria-label="Clean schematic with node voltages">
+      <svg viewBox={`0 0 ${width(parts) + M} ${height}`} className="mx-auto block h-auto max-h-[70dvh] w-full" role="group" aria-label="Clean schematic with node voltages">
         <defs>
           <radialGradient id="glow-schematic">
             <stop offset="0" stopColor="#FFD23F" stopOpacity="0.95" />
@@ -261,7 +261,11 @@ export default function Schematic({ parts, nets, sim, violations, highlight, lit
               role="button"
               aria-label={`${part.id} ${part.kind}`}
               tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && onSelect?.(part.id)}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" && e.key !== " ") return;
+                e.preventDefault(); // Space would scroll the page
+                onSelect?.(part.id);
+              }}
             >
               {lit && <rect x={-36} y={-36} width={72} height={72} rx={10} fill="currentColor" fillOpacity={0.1} />}
               {sev && <rect x={-34} y={-34} width={68} height={68} rx={10} fill="none" stroke="currentColor" strokeWidth={2} className="anim-pulse" />}

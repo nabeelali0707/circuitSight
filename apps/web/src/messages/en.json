@@ -51,6 +51,7 @@
   "whatif.title": "What if…?",
   "whatif.flip": "Flip",
   "whatif.toggle": "Toggle switch",
+  "whatif.pick": "(slide to try a value)",
   "whatif.hint": "Tap a part on the clean schematic to try a change.",
   "light.title": "Lamps and LEDs",
   "light.on": "{id} is on",

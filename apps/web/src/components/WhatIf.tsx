@@ -29,6 +29,12 @@ export function valueToSlider(kind: string, value: number): number {
   return Math.round(((Math.log10(Math.max(10, Math.min(1e6, value))) - 1) / 5) * 1000);
 }
 
+/** An unread value stays "?" until the student picks one: the slider position is not a reading. */
+export function sliderLabel(id: string, kind: string, value: number, chosen: boolean): string {
+  const unit = kind === "battery" || kind === "dc_source" ? "V" : "Ω";
+  return chosen ? `${id} = ${si(value, unit)}` : `${id} = ? ${t("whatif.pick")}`;
+}
+
 export default function WhatIf({ sid, part, onResult }: Props) {
   if (!part) return <p className="text-sm text-muted">{t("whatif.hint")}</p>;
   // keyed by part: switching parts starts from that part's own value
@@ -37,6 +43,7 @@ export default function WhatIf({ sid, part, onResult }: Props) {
 
 function PartWhatIf({ sid, part, onResult }: Props & { part: Component }) {
   const [pos, setPos] = useState(() => (part.value_si != null ? valueToSlider(part.kind, part.value_si) : 500));
+  const [chosen, setChosen] = useState(part.value_si != null);
   const [out, setOut] = useState<CounterfactualOut | null>(null);
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -55,7 +62,6 @@ function PartWhatIf({ sid, part, onResult }: Props & { part: Component }) {
   }
 
   const valued = ["resistor", "lamp", "battery", "dc_source"].includes(part.kind);
-  const unit = part.kind === "battery" || part.kind === "dc_source" ? "V" : "Ω";
   const value = sliderToValue(part.kind, pos);
   const assumed = out ? [...new Set([...assumedParts(out.before), ...assumedParts(out.after)])] : [];
 
@@ -64,18 +70,23 @@ function PartWhatIf({ sid, part, onResult }: Props & { part: Component }) {
       <h2 className="font-bold">{t("whatif.title")} {part.id}</h2>
       {valued && (
         <label className="flex flex-col gap-1">
-          <span className="font-mono text-sm">{part.id} = {si(value, unit)}</span>
+          <span className="font-mono text-sm">{sliderLabel(part.id, part.kind, value, chosen)}</span>
           <input
             type="range"
             min={0}
             max={1000}
             value={pos}
-            onChange={(e) => setPos(Number(e.target.value))}
+            onChange={(e) => {
+              setPos(Number(e.target.value));
+              setChosen(true);
+            }}
             onPointerUp={() => {
+              if (!chosen) return;
               window.clearTimeout(timer.current);
               timer.current = window.setTimeout(() => void run("set_value", value), 150);
             }}
             onKeyUp={() => {
+              if (!chosen) return;
               window.clearTimeout(timer.current);
               timer.current = window.setTimeout(() => void run("set_value", value), 150);
             }}
