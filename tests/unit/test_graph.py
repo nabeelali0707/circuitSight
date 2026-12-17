@@ -7,6 +7,7 @@ import io
 import cv2
 import numpy as np
 import pytest
+from app.graph.checkpoint import checkpoint_serde
 from app.graph.graph import build_analysis_graph, to_result
 from app.graph.perceiver import PerceptionOutput
 from app.perception.netlist import PerceptionError
@@ -69,7 +70,9 @@ class StubPerceiver:
 
 def _run(tmp_path, perceiver, image: bytes | None = None, **inputs):
     store = ArtifactStore(tmp_path)
-    graph = build_analysis_graph(InMemorySaver(), perceiver=perceiver, store=store)
+    graph = build_analysis_graph(
+        InMemorySaver(serde=checkpoint_serde()), perceiver=perceiver, store=store
+    )
     sid = "sub_test1"
     if image is not None:
         inputs["image_uri"] = store.save(sid, "original.jpg", image)
@@ -103,7 +106,7 @@ def test_perception_failure_abstains(tmp_path) -> None:
     assert res.violations == []  # never blame the student
 
 
-def test_polarity_hitl_interrupt_and_resume(tmp_path) -> None:
+def test_polarity_hitl_interrupt_and_resume(tmp_path, caplog) -> None:
     po = led_circuit(True)
     po.ambiguities = [
         Ambiguity(
@@ -126,6 +129,9 @@ def test_polarity_hitl_interrupt_and_resume(tmp_path) -> None:
     res = to_result(final)
     assert res.status == "complete"
     assert "C04_LED_REVERSED" not in {v.check_id for v in res.violations}  # student fixed it
+    # resuming reads the checkpoint back: every type in it must be on the allowlist
+    assert "unregistered type" not in caplog.text
+    assert "Blocked deserialization" not in caplog.text
 
 
 def test_too_much_ambiguity_abstains(tmp_path) -> None:

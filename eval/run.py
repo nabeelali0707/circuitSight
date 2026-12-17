@@ -153,6 +153,7 @@ def _oracle_value(question: dict[str, Any], state: Any, gold_nl: Netlist) -> str
 
 def _photo_system(policy: str) -> System:
     def run(item: str) -> ItemResult:
+        from app.graph.checkpoint import checkpoint_serde
         from app.graph.graph import build_analysis_graph, to_result
         from app.graph.perceiver import PipelinePerceiver
         from app.graph.state import AnalysisState
@@ -165,7 +166,10 @@ def _photo_system(policy: str) -> System:
         gold_nl, gold, claims = gold_of(item)
         store = ArtifactStore(ROOT / "data" / "eval-artifacts")
         graph = build_analysis_graph(
-            InMemorySaver(), perceiver=PipelinePerceiver.from_env(), store=store, llm=None
+            InMemorySaver(serde=checkpoint_serde()),
+            perceiver=PipelinePerceiver.from_env(),
+            store=store,
+            llm=None,
         )
         sid = "sub_eval_" + re.sub(r"[^A-Za-z0-9]", "_", item)[-60:]
         uri = store.save(sid, "original.jpg", (DATASETS / item).read_bytes())

@@ -10,13 +10,10 @@ from pathlib import Path
 from typing import Any
 
 import structlog
-from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
-from pydantic import BaseModel
 from sqlalchemy import delete, select
 
-from app import schemas
 from app.config import REPO_ROOT
 from app.db.models import (
     MasteryEvent,
@@ -28,6 +25,7 @@ from app.db.models import (
 )
 from app.db.models import Session as DbSession
 from app.db.session import session_factory
+from app.graph.checkpoint import checkpoint_serde
 from app.graph.graph import build_analysis_graph, to_result
 from app.graph.perceiver import Perceiver
 from app.llm import tutor
@@ -38,13 +36,6 @@ from app.schemas import AnalysisResult, DiffItem, RedrawDiff, Violation
 from app.storage import ArtifactStore
 
 log = structlog.get_logger()
-
-# our own models are the only custom types a checkpoint may contain
-CHECKPOINT_TYPES = [
-    (schemas.__name__, name)
-    for name, obj in vars(schemas).items()
-    if isinstance(obj, type) and issubclass(obj, BaseModel) and obj.__module__ == schemas.__name__
-]
 
 
 def new_id(prefix: str) -> str:
@@ -67,9 +58,7 @@ class Service:
         Path(cp).parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(cp, check_same_thread=False)
         self.llm = llm if llm is not None else get_client("strong")
-        self.checkpoints = SqliteSaver(
-            self._conn, serde=JsonPlusSerializer(allowed_msgpack_modules=CHECKPOINT_TYPES)
-        )
+        self.checkpoints = SqliteSaver(self._conn, serde=checkpoint_serde())
         self.graph = build_analysis_graph(
             self.checkpoints,
             perceiver=perceiver,

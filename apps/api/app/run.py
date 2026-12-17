@@ -18,6 +18,7 @@ from pathlib import Path
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
+from app.graph.checkpoint import checkpoint_serde
 from app.graph.graph import build_analysis_graph, to_result
 from app.llm.client import get_client
 from app.perception.preprocess import strip_exif_jpeg
@@ -52,7 +53,9 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     graph = build_analysis_graph(
-        InMemorySaver(), store=store, llm=None if args.no_llm else get_client("strong")
+        InMemorySaver(serde=checkpoint_serde()),
+        store=store,
+        llm=None if args.no_llm else get_client("strong"),
     )
     cfg = {"configurable": {"thread_id": sid}}
     out = graph.invoke(inputs, cfg)
